@@ -6,7 +6,7 @@ You may use AI tools, but you must review and understand every commit and pull r
 
 Resonite Code the checker gets wrong is the most useful report you can send: a finding the engine would not raise, one it misses, text the parser refuses, or an object the text cannot describe. Open an issue with the **A file we handle wrong** form: it asks for the text (or the package or record it came from), the command you ran, the checker's findings, what Resonite does with the same object, the catalog you used and the versions. Paste short text into the form; zip longer files and packages, since GitHub refuses `.rcode`, `.resonitepackage` and `.brson` as they are, and link them instead when they are over 25 MB. Issues are public: share only what you have the right to share.
 
-Problems that no particular file shows go in a bug report, and new constructs and findings in a feature request.
+Without a file, use **Something went wrong** for a problem, **I wish it could do this** for something new you want to make or do in Resonite, and **Question, or not sure if it's a bug** for anything else. None of them needs programming knowledge: only a title and a short description are required.
 
 ## Changing the language
 

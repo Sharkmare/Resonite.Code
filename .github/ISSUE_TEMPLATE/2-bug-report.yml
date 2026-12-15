@@ -1,51 +1,84 @@
-name: Bug report
-description: Something in the command line, the library, the editor support or the docs is wrong, and no particular file shows it.
+name: Something went wrong
+description: Tell us about a problem. You don't need to be a programmer, and only two questions are required.
 body:
   - type: markdown
     attributes:
       value: |
-        If a piece of Resonite Code shows the problem, use **A file we handle wrong** instead: the text is what lets us reproduce it.
+        Resonite Code is a way to write Resonite objects as plain text, including their ProtoFlux (Resonite's node based scripting). This repository holds the language, the checker that finds mistakes in the text before Resonite loads it, and the editor support. Thank you for telling us when it goes wrong.
+
+        Only the title and the two questions marked required are needed. Answer the rest if you can, and leave them empty if you don't know.
+
+        If you have the text or file that went wrong, the **A file we handle wrong** form is better: the file is usually all we need.
   - type: dropdown
-    id: area
+    id: kind
     attributes:
-      label: Area
+      label: What kind of thing was it?
+      options:
+        - Avatar
+        - World object
+        - UI (menus, panels, buttons)
+        - Particles
+        - Animation
+        - Image or model file
+        - ProtoFlux (node scripting)
+        - Other, or not sure
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did you see it?
+      description: Optional.
       multiple: true
       options:
-        - Command line
-        - .NET library
-        - Language server
-        - Editor syntax highlighting
-        - Specification or documentation
-    validations:
-      required: true
+        - The checker said something was wrong, or missed a mistake
+        - My text editor (colours, suggestions, error underlines)
+        - Sending an object to Resonite or reading one back
+        - The documentation
+        - Somewhere else
+  - type: textarea
+    id: trying-to-do
+    attributes:
+      label: What were you trying to do?
+      placeholder: I was writing a door that opens when you press a button.
   - type: textarea
     id: what-happened
     attributes:
-      label: What happened
-      description: What you did and what went wrong. Paste output and stack traces as text.
+      label: What happened instead?
+      description: Error messages help a lot. Copy and paste them as text if you can.
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: What you expected
+      label: What did you expect?
     validations:
       required: true
-  - type: textarea
-    id: reproduce
+  - type: upload
+    id: attachments
     attributes:
-      label: How to reproduce
-      description: The shortest steps that show it.
+      label: Screenshots or files
+      description: "Optional. Pictures (.png, .jpg) attach as they are. Other files, .rcode text files included, must be put in a .zip first, up to 25 MB. Issues are public: attach only what you have the right to share."
+    validations:
+      accept: ".png,.jpg,.jpeg,.gif,.zip,.gz,.tar.gz,.txt,.json,.log"
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen ourselves?
+      description: Optional. The steps you took, in order.
   - type: input
     id: library-version
     attributes:
       label: Resonite.Code version
-      description: The commit you built (`git rev-parse --short HEAD`).
-    validations:
-      required: true
+      description: Optional. If you downloaded the code from GitHub, the short code beside the newest change on the main page (for example bb0154f). Programmers can run `git rev-parse --short HEAD`.
   - type: input
-    id: environment
+    id: resonite-version
     attributes:
-      label: Environment
-      description: Operating system, .NET SDK version, and the editor and its version if it is about editor support.
+      label: Resonite version
+      description: Optional. The file Build.version in your Resonite install folder holds it (in Steam, right-click Resonite, then Manage, then Browse local files). The names of the files in its Logs folder carry it too.
+      placeholder: "2026.12.15.39"
+  - type: input
+    id: computer
+    attributes:
+      label: Your computer and editor
+      description: Optional. Windows, Linux or Mac, and the text editor you use (VS Code, Visual Studio, Sublime Text).
+title: "[Problem] "
 labels: ["bug"]

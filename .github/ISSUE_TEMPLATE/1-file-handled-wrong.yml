@@ -71,6 +71,7 @@ body:
     id: catalog
     attributes:
       label: Catalog
+      description: The catalog is the list of Resonite's components and nodes that the checker holds your text to.
       options:
         - Generated with resonite-code catalog from my install
         - The test catalog in fixtures/catalog
