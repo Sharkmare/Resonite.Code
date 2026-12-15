@@ -19,6 +19,7 @@ public static class Program
           resonite-code check FILE... [--catalog CATALOG.json] [--modules FILE]... [--json]
           resonite-code parse FILE
           resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
+          resonite-code lsp [--catalog CATALOG.json] [--resonite DIRECTORY]
 
         check  reads each file against the catalog and prints its findings. The catalog is --catalog,
                or the file the RESONITE_CODE_CATALOG environment variable names. --modules adds a file
@@ -29,6 +30,9 @@ public static class Program
                variable, else Steam's default folder. It reads the engine assemblies as metadata and runs
                none of them. The catalog goes to --out or standard output, the report of what it left
                out to standard error. Exit 0: written; 2: no install or misuse.
+        lsp    serves the Language Server Protocol on standard input and output. The catalog is the client's
+               initializationOptions.catalog, else --catalog, else RESONITE_CODE_CATALOG, else one generated
+               from the install as catalog finds it; with none, only syntax is checked.
         """;
 
     public static int Main(string[] arguments) => Run(arguments, Console.Out, Console.Error);
@@ -48,6 +52,7 @@ public static class Program
                 "check" => RunCheck(arguments[1..], output),
                 "parse" => RunParse(arguments[1..], output),
                 "catalog" => RunCatalog(arguments[1..], output, errors),
+                "lsp" => RunLanguageServer(arguments[1..], errors),
                 _ => throw new UsageException($"unknown command {arguments[0]}"),
             };
         }
@@ -98,6 +103,48 @@ public static class Program
         foreach (var line in report.Lines())
             errors.WriteLine(line);
         return Clean;
+    }
+
+    private static int RunLanguageServer(string[] arguments, TextWriter errors)
+    {
+        string? catalogPath = null;
+        string? requested = null;
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            switch (arguments[index])
+            {
+                case "--catalog":
+                    catalogPath = Value(arguments, ref index);
+                    break;
+                case "--resonite":
+                    requested = Value(arguments, ref index);
+                    break;
+                default:
+                    throw new UsageException($"unknown argument {arguments[index]}");
+            }
+        }
+
+        Catalog? LoadCatalog(JsonObject? options)
+        {
+            var path = options?["catalog"]?.GetValue<string>() ?? catalogPath ?? Environment.GetEnvironmentVariable(CatalogVariable);
+            try
+            {
+                if (!string.IsNullOrEmpty(path))
+                    return Catalog.Load(path);
+                if (EngineInstall.FindDirectory(requested) is not { } directory)
+                    return null;
+                using var install = EngineInstall.Open(directory);
+                return Catalog.Parse(Resonite.Code.CatalogGenerator.CatalogGenerator.Serialize(Resonite.Code.CatalogGenerator.CatalogGenerator.Generate(install).Catalog));
+            }
+            catch (Exception exception) when (exception is CatalogException or EngineInstallException or IOException or UnauthorizedAccessException)
+            {
+                errors.WriteLine($"resonite-code lsp: {exception.Message}; checking syntax only");
+                return null;
+            }
+        }
+
+        var stream = new Resonite.Code.LanguageServer.MessageStream(Console.OpenStandardInput(), Console.OpenStandardOutput());
+        return new Resonite.Code.LanguageServer.Server(stream, LoadCatalog) { Log = errors }.Run();
     }
 
     private static int RunParse(string[] arguments, TextWriter output)

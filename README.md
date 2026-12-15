@@ -86,11 +86,11 @@ The layout takes a graph of nodes and wires (`FluxGraph`). Turning a graph writt
 | Path | Contents |
 |---|---|
 | `spec/` | the language and catalog specifications |
-| `dotnet/` | the .NET reference: library `Resonite.Code`, the catalog generator `Resonite.Code.CatalogGenerator`, command line `resonite-code`, tests |
+| `dotnet/` | the .NET reference: library `Resonite.Code`, the catalog generator `Resonite.Code.CatalogGenerator`, the language server `Resonite.Code.LanguageServer`, command line `resonite-code`, tests |
 | `fixtures/catalog/` | the test catalog |
 | `fixtures/check/` | conformance fixtures: a file and the findings the checker must report for it |
 | `examples/` | files that must check clean |
-| `editors/` | syntax highlighting for VS Code, Visual Studio and Sublime Text, from one grammar |
+| `editors/` | syntax highlighting for VS Code, Visual Studio and Sublime Text, from one grammar, and the language server clients of VS Code and Sublime Text |
 | `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed |
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is layered, [CONTRIBUTING.md](CONTRIBUTING.md) for how to change the language and [AI_POLICY.md](AI_POLICY.md) for using AI tools.
@@ -98,6 +98,12 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is layered, [CONTRIBUTIN
 ## Editor support
 
 Syntax highlighting for VS Code, Visual Studio and Sublime Text, from one TextMate grammar. Install with `python editors/install.py vscode` (or `visualstudio`, `sublime`). See [editors/README.md](editors/README.md).
+
+## Language server
+
+`resonite-code lsp` serves the Language Server Protocol on standard input and output: the checker's findings as diagnostics while you type, completion of component types, members, enum values, node types and ports from the catalog, and hover with each member's kind and type, each node's ports and each type's engine name. Modules declared in one open file are lent to the others. The catalog is the client's `initializationOptions.catalog`, else `--catalog`, else `RESONITE_CODE_CATALOG`, else one the server generates from the Resonite install when it starts; with none at all it reports syntax errors only.
+
+The VS Code and Sublime Text packages start it (`install.py` publishes the server into the package). Any other editor with an LSP client runs `resonite-code lsp` for files ending in `.rcode`.
 
 ## Requirements
 

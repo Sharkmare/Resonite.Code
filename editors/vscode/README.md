@@ -1,7 +1,12 @@
 # Resonite Code for VS Code
 
-Syntax highlighting for Resonite Code (`.rcode`) files: Resonite objects, their slots, components and members, dynamic variables and ProtoFlux graphs as text. It also gives `//` comment toggling, bracket matching and indentation.
+Syntax highlighting for Resonite Code (`.rcode`) files: Resonite objects, their slots, components and members, dynamic variables and ProtoFlux graphs as text. It also gives `//` comment toggling, bracket matching and indentation, and through the `resonite-code lsp` language server the checker's findings while you type, completion and hover.
 
-The language is specified at [github.com/Sharkmare/Resonite.Code](https://github.com/Sharkmare/Resonite.Code). Checking a file against the engine is done by its `resonite-code check` command line.
+The language is specified at [github.com/Sharkmare/Resonite.Code](https://github.com/Sharkmare/Resonite.Code).
 
-This folder is generated from `editors/grammar/` in that repository. Install it with `python editors/install.py vscode`.
+Install it with `python editors/install.py vscode`, which also publishes the language server into the extension's `server/` folder (it runs on the .NET 11 runtime). Settings:
+
+- `resoniteCode.serverPath`: the `resonite-code` command or `resonite-code.dll` to run instead.
+- `resoniteCode.catalog`: the catalog to check against. Empty: `RESONITE_CODE_CATALOG`, else a catalog the server generates from your Resonite install.
+
+The grammar files are generated from `editors/grammar/` in that repository; `extension.js` and `lsp-connection.js` are written by hand.

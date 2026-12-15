@@ -8,12 +8,13 @@
 | `spec/CATALOG.md` | The catalog format: the engine's types, components and nodes, as the checker reads them. |
 | `dotnet/src/Resonite.Code` | The .NET reference library: syntax, catalogs, checking, graph layout. |
 | `dotnet/src/Resonite.Code.CatalogGenerator` | Writes a catalog from the engine assemblies of a Resonite install. |
+| `dotnet/src/Resonite.Code.LanguageServer` | The Language Server Protocol server `resonite-code lsp` runs. |
 | `dotnet/src/Resonite.Code.Cli` | The `resonite-code` command line. |
 | `dotnet/tests/Resonite.Code.Tests` | Unit tests, the conformance fixture runner and the command line tests. |
 | `fixtures/check/` | One `.rcode` file per case and the findings (`code`, `line`) the checker must give for it. Every language implementation runs these. |
 | `fixtures/catalog/` | The test catalog the fixtures are checked against. |
 | `examples/` | Files that must give no finding. |
-| `editors/` | One TextMate grammar and language configuration in `editors/grammar/`, the VS Code, Visual Studio and Sublime Text packages generated from them by `build_editors.py`, and the grammar tests in `editors/test/`. |
+| `editors/` | One TextMate grammar and language configuration in `editors/grammar/`, the VS Code, Visual Studio and Sublime Text packages generated from them by `build_editors.py`, the language server clients (`vscode/extension.js` over `vscode/lsp-connection.js`, `sublime/ResoniteCode/LSP.sublime-settings`), and the grammar and client tests in `editors/test/`. |
 | `checks/` | Test groups for the Hive change-aware runner. |
 
 ## Layers
@@ -25,7 +26,8 @@ Code in one layer only calls the layers below it.
 3. **Checking** (`Checking/`): holds a parsed file to a catalog. `ObjectChecker` collects each object's slots, components and ids, then checks members and references once every id is known; `GraphChecker` checks a graph or module against the nodes and the object around it. The result is the findings and, for each object, an `ObjectModel`: the slot tree with every component bound to its catalog entry and every member value checked, which is what a writer such as Resonite.Objects consumes.
 4. **Graph layout** (`Layout/`): places the nodes of a ProtoFlux graph to be read. It takes a `FluxGraph` of nodes, panel sizes and wires and knows nothing of the syntax. `SourceCopies` splits a source read by several ports, `ColumnLayout` places the nodes, and `GraphLayout` puts relays on the wires that still pass through a node and lays the graph out again with them. It is ported from our internal EX0Link mod.
 5. **Catalog generator** (`Resonite.Code.CatalogGenerator`): loads an install's data model assemblies into a `MetadataLoadContext`, so no engine code runs, and reads them the way the engine does: `ComponentReader` follows `WorkerInitializer` for a component's members, names and version, `NodeReader` follows `NodeMetadataHelper` for a node's ports, and `EngineTypeNames` gives each type the name a text writes and the name `TypeManager.EncodeType` saves. It depends on nothing above the catalog format; `CatalogComparison` in the library holds a partial catalog to a generated one.
-6. **Command line** (`Resonite.Code.Cli`).
+6. **Language server** (`Resonite.Code.LanguageServer`): `MessageStream` frames JSON-RPC messages, `Server` keeps the open documents and answers the protocol, `CursorContexts` reads what a place in a file is from the tokens before it (so it works on a file that does not parse yet), and `CatalogAnswers` turns a place into completions and hover text from the catalog.
+7. **Command line** (`Resonite.Code.Cli`).
 
 ## Sources
 

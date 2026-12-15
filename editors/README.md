@@ -1,12 +1,12 @@
 # Editor support
 
-Syntax highlighting for Resonite Code (`.rcode`) in VS Code, Visual Studio and Sublime Text. All three read one TextMate grammar, [grammar/rcode.tmLanguage.json](grammar/rcode.tmLanguage.json); the packages below are generated from it.
+Syntax highlighting for Resonite Code (`.rcode`) in VS Code, Visual Studio and Sublime Text, and the language server (`resonite-code lsp`) in VS Code and Sublime Text. All three read one TextMate grammar, [grammar/rcode.tmLanguage.json](grammar/rcode.tmLanguage.json); the grammar files of the packages below are generated from it.
 
 | Editor | Package | What it gives |
 |---|---|---|
-| VS Code | [vscode/](vscode/) | highlighting, `//` comment toggling, bracket matching and auto closing, indentation |
+| VS Code | [vscode/](vscode/) | highlighting, `//` comment toggling, bracket matching and auto closing, indentation; diagnostics, completion and hover from the language server |
 | Visual Studio 2022 | [visualstudio/ResoniteCode/](visualstudio/ResoniteCode/) | highlighting |
-| Sublime Text 4 | [sublime/ResoniteCode/](sublime/ResoniteCode/) | highlighting, `//` comment toggling |
+| Sublime Text 4 | [sublime/ResoniteCode/](sublime/ResoniteCode/) | highlighting, `//` comment toggling; diagnostics, completion and hover with the [LSP](https://packagecontrol.io/packages/LSP) package |
 
 ## Installing
 
@@ -22,11 +22,13 @@ python editors/install.py visualstudio
 python editors/install.py sublime
 ```
 
-Each copies the package into the editor's user folder (`--dry-run` prints where, `--target` picks another folder):
+Each copies the package into the editor's user folder (`--dry-run` prints where, `--target` picks another folder). For VS Code and Sublime Text it then publishes the language server into the package's `server/` folder with `dotnet publish`; `--no-server` leaves it out.
+
+The language server finds its catalog as `resonite-code lsp` does: the editor setting, else `RESONITE_CODE_CATALOG`, else one it generates from your Resonite install when it starts (a few seconds).
 
 - **VS Code**: `~/.vscode/extensions/sharkmare.resonite-code-1.0.0`. Restart VS Code.
 - **Visual Studio**: `%USERPROFILE%\.vs\Extensions\ResoniteCode`, the folder Visual Studio reads TextMate grammars from ([Add editor support for other languages](https://learn.microsoft.com/en-us/visualstudio/ide/adding-visual-studio-editor-support-for-other-languages)). Close and reopen any open `.rcode` file. Comment toggling and bracket settings in Visual Studio need a VSIX with a language configuration, which is planned (see [../ROADMAP.md](../ROADMAP.md)).
-- **Sublime Text**: `Packages/ResoniteCode` in Sublime's data folder. Sublime picks it up without a restart.
+- **Sublime Text**: `Packages/ResoniteCode` in Sublime's data folder. Sublime picks it up without a restart. The language server needs the LSP package; the package's `LSP.sublime-settings` adds a `resonite-code` client. Sublime merges settings files by their top-level keys, so if your own `LSP.sublime-settings` has a `clients` entry, copy the `resonite-code` client into it. This client setting has not been tried in a running Sublime Text yet.
 
 ## What is highlighted
 
@@ -46,3 +48,11 @@ cd editors/test; npm install; node run_grammar_tests.mjs
 ```
 
 The runner tokenizes with `vscode-textmate`, the engine of VS Code. It runs the syntax tests on each of the three generated grammars and checks that every example and conformance fixture highlights without an `invalid` scope. The fixture whose expected findings hold a syntax error is skipped. Sublime Text runs the same syntax test file itself: open it and press Ctrl+B. Sublime counts each assertion line once (120), the runner counts each marked character (574). A .NET test (`EditorGrammarTests`) holds the grammar's keywords to the lexer's.
+
+## Testing the language server client
+
+```powershell
+node editors/test/run_lsp_client_test.mjs
+```
+
+It builds `resonite-code`, starts `resonite-code lsp` through the VS Code extension's protocol layer (`vscode/lsp-connection.js`) and checks initialize, a fixture's diagnostics, completion, hover, a refused request and a clean shutdown. The parts of `extension.js` that call VS Code itself run only inside VS Code; the test runner checks that the file parses.

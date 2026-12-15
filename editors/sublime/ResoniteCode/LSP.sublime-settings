@@ -1,0 +1,10 @@
+{
+  // The Resonite Code language server, for the LSP package. install.py publishes it into server/.
+  "clients": {
+    "resonite-code": {
+      "enabled": true,
+      "command": ["dotnet", "${packages}/ResoniteCode/server/resonite-code.dll", "lsp"],
+      "selector": "source.rcode"
+    }
+  }
+}

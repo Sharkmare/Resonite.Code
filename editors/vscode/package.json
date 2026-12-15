@@ -1,19 +1,35 @@
 {
   "name": "resonite-code",
   "displayName": "Resonite Code",
-  "description": "Syntax highlighting for Resonite Code (.rcode): Resonite objects, components, dynamic variables and ProtoFlux graphs as text.",
-  "version": "1.0.0",
+  "description": "Resonite Code (.rcode): highlighting, and checker diagnostics, completion and hover from the resonite-code language server.",
+  "version": "1.1.0",
   "publisher": "Sharkmare",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/Sharkmare/Resonite.Code" },
-  "engines": { "vscode": "^1.60.0" },
-  "categories": ["Programming Languages"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sharkmare/Resonite.Code"
+  },
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:rcode"
+  ],
+  "main": "./extension.js",
   "contributes": {
     "languages": [
       {
         "id": "rcode",
-        "aliases": ["Resonite Code", "rcode"],
-        "extensions": [".rcode"],
+        "aliases": [
+          "Resonite Code",
+          "rcode"
+        ],
+        "extensions": [
+          ".rcode"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
@@ -23,6 +39,21 @@
         "scopeName": "source.rcode",
         "path": "./syntaxes/rcode.tmLanguage.json"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Resonite Code",
+      "properties": {
+        "resoniteCode.serverPath": {
+          "type": "string",
+          "default": "",
+          "description": "The resonite-code command or resonite-code.dll to run as the language server. Empty: the server install.py put into the extension, else resonite-code on PATH."
+        },
+        "resoniteCode.catalog": {
+          "type": "string",
+          "default": "",
+          "description": "The catalog to check against. Empty: RESONITE_CODE_CATALOG, else a catalog the server generates from the Resonite install."
+        }
+      }
+    }
   }
 }

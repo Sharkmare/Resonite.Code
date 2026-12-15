@@ -42,6 +42,7 @@
         "editors/visualstudio/**",
         "editors/sublime/**",
         "editors/test/*.mjs",
+        "dotnet/src/Resonite.Code.LanguageServer/**",
         "editors/test/package*.json",
         "examples/**",
         "fixtures/check/**"
@@ -55,6 +56,15 @@
         [
           "node",
           "{root}/editors/test/run_grammar_tests.mjs"
+        ],
+        [
+          "node",
+          "--check",
+          "{root}/editors/vscode/extension.js"
+        ],
+        [
+          "node",
+          "{root}/editors/test/run_lsp_client_test.mjs"
         ]
       ]
     }
