@@ -5,6 +5,8 @@ Do not edit it by hand: [CONTRIBUTING.md](CONTRIBUTING.md#changelog) says how a 
 
 ## Unreleased
 
+- Catalog: nested components keyed by declaring type, global ports and component type constraints (9133f58)
+- Language server: navigation, signature help, quick fixes, outline, folding, type colours (2c88fd9)
 - SyncPlayback members: Animator playback written, pushed and read back (bd2ccb8)
 - Graph push: lower checked graphs to engine nodes and build them over ResoniteLink (29f4e55)
 - Write CHANGELOG.md from the commit history, and check it on main (d687a1f)
