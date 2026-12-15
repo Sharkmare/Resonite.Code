@@ -14,3 +14,6 @@ rig.add(AlphaOverLifetimeLinearGradient, { AlphaOverLifetime: [key(0, 1), key(1,
 const button = rig.add(TouchButton, {});
 const arrow = rig.add(ArrowMesh, {});
 rig.add(TouchButton, { Pressed: arrow.OnBakeMesh });
+rig.add(AudioClipPlayer, { playback: { Play: true, Loop: true, Speed: 1.5 } });
+rig.add(StripeMesh, { Points: [StripePoint(float3(0, 0, 0), euler(0, 0, 0), 0.1), StripePoint(float3(0, 1, 0), euler(0, 90, 0), 0.05)] });
+rig.add(TubeMesh, { Points: [TubePoint(float3(0, 0, 0), 0.1), TubePoint(float3(0, 1, 0), 0.02)] });

@@ -158,6 +158,18 @@
           "{python}",
           "{root}/checks/tests/sabotage_typescript.py",
           "--mutation",
+          "a list element is not indexed"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a nested type loses its declaring type"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
           "else if opens a nested block"
         ],
         [

@@ -112,6 +112,20 @@
     "filter": "FullyQualifiedName~RefusalFixtureTests"
   },
   {
+    "name": "a list element is not indexed",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Expressions.cs",
+    "anchor": "                if (list.Text.StartsWith('@'))\n",
+    "replacement": "                if (list.Text.StartsWith('#'))\n",
+    "filter": "FullyQualifiedName~AnElementOfAList|FullyQualifiedName~FixtureTwinTests"
+  },
+  {
+    "name": "a nested type loses its declaring type",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.cs",
+    "anchor": "outer + \".\" + member.Name,",
+    "replacement": "member.Name,",
+    "filter": "FullyQualifiedName~ANestedComponentType"
+  },
+  {
     "name": "else if opens a nested block",
     "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Graphs.cs",
     "anchor": "Writer.Reopen(\"} else if \" + elseCondition.Text, elseIf.Position);",

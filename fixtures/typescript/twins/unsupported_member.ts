@@ -1,3 +1,3 @@
 const thing = object("Thing");
-thing.add(AudioClipPlayer, { playback: null });
+thing.add(ValueUserOverride<float>, { _overrides: null });
 thing.add(TouchButton, { Pressed: null });

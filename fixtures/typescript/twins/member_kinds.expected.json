@@ -31,6 +31,26 @@
     {
       "code": "value-shape",
       "line": 15
+    },
+    {
+      "code": "unknown-member",
+      "line": 16
+    },
+    {
+      "code": "value-shape",
+      "line": 16
+    },
+    {
+      "code": "member-kind",
+      "line": 17
+    },
+    {
+      "code": "value-shape",
+      "line": 18
+    },
+    {
+      "code": "value-shape",
+      "line": 19
     }
   ]
 }

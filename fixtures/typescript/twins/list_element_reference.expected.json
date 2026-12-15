@@ -1,0 +1,28 @@
+{
+  "findings": [
+    {
+      "code": "undefined-reference",
+      "line": 4
+    },
+    {
+      "code": "undefined-reference",
+      "line": 5
+    },
+    {
+      "code": "undefined-reference",
+      "line": 6
+    },
+    {
+      "code": "undefined-reference",
+      "line": 7
+    },
+    {
+      "code": "reference-type",
+      "line": 8
+    },
+    {
+      "code": "drive-conflict",
+      "line": 9
+    }
+  ]
+}

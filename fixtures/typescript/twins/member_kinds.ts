@@ -13,3 +13,7 @@ rig.add(ValueGradientDriver<float>, {
 rig.add(ValueGradientDriver<float>, { Points: { Position: 0 } });
 rig.add(BoxArrayMesh, { Points: [float3(0, 0, 0), 4] });
 rig.add(AlphaOverLifetimeLinearGradient, { AlphaOverLifetime: [key(0, 1), key(1)] });
+rig.add(AudioClipPlayer, { playback: { Play: 1, Rate: 2 } });
+rig.add(AudioClipPlayer, { playback: true });
+rig.add(StripeMesh, { Points: [StripePoint(float3(0, 0, 0), euler(0, 0, 0), 0.1), StripePoint(float3(0, 1, 0), 0.1)] });
+rig.add(TubeMesh, { Points: [TubePoint(float3(0, 0, 0), true)] });

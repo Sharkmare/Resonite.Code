@@ -45,6 +45,41 @@ public sealed class TranspilerTests
     }
 
     [Fact]
+    public void AnElementOfAListIsIndexedOnlyOnAReference()
+    {
+        var text = Rcode("""
+            const tabs = object("Tabs");
+            const tab = tabs.add(Button, { ColorDrivers: [{ NormalColor: colorX(1, 1, 1, 1, sRGB) }] });
+            tabs.add(BooleanValueDriver<colorX>, { TargetField: tab.ColorDrivers[0x0].NormalColor });
+            """);
+        Assert.Contains("TargetField = @tab.ColorDrivers[0].NormalColor", text);
+
+        var computed = Transpiler.Transpile("""
+            const tabs = object("Tabs");
+            const tab = tabs.add(Button, {});
+            tabs.add(BooleanValueDriver<colorX>, { TargetField: tab.ColorDrivers[1.5].NormalColor });
+            """);
+        Assert.Equal(RefusalCodes.UnsupportedSyntax, Assert.Single(computed.Findings).Code);
+
+        var graph = Transpiler.Transpile(GraphBody("""
+              $["Box/Count"] = [1, 2][0];
+            """));
+        Assert.False(graph.Succeeded);
+    }
+
+    [Fact]
+    public void ANestedComponentTypeIsNamedThroughItsDeclaringTypes()
+    {
+        var text = Rcode("""
+            const rig = object("Rig");
+            rig.add(FieldDriveBase.Proxy<float3>, {});
+            rig.add(DynamicTypeVariable, { Value: typeof FieldDriveBase.Proxy<float3> });
+            """);
+        Assert.Contains("FieldDriveBase.Proxy<float3> {}", text);
+        Assert.Contains("Value = typeof(FieldDriveBase.Proxy<float3>)", text);
+    }
+
+    [Fact]
     public void AReusedLoopIndexIsTheCheckersNameTwiceAtTheSecondLoop()
     {
         var result = TypeScriptCheck.Check(GraphBody("""

@@ -500,17 +500,25 @@ public static partial class Transpiler
         {
             switch (expression)
             {
-                case TsIdentifier identifier:
-                    return identifier.Name;
-                case TsInstantiation { Target: TsIdentifier generic } instantiation:
+                case TsIdentifier or TsMember:
+                    return DottedName(expression);
+                case TsInstantiation instantiation when DottedName(instantiation.Target) is { } generic:
                 {
                     var arguments = instantiation.TypeArguments.Select(TypeText).ToList();
-                    return arguments.Any(argument => argument is null) ? null : $"{generic.Name}<{string.Join(", ", arguments)}>";
+                    return arguments.Any(argument => argument is null) ? null : $"{generic}<{string.Join(", ", arguments)}>";
                 }
                 default:
                     return null;
             }
         }
+
+        /// <summary>A nested component type is named through its declaring types: FieldDriveBase.Proxy.</summary>
+        private static string? DottedName(TsExpression expression) => expression switch
+        {
+            TsIdentifier identifier => identifier.Name,
+            TsMember { Optional: false } member when DottedName(member.Target) is { } outer => outer + "." + member.Name,
+            _ => null,
+        };
 
         private string? TypeText(TsType type)
         {

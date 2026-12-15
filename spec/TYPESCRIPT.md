@@ -58,12 +58,14 @@ A chained `parent.slot("Logic").graph(...)` adds a slot with no id. Children and
 | Resonite Code | TypeScript |
 |---|---|
 | `@id`, `@id.Member`, `@id.Member.Inner` | `id`, `id.Member`, `id.Member.Inner`: an id of the object |
+| `@id.List[N].Member` | `id.List[N].Member`: N a whole number literal, on a reference only; a graph reads a list with a node |
 | delegate `@arrow.OnBakeMesh` | `arrow.OnBakeMesh` |
 | `float3(1, 2, 3)`, `colorX(...)`, `key(0, 1)`, `euler(...)` | the same call, arguments by position |
 | structure `{ A = 1; B = 2 }` | `{ A: 1, B: 2 }` |
 | dictionary `{ Hips: @hips }` | `new Map([[Hips, hips]])` |
 | list `[a, b]` | `[a, b]` |
 | `typeof(T)` | `typeof T`, `typeof ValueField<int>` |
+| nested type `FieldDriveBase.Proxy<float3>` | the same dotted name, as a component type or after `typeof` |
 | enum, flags | the bare name, `A \| B` (in a value only) |
 | `null` | `null` |
 | strings | `"..."`, `'...'`, or a template literal with no substitution |
@@ -151,7 +153,7 @@ The transpiler refuses, by name and at the line and column it stands, what Proto
 | `reserved-name` | an id, node, input or output named with a Resonite Code keyword (`in`, `out`, `index`, `where`, ...) |
 | `unknown-receiver` | `x.add(...)` and the like where `x` is not an object or slot declared above |
 | `foreign-reference` | an id of another object used in an object's members or graphs, or any object's id in a top-level graph or module: `.rcode` ids reach only inside their own object |
-| `unsupported-syntax` | everything else outside the subset, the construct named: classes, `this`, `switch`, `break`, `return` but a module's last, `**`, `??`, bitwise operators in a graph, template literals with substitutions, method calls, `new` but `new Map`, spreads, destructuring, `var`, `async`, `await`, optional chaining, type declarations |
+| `unsupported-syntax` | everything else outside the subset, the construct named: classes, `this`, `switch`, `break`, `return` but a module's last, `**`, `??`, bitwise operators in a graph, template literals with substitutions, method calls, an index on anything but a reference's list, `new` but `new Map`, spreads, destructuring, `var`, `async`, `await`, optional chaining, type declarations |
 
 What ProtoFlux can say but the graph gets wrong (a missing runner, an unknown node, a type mismatch, a write to something that is not a store) is left to the checker, and comes back at the TypeScript line of the statement that wrote it.
 

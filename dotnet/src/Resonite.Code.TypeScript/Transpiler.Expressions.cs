@@ -220,6 +220,15 @@ public static partial class Transpiler
             }
             if (key is TsString memberName && RcodeLexical.IsIdentifier(memberName.Value))
                 return Member(new TsMember(index.Target, memberName.Value, false, index.Position), scope);
+            if (key is TsNumber element && RcodeLexical.Number(element.Text) is { } elementIndex && elementIndex.All(char.IsAsciiDigit))
+            {
+                var list = Expression(index.Target, scope);
+                if (list is null)
+                    return null;
+                // Only a reference has elements in Resonite Code (`@id.List[N].Member`); a graph reads a list with a node.
+                if (list.Text.StartsWith('@'))
+                    return new Rendered($"{list.Text}[{elementIndex}]", Precedence.Postfix);
+            }
             if (key is TsString or TsNumber)
             {
                 Refuse(RefusalCodes.UnsupportedSyntax, index.Position, "element access by index: read a list's element with a node");
