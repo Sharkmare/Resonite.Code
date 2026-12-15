@@ -5,6 +5,8 @@ Do not edit it by hand: [CONTRIBUTING.md](CONTRIBUTING.md#changelog) says how a 
 
 ## Unreleased
 
+- SyncPlayback members: Animator playback written, pushed and read back (bd2ccb8)
+- Graph push: lower checked graphs to engine nodes and build them over ResoniteLink (29f4e55)
 - Write CHANGELOG.md from the commit history, and check it on main (d687a1f)
 - Issue forms in plain words, and a question form (55807cf)
 - Issue forms: report a file we handle wrong, bug report, feature request (6ec881a)
