@@ -5,9 +5,9 @@
 //    ^^^^^^^^^ comment.line.double-slash
 
    object "Sliding Door" as door {
-// ^^^^^^ storage.type.object
+// ^^^^^^ keyword.declaration
 //        ^^^^^^^^^^^^^^ entity.name.section string.quoted.double
-//                       ^^ keyword.other.as
+//                       ^^ keyword.other
 //                          ^^^^ entity.name.variable
 //                               ^ punctuation.section.block.begin
 
@@ -76,11 +76,11 @@
 //                                            ^ punctuation.section.brackets.end
 
      space Door
-//   ^^^^^ storage.type.space
+//   ^^^^^ keyword.declaration
 //         ^^^^ entity.name.variable.dynamic
 
      var Door/Is-Open.Now: bool = false as is_open
-//   ^^^ storage.type.var
+//   ^^^ keyword.declaration
 //       ^^^^^^^^^^^^^^^^ entity.name.variable.dynamic
 //                       ^ punctuation.separator.type
 //                         ^^^^ entity.name.type
@@ -92,33 +92,33 @@
 //                       ^^^^^^ entity.name.type
 
      external floor: Slot = "World/Floor" where Tag = "ground" index 0
-//   ^^^^^^^^ storage.type.external
+//   ^^^^^^^^ keyword.declaration
 //            ^^^^^ entity.name.variable
 //                   ^^^^ entity.name.type
-//                                        ^^^^^ keyword.other.where
-//                                                             ^^^^^ keyword.other.index
+//                                        ^^^^^ keyword.other
+//                                                             ^^^^^ keyword.other
 
      slot "Toggle Button" as button {
-//   ^^^^ storage.type.slot
+//   ^^^^ keyword.declaration
 //        ^^^^^^^^^^^^^^^ entity.name.section string.quoted.double
 //                           ^^^^^^ entity.name.variable
 
      graph "Door Logic" {
-//   ^^^^^ storage.type.graph
+//   ^^^^^ keyword.declaration
 //         ^^^^^^^^^^^^ meta.graph entity.name.function string.quoted.double
 //                      ^ meta.graph punctuation.section.block.begin
 
        runs HostUser()
-//     ^^^^ meta.graph keyword.control.runs
+//     ^^^^ meta.graph keyword.control
 //          ^^^^^^^^ meta.graph entity.name.function
 
        let speed = 6 * 2
-//     ^^^ keyword.other.let
+//     ^^^ keyword.other
 //         ^^^^^ entity.name.variable
 //                   ^ keyword.operator.arithmetic
 
        when ButtonEvents(Button = @press).Pressed {
-//     ^^^^ keyword.control.when
+//     ^^^^ keyword.control
 //          ^^^^^^^^^^^^ entity.name.function
 //                       ^^^^^^ variable.other.property
 //                                       ^ punctuation.accessor
@@ -136,27 +136,27 @@
 
          StartAsyncTask() via * as task {
 //       ^^^^^^^^^^^^^^ entity.name.function
-//                        ^^^ keyword.control.via
+//                        ^^^ keyword.control
 //                            ^ keyword.operator.arithmetic
 //                                 ^^^^ entity.name.variable
 
            Next { fire reset }
 //         ^^^^ meta.graph entity.name.label
-//                ^^^^ keyword.control.fire
+//                ^^^^ keyword.control
 
          }
 //       ^ meta.graph punctuation.section.block.end
 
          if $Door/IsOpen { emit Opened } else { fire close }
-//       ^^ keyword.control.if
-//                         ^^^^ keyword.control.emit
-//                                       ^^^^ keyword.control.else
+//       ^^ keyword.control
+//                         ^^^^ keyword.control
+//                                       ^^^^ keyword.control
 
        }
 //     ^ meta.graph punctuation.section.block.end
 
        drive @panel.Position = $Door/IsOpen ? float3(-1.05, 1, 0) : float3(0, 1, 0)
-//     ^^^^^ keyword.control.drive
+//     ^^^^^ keyword.control
 //            ^^^^^ variable.other.reference
 //                 ^^^^^^^^^ variable.other.member
 //                                          ^ keyword.operator.ternary
@@ -173,20 +173,20 @@
 // ^ punctuation.section.block.end
 
    module Toggle {
-// ^^^^^^ storage.type.module
+// ^^^^^^ keyword.declaration
 //        ^^^^^^ meta.graph entity.name.function
 
      in Trigger: impulse
-//   ^^ keyword.other.in
+//   ^^ keyword.other
 //      ^^^^^^^ variable.parameter
-//               ^^^^^^^ keyword.other.impulse
+//               ^^^^^^^ keyword.other
 
      in state: bool = unwired
 //      ^^^^^ variable.parameter
 //             ^^^^ entity.name.type
 
      out Changed: impulse
-//   ^^^ keyword.other.out
+//   ^^^ keyword.other
 //       ^^^^^^^ variable.parameter
 
      out value: bool = !state | false

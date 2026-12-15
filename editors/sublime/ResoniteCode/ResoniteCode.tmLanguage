@@ -161,7 +161,7 @@
 				<key>1</key>
 				<dict>
 					<key>name</key>
-					<string>storage.type.$1.rcode</string>
+					<string>keyword.declaration.rcode</string>
 				</dict>
 				<key>2</key>
 				<dict>
@@ -290,7 +290,7 @@
 						<key>1</key>
 						<dict>
 							<key>name</key>
-							<string>storage.type.$1.rcode</string>
+							<string>keyword.declaration.rcode</string>
 						</dict>
 						<key>2</key>
 						<dict>
@@ -312,7 +312,7 @@
 						<key>1</key>
 						<dict>
 							<key>name</key>
-							<string>storage.type.$1.rcode</string>
+							<string>keyword.declaration.rcode</string>
 						</dict>
 						<key>2</key>
 						<dict>
@@ -334,7 +334,7 @@
 						<key>1</key>
 						<dict>
 							<key>name</key>
-							<string>storage.type.external.rcode</string>
+							<string>keyword.declaration.external.rcode</string>
 						</dict>
 						<key>2</key>
 						<dict>
@@ -361,7 +361,7 @@
 						<key>1</key>
 						<dict>
 							<key>name</key>
-							<string>storage.type.$1.rcode</string>
+							<string>keyword.declaration.rcode</string>
 						</dict>
 						<key>2</key>
 						<dict>
@@ -438,7 +438,7 @@
 						<key>1</key>
 						<dict>
 							<key>name</key>
-							<string>keyword.other.$1.rcode</string>
+							<string>keyword.other.rcode</string>
 						</dict>
 						<key>2</key>
 						<dict>
@@ -675,19 +675,19 @@
 					<key>match</key>
 					<string>\b(when|if|else|runs|drive|fire|emit|via)\b</string>
 					<key>name</key>
-					<string>keyword.control.$1.rcode</string>
+					<string>keyword.control.rcode</string>
 				</dict>
 				<dict>
 					<key>match</key>
 					<string>\b(in|out|let|as|where|index|impulse)\b</string>
 					<key>name</key>
-					<string>keyword.other.$1.rcode</string>
+					<string>keyword.other.rcode</string>
 				</dict>
 				<dict>
 					<key>match</key>
 					<string>\b(object|slot|graph|module|external|space|var)\b</string>
 					<key>name</key>
-					<string>storage.type.$1.rcode</string>
+					<string>keyword.declaration.rcode</string>
 				</dict>
 			</array>
 		</dict>

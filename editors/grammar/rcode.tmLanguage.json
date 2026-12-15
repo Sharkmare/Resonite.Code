@@ -49,7 +49,7 @@
       "comment": "A graph or module whose block opens on its own line: its body is read as graph steps.",
       "begin": "\\b(graph|module)\\b\\s+(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}_][\\p{L}\\p{N}_]*))\\s*(\\{)",
       "beginCaptures": {
-        "1": { "name": "storage.type.$1.rcode" },
+        "1": { "name": "keyword.declaration.rcode" },
         "2": { "name": "entity.name.function.rcode string.quoted.double.rcode" },
         "3": { "name": "entity.name.function.rcode" },
         "4": { "name": "punctuation.section.block.begin.rcode" }
@@ -87,7 +87,7 @@
         {
           "match": "\\b(object|slot)\\b\\s+(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}_][\\p{L}\\p{N}_]*))",
           "captures": {
-            "1": { "name": "storage.type.$1.rcode" },
+            "1": { "name": "keyword.declaration.rcode" },
             "2": { "name": "entity.name.section.rcode string.quoted.double.rcode" },
             "3": { "name": "entity.name.section.rcode" }
           }
@@ -95,7 +95,7 @@
         {
           "match": "\\b(graph|module)\\b\\s+(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}_][\\p{L}\\p{N}_]*))",
           "captures": {
-            "1": { "name": "storage.type.$1.rcode" },
+            "1": { "name": "keyword.declaration.rcode" },
             "2": { "name": "entity.name.function.rcode string.quoted.double.rcode" },
             "3": { "name": "entity.name.function.rcode" }
           }
@@ -103,7 +103,7 @@
         {
           "match": "\\b(external)\\b\\s+([\\p{L}_][\\p{L}\\p{N}_]*)(?:\\s*(:)\\s*([\\p{L}_][\\p{L}\\p{N}_]*))?",
           "captures": {
-            "1": { "name": "storage.type.external.rcode" },
+            "1": { "name": "keyword.declaration.external.rcode" },
             "2": { "name": "entity.name.variable.rcode" },
             "3": { "name": "punctuation.separator.type.rcode" },
             "4": { "name": "entity.name.type.rcode" }
@@ -112,7 +112,7 @@
         {
           "match": "\\b(var|space)\\b\\s+(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}\\p{N}/._-]+))(?:\\s*(:)\\s*([\\p{L}_][\\p{L}\\p{N}_]*))?",
           "captures": {
-            "1": { "name": "storage.type.$1.rcode" },
+            "1": { "name": "keyword.declaration.rcode" },
             "2": { "name": "entity.name.variable.dynamic.rcode string.quoted.double.rcode" },
             "3": { "name": "entity.name.variable.dynamic.rcode" },
             "4": { "name": "punctuation.separator.type.rcode" },
@@ -141,7 +141,7 @@
         {
           "match": "\\b(in|out)\\b\\s+([\\p{L}_][\\p{L}\\p{N}_]*)\\s*(:)\\s*(?:(impulse)\\b|([\\p{L}_][\\p{L}\\p{N}_]*))",
           "captures": {
-            "1": { "name": "keyword.other.$1.rcode" },
+            "1": { "name": "keyword.other.rcode" },
             "2": { "name": "variable.parameter.rcode" },
             "3": { "name": "punctuation.separator.type.rcode" },
             "4": { "name": "keyword.other.impulse.rcode" },
@@ -219,9 +219,9 @@
     },
     "keywords": {
       "patterns": [
-        { "match": "\\b(when|if|else|runs|drive|fire|emit|via)\\b", "name": "keyword.control.$1.rcode" },
-        { "match": "\\b(in|out|let|as|where|index|impulse)\\b", "name": "keyword.other.$1.rcode" },
-        { "match": "\\b(object|slot|graph|module|external|space|var)\\b", "name": "storage.type.$1.rcode" }
+        { "match": "\\b(when|if|else|runs|drive|fire|emit|via)\\b", "name": "keyword.control.rcode" },
+        { "match": "\\b(in|out|let|as|where|index|impulse)\\b", "name": "keyword.other.rcode" },
+        { "match": "\\b(object|slot|graph|module|external|space|var)\\b", "name": "keyword.declaration.rcode" }
       ]
     },
     "constants": {
