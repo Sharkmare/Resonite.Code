@@ -222,7 +222,11 @@ internal sealed class FakeLinkHost : IDisposable
         var open = componentType.IndexOf('<');
         var encoded = open < 0 ? componentType : componentType[..open];
         var definition = _catalog.Components.Values.FirstOrDefault(component => component.Encoded == encoded);
-        foreach (var name in definition?.Members.Keys ?? [])
+        var node = _catalog.Nodes.Values.FirstOrDefault(node => node.Encoded == encoded);
+        // a node's ports are members named as the port; a node read or fired whole ("*") has no member for it
+        var nodeMembers = node is null ? [] : node.Inputs.Keys.Concat(node.References.Keys).Concat(node.Outputs.Keys).Concat(node.Operations)
+            .Concat(node.ImpulseOutputs).Concat(node.Members.Keys).Where(name => name != "*");
+        foreach (var name in (definition?.Members.Keys ?? []).Concat(nodeMembers))
         {
             var id = $"{componentId}.Fake_{++_allocated:X}";
             members[name] = new JsonObject { ["$type"] = "empty", ["id"] = id };

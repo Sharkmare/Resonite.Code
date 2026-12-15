@@ -30,7 +30,7 @@ public enum MemberKind
     TypeList,
 }
 
-public sealed record CatalogType(string Name, TypeKind Kind, string Encoded, IReadOnlyList<string> Values, bool Flags);
+public sealed record CatalogType(string Name, TypeKind Kind, string Encoded, IReadOnlyList<string> Values, bool Flags, IReadOnlyList<string>? TypeParameters = null);
 
 // Type and Target are written with the component's type parameters, substituted by Bind. A drive has a Type when
 // it drives a field (FieldDrive<T>) and a Target when it drives another element (DriveRef<T>).
@@ -77,7 +77,13 @@ public sealed record CatalogNode(
     bool IsVariable,
     string? Overload = null,
     IReadOnlyList<string>? ValidTypes = null,
-    IReadOnlyDictionary<string, string>? TypeConstraints = null);
+    IReadOnlyDictionary<string, string>? TypeConstraints = null,
+    IReadOnlyDictionary<string, CatalogMember>? NodeMembers = null)
+{
+    public IReadOnlyDictionary<string, CatalogMember> Members => NodeMembers ?? EmptyMembers;
+
+    private static readonly IReadOnlyDictionary<string, CatalogMember> EmptyMembers = new Dictionary<string, CatalogMember>();
+}
 
 public sealed class CatalogException(string message) : Exception(message);
 
@@ -148,7 +154,11 @@ public sealed class Catalog
                 "reference" => TypeKind.Reference,
                 var other => throw new CatalogException($"type {name} has the unknown kind {other}"),
             };
-            types[name] = new CatalogType(name, kind, Text(entry, "encoded", name), Strings(entry, "values"), entry["flags"]?.GetValue<bool>() ?? false);
+            var typeParameters = Strings(entry, "typeParameters");
+            if (typeParameters.Count > 0)
+                CheckKey(name, typeParameters);
+            types[name] = new CatalogType(name, kind, Text(entry, "encoded", name), Strings(entry, "values"), entry["flags"]?.GetValue<bool>() ?? false,
+                typeParameters.Count > 0 ? typeParameters : null);
         }
 
         var baseMembers = ReadMembers(root["componentBase"]?["members"] as JsonObject, "componentBase");
@@ -175,7 +185,8 @@ public sealed class Catalog
             nodes[key] = new CatalogNode(key, entry["encoded"]?.GetValue<string>() ?? "", parameters, Ports(entry, "inputs"), Ports(entry, "references"), Ports(entry, "outputs"),
                 Strings(entry, "operations"), Strings(entry, "impulseOutputs"), fires, entry["variable"]?.GetValue<bool>() ?? false,
                 entry["overload"]?.GetValue<string>(), entry["validTypes"] is null ? null : Strings(entry, "validTypes"),
-                entry["typeConstraints"] is null ? null : Ports(entry, "typeConstraints"));
+                entry["typeConstraints"] is null ? null : Ports(entry, "typeConstraints"),
+                entry["members"] is JsonObject nodeMembers ? ReadMembers(nodeMembers, key) : null);
         }
 
         var syncObjects = new Dictionary<string, CatalogSyncObject>(StringComparer.Ordinal);
@@ -214,6 +225,10 @@ public sealed class Catalog
         (_overloads ??= Nodes.Values.Where(node => node.Overload is not null).ToLookup(node => node.Overload!, StringComparer.Ordinal))[group];
 
     public CatalogType? FindType(string name) => Types.GetValueOrDefault(name);
+
+    // A generic type by name and argument count: IValue<T> for IValue<float>.
+    public CatalogType? FindGenericType(string name, int argumentCount) =>
+        FindGeneric(Types, name, argumentCount, type => type.TypeParameters?.Count ?? 0);
 
     // Every name a reference target may use: component names and what they implement.
     public bool KnowsTarget(string target) =>

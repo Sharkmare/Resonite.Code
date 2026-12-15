@@ -214,6 +214,27 @@
         "RightToes",
         "END"
       ]
+    },
+    "IValue<T>": {
+      "kind": "reference",
+      "encoded": "[FrooxEngine]FrooxEngine.IValue",
+      "typeParameters": [
+        "T"
+      ]
+    },
+    "SyncRef<T>": {
+      "kind": "reference",
+      "encoded": "[FrooxEngine]FrooxEngine.SyncRef",
+      "typeParameters": [
+        "T"
+      ]
+    },
+    "IField<T>": {
+      "kind": "reference",
+      "encoded": "[FrooxEngine]FrooxEngine.IField",
+      "typeParameters": [
+        "T"
+      ]
     }
   },
   "componentBase": {
@@ -787,12 +808,57 @@
           "()"
         ]
       }
+    },
+    "GlobalReference<T>": {
+      "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.GlobalReference",
+      "typeParameters": [
+        "T"
+      ],
+      "implements": [
+        "IGlobalValue",
+        "IGlobalValue<T>",
+        "IGlobalValueProxy",
+        "IGlobalValueProxy<T>"
+      ],
+      "members": {
+        "Reference": {
+          "kind": "reference",
+          "target": "T"
+        }
+      },
+      "complete": true
+    },
+    "GlobalValue<T>": {
+      "encoded": "[FrooxEngine]FrooxEngine.ProtoFlux.GlobalValue",
+      "typeParameters": [
+        "T"
+      ],
+      "implements": [
+        "IGlobalValue",
+        "IGlobalValue<T>",
+        "IGlobalValueProxy",
+        "IGlobalValueProxy<T>"
+      ],
+      "members": {
+        "Value": {
+          "kind": "field",
+          "type": "T"
+        }
+      },
+      "complete": true
     }
   },
   "nodes": {
     "ButtonEvents": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Interaction.ButtonEvents",
       "references": {
         "Button": "IButton"
+      },
+      "outputs": {
+        "Source": "Component",
+        "GlobalPoint": "float3",
+        "LocalPoint": "float2",
+        "NormalizedPoint": "float2"
       },
       "impulseOutputs": [
         "Pressed",
@@ -801,18 +867,13 @@
         "HoverEnter",
         "HoverStay",
         "HoverLeave"
-      ],
-      "outputs": {
-        "Source": "Component",
-        "GlobalPoint": "float3",
-        "LocalPoint": "float2",
-        "NormalizedPoint": "float2"
-      }
+      ]
     },
     "FireOnTrue": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions.FireOnTrue",
       "inputs": {
-        "Condition": "bool",
-        "OnlyForUser": "User"
+        "OnlyForUser": "User",
+        "Condition": "bool"
       },
       "impulseOutputs": [
         "OnChanged"
@@ -823,6 +884,7 @@
       }
     },
     "SecondsTimer": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions.SecondsTimer",
       "inputs": {
         "Interval": "float"
       },
@@ -839,6 +901,7 @@
       }
     },
     "If": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.If",
       "inputs": {
         "Condition": "bool"
       },
@@ -851,6 +914,7 @@
       ]
     },
     "StartAsyncTask": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Async.StartAsyncTask",
       "operations": [
         "*"
       ],
@@ -861,6 +925,7 @@
       ]
     },
     "DelayUpdatesOrSecondsFloat": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Async.DelayUpdatesOrSecondsFloat",
       "inputs": {
         "Updates": "int",
         "Duration": "float"
@@ -874,17 +939,14 @@
       ]
     },
     "ValueSmoothLerp<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Math.ValueSmoothLerp",
       "typeParameters": [
         "T"
       ],
-      "inputs": {
-        "Input": "T",
-        "Speed": "float"
-      },
-      "outputs": {
-        "*": "T"
-      },
       "overload": "Engine.Math.SmoothLerp",
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
       "validTypes": [
         "float",
         "double",
@@ -906,41 +968,49 @@
         "colorX",
         "color32"
       ],
-      "typeConstraints": {
-        "T": "unmanaged"
+      "inputs": {
+        "Input": "T",
+        "Speed": "float"
+      },
+      "outputs": {
+        "*": "T"
       }
     },
     "HostUser": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Users.HostUser",
       "outputs": {
         "*": "User"
       }
     },
     "GetActiveUserSelf": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Slots.GetActiveUserSelf",
       "outputs": {
         "*": "User"
       }
     },
     "Round_Float": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Math.Round_Float",
+      "overload": "Core.Math.Round",
       "inputs": {
         "N": "float"
       },
       "outputs": {
         "*": "float"
-      },
-      "overload": "Core.Math.Round"
+      }
     },
     "StoredValue<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.StoredValue",
       "typeParameters": [
         "T"
       ],
-      "outputs": {
-        "*": "T"
-      },
-      "variable": true,
       "overload": "Core.Store",
       "typeConstraints": {
         "T": "unmanaged"
-      }
+      },
+      "outputs": {
+        "*": "T"
+      },
+      "variable": true
     },
     "NOT_Bool": {
       "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.NOT_Bool",
@@ -1356,6 +1426,270 @@
       },
       "outputs": {
         "*": "bool"
+      }
+    },
+    "WriteDynamicValueVariable<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.WriteDynamicValueVariable",
+      "typeParameters": [
+        "T"
+      ],
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "inputs": {
+        "Target": "Slot",
+        "Path": "string",
+        "Value": "T"
+      },
+      "operations": [
+        "*"
+      ],
+      "impulseOutputs": [
+        "OnNotFound",
+        "OnSuccess",
+        "OnFailed"
+      ]
+    },
+    "WriteDynamicObjectVariable<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.WriteDynamicObjectVariable",
+      "typeParameters": [
+        "T"
+      ],
+      "inputs": {
+        "Target": "Slot",
+        "Path": "string",
+        "Value": "T"
+      },
+      "operations": [
+        "*"
+      ],
+      "impulseOutputs": [
+        "OnNotFound",
+        "OnSuccess",
+        "OnFailed"
+      ]
+    },
+    "DynamicVariableValueInput<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.DynamicVariableValueInput",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Engine.DynamicVariables.Input",
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "references": {
+        "VariableName": "string"
+      },
+      "outputs": {
+        "Value": "T",
+        "HasValue": "bool"
+      }
+    },
+    "DynamicVariableObjectInput<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Variables.DynamicVariableObjectInput",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Engine.DynamicVariables.Input",
+      "references": {
+        "VariableName": "string"
+      },
+      "outputs": {
+        "Value": "T",
+        "HasValue": "bool"
+      }
+    },
+    "ValueInput<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ValueInput",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Core.Input",
+      "outputs": {
+        "*": "T"
+      },
+      "members": {
+        "Value": {
+          "kind": "field",
+          "type": "T"
+        }
+      }
+    },
+    "ValueObjectInput<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ValueObjectInput",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Core.Input",
+      "outputs": {
+        "*": "T"
+      },
+      "members": {
+        "Value": {
+          "kind": "field",
+          "type": "T"
+        }
+      }
+    },
+    "ValueSource<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ValueSource",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Engine.Source",
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "references": {
+        "Source": "IValue<T>"
+      },
+      "outputs": {
+        "*": "T"
+      },
+      "variable": true
+    },
+    "ObjectValueSource<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ObjectValueSource",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Engine.Source",
+      "references": {
+        "Source": "IValue<T>"
+      },
+      "outputs": {
+        "*": "T"
+      },
+      "variable": true
+    },
+    "ReferenceSource<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ReferenceSource",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Engine.RefSource",
+      "typeConstraints": {
+        "T": "class"
+      },
+      "references": {
+        "Source": "SyncRef<T>"
+      },
+      "outputs": {
+        "*": "T"
+      },
+      "variable": true
+    },
+    "ElementSource<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ElementSource",
+      "typeParameters": [
+        "T"
+      ],
+      "typeConstraints": {
+        "T": "class"
+      },
+      "references": {
+        "Source": "T"
+      },
+      "outputs": {
+        "*": "T"
+      }
+    },
+    "SlotSource": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.SlotSource",
+      "references": {
+        "Source": "Slot"
+      },
+      "outputs": {
+        "*": "Slot"
+      }
+    },
+    "ValueWrite<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ValueWrite",
+      "typeParameters": [
+        "T"
+      ],
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "inputs": {
+        "Value": "T"
+      },
+      "references": {
+        "Variable": "IVariable<ExecutionContext,T>"
+      },
+      "operations": [
+        "*"
+      ],
+      "impulseOutputs": [
+        "OnWritten",
+        "OnFail"
+      ]
+    },
+    "ObjectWrite<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ObjectWrite",
+      "typeParameters": [
+        "T"
+      ],
+      "inputs": {
+        "Value": "T"
+      },
+      "references": {
+        "Variable": "IVariable<ExecutionContext,T>"
+      },
+      "operations": [
+        "*"
+      ],
+      "impulseOutputs": [
+        "OnWritten",
+        "OnFail"
+      ]
+    },
+    "ValueFieldDrive<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ValueFieldDrive",
+      "typeParameters": [
+        "T"
+      ],
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "inputs": {
+        "Value": "T"
+      }
+    },
+    "ObjectFieldDrive<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ObjectFieldDrive",
+      "typeParameters": [
+        "T"
+      ],
+      "inputs": {
+        "Value": "T"
+      }
+    },
+    "ReferenceDrive<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ReferenceDrive",
+      "typeParameters": [
+        "T"
+      ],
+      "typeConstraints": {
+        "T": "class"
+      },
+      "inputs": {
+        "Target": "T"
+      }
+    },
+    "Update": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Actions.Update",
+      "references": {
+        "UpdatingUser": "User",
+        "SkipIfNull": "bool"
+      },
+      "impulseOutputs": [
+        "OnUpdate"
+      ],
+      "fires": {
+        "by": "update",
+        "runner": "UpdatingUser"
       }
     }
   },

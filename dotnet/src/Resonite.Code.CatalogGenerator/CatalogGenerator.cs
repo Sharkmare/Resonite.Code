@@ -223,7 +223,7 @@ public static class CatalogGenerator
 
     private static JsonObject TypeEntry(Type type, EngineTypeNames names, GenerationReport report)
     {
-        var encoded = names.Encoded(type);
+        var encoded = names.Encoded(type, withArguments: !type.IsGenericTypeDefinition);
         if (encoded is null)
             report.UnencodedTypes.Add(type.FullName ?? type.Name);
         var entry = new JsonObject
@@ -231,6 +231,7 @@ public static class CatalogGenerator
             ["kind"] = type.IsEnum ? "enum" : type.IsValueType || names.IsEnginePrimitive(type) ? "value" : "reference",
             ["encoded"] = encoded ?? "",
         };
+        AddTypeParameters(entry, type);
         if (!type.IsEnum)
             return entry;
 
@@ -244,7 +245,8 @@ public static class CatalogGenerator
         return entry;
     }
 
-    // Records every non-generic type a name uses, so the types section lists each one once.
+    // Records every type a name uses, so the types section lists each one once: a generic type by its definition
+    // (IValue<T>, SyncRef<T>), which a companion or a member type is encoded from, and by its arguments.
     internal static string Use(Type type, EngineTypeNames names, Dictionary<string, Type> usedTypes)
     {
         Collect(type, names, usedTypes);
@@ -265,6 +267,12 @@ public static class CatalogGenerator
         {
             foreach (var argument in type.GetGenericArguments())
                 Collect(argument, names, usedTypes);
+            if (!EngineTypeNames.IsNullable(type))
+            {
+                var definition = type.GetGenericTypeDefinition();
+                usedTypes.TryAdd(names.Text(definition), definition);
+            }
+
             return;
         }
 

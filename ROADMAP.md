@@ -2,9 +2,9 @@
 
 Work that is planned but not done. Each section says what is finished when it lands.
 
-## Graphs as node sets
+## Graphs read back as text
 
-With every node known (operators resolve to their nodes when a file is checked), a graph's statements become a `FluxGraph` (each node's panel size from its catalog ports, each wire's kind from the port it serves), which `GraphLayout` lays out and the ResoniteLink push builds.
+A pushed graph read back from the session (`link read`) as the graph block it came from: node components grouped by their slot, wires followed from the port members, companions and drive proxies folded back into their nodes. Finished when a graph pushed to a live session reads back equal to its text. Module uses lowered as copies of the module's nodes, and constructors of computed values lowered to their Pack nodes, land with it.
 
 ## Editor packages
 

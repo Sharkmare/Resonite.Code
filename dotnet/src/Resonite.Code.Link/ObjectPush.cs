@@ -25,7 +25,7 @@ public sealed record PushPlan(
 // register a client ID as given, and WriteMemberData registers a member's ID before writing it. References inside
 // one batch resolve at its end (ResoniteLinkUpdateContext.ProcessDeferredOperations), so their order is free; a
 // parent slot is resolved at once, so a slot is always added before its children.
-public sealed class ObjectPush
+public sealed partial class ObjectPush
 {
     internal static readonly Dictionary<string, (string Key, string Type, JsonNode? Default)> SlotFields = new(StringComparer.Ordinal)
     {
@@ -67,11 +67,14 @@ public sealed class ObjectPush
             ? linkId[(prefix.Length + 1)..]
             : null;
 
-    public static PushPlan Build(ObjectModel model, Catalog catalog, string parentSlotId, string prefix)
+    // With the check result the object's graphs are lowered, laid out and pushed with it; without one they are skipped.
+    public static PushPlan Build(ObjectModel model, Catalog catalog, string parentSlotId, string prefix, CheckResult? checkResult = null)
     {
         var push = new ObjectPush(catalog, model, prefix);
         push.NameElements(model.Root);
         push.CollectReferencedMembers(model.Root);
+        if (checkResult is not null)
+            push.LayOutGraphs(model.Root, checkResult);
         push.AddSlot(model.Root, parentSlotId);
         return new PushPlan(push._slotIds[model.Root], push._operations, push._linkIds, push._deferred, push._skippedGraphs);
     }
@@ -148,7 +151,12 @@ public sealed class ObjectPush
         foreach (var component in slot.Components)
             AddComponent(component, slotId);
         foreach (var graph in slot.Graphs)
-            _skippedGraphs.Add(graph.Name);
+        {
+            if (_laidOut.TryGetValue(graph, out var layout))
+                AddGraph(graph, layout, slotId);
+            else
+                _skippedGraphs.Add(graph.Name);
+        }
         foreach (var child in slot.Children)
             AddSlot(child, slotId);
     }
@@ -262,10 +270,17 @@ public sealed class ObjectPush
     private static bool IsSetByText(ObjectElement element, string member) =>
         element is ComponentElement component && component.Component.Members.Any(set => set.Member.Name == member);
 
-    private string Encode(BoundComponent binding)
+    private string Encode(BoundComponent binding) => WithArguments(binding.Definition.Encoded, binding.Arguments.Select(EncodeType).ToList());
+
+    // TypeManager.EncodeType writes a nested type's arguments on the declaring type that owns them:
+    // FieldDriveBase<float>+Proxy.
+    private static string WithArguments(string encoded, IReadOnlyList<string> arguments)
     {
-        var encoded = binding.Definition.Encoded;
-        return binding.Arguments.Count == 0 ? encoded : $"{encoded}<{string.Join(",", binding.Arguments.Select(EncodeType))}>";
+        if (arguments.Count == 0)
+            return encoded;
+        var text = $"<{string.Join(",", arguments)}>";
+        var nested = encoded.IndexOf('+');
+        return nested < 0 ? encoded + text : encoded.Insert(nested, text);
     }
 
     private string EncodeType(TypeName type)
@@ -275,7 +290,9 @@ public sealed class ObjectPush
         var encoded = _catalog.FindType(text)?.Encoded
             ?? (_catalog.FindComponent(type.Name, type.Arguments.Count) is { } component
                 ? Encode(new BoundComponent(component, type.Arguments))
-                : text);
+                : _catalog.FindGenericType(type.Name, type.Arguments.Count) is { Encoded.Length: > 0 } generic
+                    ? WithArguments(generic.Encoded, type.Arguments.Select(EncodeType).ToList())
+                    : text);
         return type.Nullable ? encoded + "?" : encoded;
     }
 }

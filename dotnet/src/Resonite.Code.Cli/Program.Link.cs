@@ -70,11 +70,11 @@ public static partial class Program
         foreach (var model in result.Objects)
         {
             var prefix = ObjectPush.NewPrefix();
-            var plan = ObjectPush.Build(model, catalog, options.Parent ?? WorldRoot, prefix);
+            var plan = ObjectPush.Build(model, catalog, options.Parent ?? WorldRoot, prefix, result);
             var pushed = client.Push(plan).GetAwaiter().GetResult();
             output.WriteLine($"pushed object {model.Declaration.Name}: slot {pushed.RootId}, prefix {prefix}, {pushed.Operations} operation(s), {pushed.DeferredMembers} deferred member(s)");
             foreach (var graph in pushed.SkippedGraphs)
-                errors.WriteLine($"resonite-code link: graph {graph} was not pushed: a push does not create graphs yet");
+                errors.WriteLine($"resonite-code link: graph {graph} was not pushed");
         }
 
         return Clean;
