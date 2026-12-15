@@ -100,16 +100,16 @@
   {
     "name": "the loop index reads the For node whole",
     "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Graphs.cs",
-    "anchor": "scope.Names[index] = (NameKind.LoopIndex, nodeName + \".Iteration\");",
-    "replacement": "scope.Names[index] = (NameKind.LoopIndex, nodeName);",
+    "anchor": "scope.Names[index] = (NameKind.LoopIndex, index + \".Iteration\");",
+    "replacement": "scope.Names[index] = (NameKind.LoopIndex, index);",
     "filter": "FullyQualifiedName~ACountedForIsAForNode"
   },
   {
-    "name": "a second loop reuses the node name",
-    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Graphs.cs",
-    "anchor": "            _loopNames.Add(nodeName);\n",
-    "replacement": "\n",
-    "filter": "FullyQualifiedName~ACountedForIsAForNode"
+    "name": "an id of another object is let through",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Expressions.cs",
+    "anchor": "            if (_bindings.TryGetValue(name, out var foreign))\n",
+    "replacement": "            if (_bindings.TryGetValue(name, out var foreign) && name.Length > 99)\n",
+    "filter": "FullyQualifiedName~RefusalFixtureTests"
   },
   {
     "name": "else if opens a nested block",

@@ -23,9 +23,7 @@ public enum TsTokenKind
     End,
 }
 
-/// <summary>A token. Value is the decoded text of a string or a template without substitutions. NewlineBefore says a line
-/// break stands between this token and the one before it, which ends a statement the way JavaScript's automatic
-/// semicolon insertion does. Comments holds the `//` lines directly above the token, so a statement keeps its comment.</summary>
+/// <summary>NewlineBefore drives automatic semicolon insertion; Comments carries the `//` lines above into the .rcode.</summary>
 public sealed record TsToken(TsTokenKind Kind, string Text, string? Value, TsPosition Position, bool NewlineBefore, IReadOnlyList<string> Comments,
     bool TemplateHasSubstitution = false)
 {
@@ -43,8 +41,7 @@ public sealed record TsToken(TsTokenKind Kind, string Text, string? Value, TsPos
 
 public static class TsLexer
 {
-    // Longest first. '>' is always one token so the parser can close nested type arguments (Map<K, List<V>>); it joins
-    // two of them back into a shift where a shift is meant.
+    // No ">>": nested type arguments (Map<K, List<V>>) need each '>' alone; the parser joins a shift back.
     private static readonly string[] Punctuators =
     [
         "...", "===", "!==", "**=", "<<=", "&&=", "||=", "??=",
@@ -84,7 +81,7 @@ public static class TsLexer
                     int end = source.IndexOf('\n', index);
                     if (end < 0)
                         end = source.Length;
-                    // A comment on its own line belongs to the statement below; one after code on its line is dropped.
+                    // Only a comment on its own line belongs to the statement below.
                     if (newline || tokens.Count == 0)
                         comments.Add(source[(index + 2)..end].TrimEnd('\r').TrimEnd());
                     index = end;

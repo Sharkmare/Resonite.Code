@@ -9,7 +9,6 @@ public sealed class TranspilerTests
     {
         var result = Transpiler.Transpile(typeScript);
         Assert.True(result.Succeeded, string.Join("\n", result.Findings));
-        // Whatever the transpiler writes must parse as Resonite Code.
         Parser.Parse(result.Rcode!);
         return result.Rcode!;
     }
@@ -41,9 +40,57 @@ public sealed class TranspilerTests
         Assert.Contains("For(Count = 3) as i {", text);
         Assert.Contains("LoopIteration {", text);
         Assert.Contains("$Box/Count := i.Iteration", text);
-        // A second loop over i names its For node apart, since node names are graph-wide.
-        Assert.Contains("For(Count = $Box/Count) as i_2 {", text);
-        Assert.Contains("count := i_2.Iteration * 2", text);
+        Assert.Contains("For(Count = $Box/Count) as i {", text);
+        Assert.Contains("count := i.Iteration * 2", text);
+    }
+
+    [Fact]
+    public void AReusedLoopIndexIsTheCheckersNameTwiceAtTheSecondLoop()
+    {
+        var result = TypeScriptCheck.Check(GraphBody("""
+            for (let i = 0; i < 3; i++) {
+              count = i;
+            }
+            for (let i = 0; i < 2; i++) {
+              count = i;
+            }
+            """), Paths.TestCatalog);
+        var twice = Assert.Single(result.Findings, finding => finding.Code == FindingCodes.NameTwice);
+        Assert.Equal(11, twice.Position.Line);
+        Assert.DoesNotContain("i_", result.Transpiled.Rcode!);
+    }
+
+    [Fact]
+    public void SlotsAndComponentsKeepTheOrderTheyAreDeclaredIn()
+    {
+        var text = Rcode("""
+            const box = object("Box");
+            const lid = box.slot("Lid");
+            box.add(BoxMesh);
+            lid.add(BoxCollider);
+            const base = box.slot("Base");
+            box.add(MeshRenderer);
+            lid.slot("Hinge");
+            base.add(BoxCollider);
+            lid.add(TouchButton);
+            box.variable<int>("Box/Count", 0);
+            """);
+        Assert.Equal("""
+            object Box as box {
+              slot Lid as lid {
+                BoxCollider
+                slot Hinge
+                TouchButton
+              }
+              BoxMesh
+              slot Base as base {
+                BoxCollider
+              }
+              MeshRenderer
+              var Box/Count: int = 0
+            }
+
+            """.ReplaceLineEndings("\n"), text);
     }
 
     [Fact]

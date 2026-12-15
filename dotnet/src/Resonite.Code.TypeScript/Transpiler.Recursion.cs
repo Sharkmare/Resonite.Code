@@ -6,8 +6,7 @@ public static partial class Transpiler
 {
     private sealed partial class Session
     {
-        /// <summary>A module use is built as a copy of the module's nodes, so a module that uses itself, directly or through
-        /// other modules, would be an endless copy. Each use that closes such a cycle is refused.</summary>
+        /// <summary>Refuses each module use that closes a cycle, direct or through other modules.</summary>
         private void CheckRecursion()
         {
             var uses = _modules.ToDictionary(module => module.Key,
@@ -26,7 +25,6 @@ public static partial class Transpiler
             }
         }
 
-        // The modules from `from` to `target`, or null when `from` never reaches it.
         private static List<string>? PathBack(string from, string target, Dictionary<string, List<TsIdentifier>> uses, HashSet<string> seen)
         {
             if (from == target)

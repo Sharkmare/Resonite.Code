@@ -81,7 +81,6 @@ public static partial class Transpiler
             Writer.Line(members.Count == 0 ? header + " {}" : $"{header} {{ {string.Join("; ", members)} }}", component.Position);
         }
 
-        /// <summary>`{ Size: float3(1, 1, 1) }` as `Size = float3(1, 1, 1)` entries, or null when one was refused.</summary>
         private List<string>? MemberAssignments(TsObject members, Scope scope)
         {
             var assignments = new List<string>();
@@ -121,7 +120,6 @@ public static partial class Transpiler
             Writer.Line(line, external.Position);
         }
 
-        /// <summary>A value of a member, property or variable: Resonite Code's value grammar, with element ids as references.</summary>
         private string? Value(TsExpression expression, Scope scope) => Expression(expression, scope with { Mode = ExpressionMode.Value })?.Text;
     }
 }

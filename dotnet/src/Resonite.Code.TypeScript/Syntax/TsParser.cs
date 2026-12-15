@@ -1,8 +1,6 @@
 namespace Resonite.Code.TypeScript.Syntax;
 
-/// <summary>Parses TypeScript into a TsProgram. It reads the statements and expressions of the language far enough to
-/// place each one, and keeps constructs outside the subset as refused nodes so every one is reported. Statements end
-/// at ';', '}', the end of the file, or a line break (automatic semicolon insertion).</summary>
+/// <summary>Parses beyond the subset and keeps what it cannot translate as refused nodes, so every one is reported.</summary>
 public sealed class TsParser
 {
     private readonly List<TsToken> _tokens;
@@ -262,7 +260,6 @@ public sealed class TsParser
 
     private void SkipDeclaration()
     {
-        // interface X { } / type X = ...; / enum X { } / namespace X { } / declare ...
         while (true)
         {
             var token = Current;
@@ -473,8 +470,6 @@ public sealed class TsParser
         return new TsRefusedStatement(RefusalCodes.UnboundedLoop, "for..." + form, position);
     }
 
-    // Types
-
     private TsType ParseType()
     {
         var position = Current.Position;
@@ -527,7 +522,6 @@ public sealed class TsParser
         }
         if (token.Is("("))
         {
-            // A parenthesised type, or a function type: (a: T) => U.
             int start = _index;
             Advance();
             SkipBalancedUntil(")");
@@ -584,8 +578,7 @@ public sealed class TsParser
         return arguments;
     }
 
-    // Type arguments after a name in an expression, if they parse and are followed by what may follow them: f<T>(...),
-    // or ValueField<int> named as a value. Otherwise the '<' is a comparison and nothing is consumed.
+    // A '<' that does not open type arguments is a comparison, so a failed try consumes nothing.
     private List<TsType>? TryParseTypeArguments(bool requireCall)
     {
         if (!Current.Is("<"))
@@ -605,8 +598,6 @@ public sealed class TsParser
         _index = start;
         return null;
     }
-
-    // Expressions
 
     private TsExpression ParseExpression()
     {
@@ -681,7 +672,7 @@ public sealed class TsParser
                 bool isArrow = Current.Is("=>");
                 if (Current.Is(":"))
                 {
-                    // (a: T): U => ...: a return type, if an arrow follows it.
+                    // A ':' after ')' is a return type only if '=>' follows; otherwise it ends a conditional.
                     int typeStart = _index;
                     Advance();
                     try
@@ -728,7 +719,7 @@ public sealed class TsParser
         return new TsConditional(condition, whenTrue, whenFalse, condition.Position);
     }
 
-    // Binary operators, lowest precedence first. "as" and "satisfies" sit with the relational operators, as in TypeScript.
+    // "as" and "satisfies" bind like the relational operators, as in TypeScript.
     private static readonly string[][] BinaryLevels =
     [
         ["??"],

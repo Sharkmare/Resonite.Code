@@ -1,11 +1,3 @@
-"""Break the TypeScript transpiler one way at a time and run its tests against each break.
-
-Each mutation in typescript_mutations.json replaces one anchor, which must occur exactly once, in one source file;
-the tests its filter names must then fail. The file is restored byte for byte after every run, whatever happens.
-Exit 0 when every mutation was caught, 1 when one went unnoticed, 2 on a bad mutation list. With --mutation NAME
-only that one runs, and the exit is non-zero when the tests catch it, which is what the runner's sabotage step expects.
-"""
-
 import argparse
 import json
 import pathlib
@@ -55,7 +47,7 @@ def run_mutation(mutation):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Break the TypeScript transpiler one way at a time; with --mutation NAME the exit is non-zero when the tests catch it.")
     parser.add_argument("--mutations", type=pathlib.Path, default=MUTATIONS)
     parser.add_argument("--mutation", help="run only the mutation of this name")
     arguments = parser.parse_args()

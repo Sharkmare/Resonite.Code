@@ -7,8 +7,7 @@ public sealed record TranspileFinding(string Code, TsPosition Position, string M
     public override string ToString() => $"{Position}: {Code}: {Message}";
 }
 
-/// <summary>The Resonite Code written for a TypeScript file, or the refusals that stopped it. LineSources[n] is the
-/// TypeScript position the Resonite Code line n + 1 came from.</summary>
+/// <summary>LineSources[n] is the TypeScript position Resonite Code line n + 1 came from.</summary>
 public sealed record TranspileResult(string? Rcode, IReadOnlyList<TranspileFinding> Findings, IReadOnlyList<TsPosition> LineSources)
 {
     public bool Succeeded => Rcode is not null;
@@ -17,10 +16,7 @@ public sealed record TranspileResult(string? Rcode, IReadOnlyList<TranspileFindi
         LineSources.Count == 0 ? new TsPosition(1, 1) : LineSources[Math.Clamp(rcodeLine - 1, 0, LineSources.Count - 1)];
 }
 
-/// <summary>Turns a file of the TypeScript subset into Resonite Code. Objects are written flat: `object(...)` makes one,
-/// and `x.slot`, `x.add`, `x.space`, `x.variable`, `x.external` and `x.graph` add to the object or slot `x`. Graphs and
-/// module bodies are graph text: node calls, `when`, `drive`, `runs`, writes. What ProtoFlux has no way to say is refused
-/// with a RefusalCodes code at its place; everything else goes to the checker.</summary>
+/// <summary>Objects are written flat, one receiver per statement, so every id is a top-level const as .rcode ids are object-wide.</summary>
 public static partial class Transpiler
 {
     public static TranspileResult Transpile(string source)
@@ -104,7 +100,6 @@ public static partial class Transpiler
 
         private readonly List<TopItem> _top = [];
 
-        // A top-level const that names an object or one of its slots, components, variables, spaces, externals or graphs.
         private readonly Dictionary<string, (ObjectBuild Object, SlotBuild? Slot, ElementKind Kind)> _bindings = new(StringComparer.Ordinal);
 
         private readonly Dictionary<string, TsFunctionDeclaration> _modules = new(StringComparer.Ordinal);
@@ -221,7 +216,6 @@ public static partial class Transpiler
         {
             if (expression is TsAssignment { Operator: "=", Target: TsMember { Target: TsIdentifier receiverName } member } assignment)
             {
-                // door.Position = float3(...): a slot property.
                 if (_bindings.TryGetValue(receiverName.Name, out var target) && target.Slot is not null && id is null)
                 {
                     target.Slot.Entries.Add(new PropertyEntry(member.Name, assignment.Value, position, comments));
@@ -294,7 +288,6 @@ public static partial class Transpiler
             _ = position;
         }
 
-        /// <summary>The value of a `Key: value` property, refusing computed keys, spreads and methods.</summary>
         private TsExpression? ReadPropertyValue(TsProperty property)
         {
             switch (property.Kind)
@@ -333,7 +326,6 @@ public static partial class Transpiler
                     return null;
                 case TsCall { Callee: TsMember { Name: "slot" } inner } chained:
                 {
-                    // door.slot("Logic").graph(...): a slot with no id of its own.
                     var parent = ResolveReceiver(inner.Target);
                     if (parent is null)
                         return null;
@@ -483,8 +475,7 @@ public static partial class Transpiler
             return new GraphEntry(name.Value, id, body, call.Position, comments);
         }
 
-        /// <summary>The one place a function may be written: `() => { ... }` as the body of a graph, a when or an output
-        /// block. It takes nothing and is run once, when the graph is built; anything else is a closure.</summary>
+        /// <summary>A body runs once, when the graph is built, so it is no closure; one that takes parameters would be.</summary>
         private bool IsBodyFunction(TsFunctionExpression function, string what)
         {
             if (function.Parameters.Count > 0)
@@ -505,7 +496,6 @@ public static partial class Transpiler
             return true;
         }
 
-        /// <summary>A component or external type named as a value: BoxMesh, ValueField&lt;int&gt;.</summary>
         private string? TypeOfValue(TsExpression expression)
         {
             switch (expression)
@@ -522,7 +512,6 @@ public static partial class Transpiler
             }
         }
 
-        /// <summary>A type annotation as Resonite Code writes it: `T | null` is `T?`.</summary>
         private string? TypeText(TsType type)
         {
             switch (type)

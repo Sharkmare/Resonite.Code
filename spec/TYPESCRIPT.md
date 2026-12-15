@@ -51,7 +51,7 @@ Objects are written flat, one statement per thing, each added to an object or sl
 | `external id: T = "Path" where M = v index 2` | `const id = object.external(T, "Path", { M: v }, 2)`; only on the object itself |
 | `graph N as id { }` | `parent.graph("N", () => { ... })`, or `graph("N", () => { ... })` at the top of the file |
 
-A chained `parent.slot("Logic").graph(...)` adds a slot with no id. Children keep the order of the statements.
+A chained `parent.slot("Logic").graph(...)` adds a slot with no id. Children and components keep the order of the statements, which is the order the `.rcode` writes them in.
 
 ## Values
 
@@ -108,7 +108,7 @@ Steps of a `when` block, an output block or a branch:
 | `if c { } else if d { } else { }` | `if (c) { } else if (d) { } else { }` |
 | `fire name [via Operation]` | `fire(name);`, `fire(name, "Operation");` |
 | `emit Output` | `emit("Output");` |
-| a `For` node | `for (let i = 0; i < count; i++) { ... }`: `For(Count = count) as i { LoopIteration { ... } }`, with `i` read as `i.Iteration`. A second loop over the same name names its node `i_2`. |
+| a `For` node | `for (let i = 0; i < count; i++) { ... }`: `For(Count = count) as i { LoopIteration { ... } }`, with `i` read as `i.Iteration`. The node takes the index's name unchanged, so two loops over the same index in one graph are the checker's `name-twice` at the second. |
 
 Names in a graph are graph-wide, as in Resonite Code: a node named in one `when` block can be fired from another.
 
@@ -150,6 +150,7 @@ The transpiler refuses, by name and at the line and column it stands, what Proto
 | `dynamic-property` | a property or variable path computed at run time: `$[path]` with a key that is not a string, `x[key]`, `{ [key]: v }` |
 | `reserved-name` | an id, node, input or output named with a Resonite Code keyword (`in`, `out`, `index`, `where`, ...) |
 | `unknown-receiver` | `x.add(...)` and the like where `x` is not an object or slot declared above |
+| `foreign-reference` | an id of another object used in an object's members or graphs, or any object's id in a top-level graph or module: `.rcode` ids reach only inside their own object |
 | `unsupported-syntax` | everything else outside the subset, the construct named: classes, `this`, `switch`, `break`, `return` but a module's last, `**`, `??`, bitwise operators in a graph, template literals with substitutions, method calls, `new` but `new Map`, spreads, destructuring, `var`, `async`, `await`, optional chaining, type declarations |
 
 What ProtoFlux can say but the graph gets wrong (a missing runner, an unknown node, a type mismatch, a write to something that is not a store) is left to the checker, and comes back at the TypeScript line of the statement that wrote it.

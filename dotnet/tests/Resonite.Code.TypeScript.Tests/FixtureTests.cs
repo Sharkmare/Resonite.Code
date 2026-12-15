@@ -36,8 +36,6 @@ internal static class Paths
             .ToList();
 }
 
-// Every example has a TypeScript twin, and the twin builds the same object: the same slots, components, members and ids,
-// and every graph lowered to the same engine nodes and wires.
 public sealed class ExampleTwinTests
 {
     public static TheoryData<string> Examples()
@@ -86,12 +84,9 @@ public sealed class ExampleTwinTests
     }
 }
 
-// TypeScript twins of the checker's conformance fixtures: each gives the findings the .rcode fixture expects, at the
-// TypeScript line of the statement they come from.
 public sealed class FixtureTwinTests
 {
-    // TypeScript has no '@' to mark a reference, so a misspelt id is read as an enum name: the checker says the
-    // member wants a reference (member-kind) where the .rcode fixture names an undefined id (undefined-reference).
+    // TypeScript has no '@', so a misspelt id reads as an enum name and gives member-kind, not undefined-reference.
     private static readonly Dictionary<string, string> CodesDifferByDesign = new(StringComparer.Ordinal)
     {
         ["undefined_reference"] = "an unbound identifier is an enum name in TypeScript",
@@ -140,8 +135,7 @@ public sealed class FixtureTwinTests
     [Fact]
     public void TheTwinsCoverEveryFindingCodeOfAGraphOrObject()
     {
-        // Left out: a syntax error of Resonite Code, which the transpiler never writes, and duplicate-id, whose fixture
-        // gives one id to two elements: a TypeScript file refuses a const declared twice before the checker sees it.
+        // A const declared twice is refused before the checker, so duplicate-id's fixture has no twin.
         var unreachable = new HashSet<string>(StringComparer.Ordinal) { FindingCodes.Syntax, FindingCodes.DuplicateId };
         var covered = Directory.EnumerateFiles(Paths.Twins, "*.expected.json").SelectMany(path => Paths.Expected(path)).Select(finding => finding.Code).ToHashSet();
         var all = typeof(FindingCodes).GetFields().Select(field => (string)field.GetValue(null)!).Where(code => !unreachable.Contains(code));

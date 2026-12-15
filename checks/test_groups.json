@@ -152,7 +152,7 @@
           "{python}",
           "{root}/checks/tests/sabotage_typescript.py",
           "--mutation",
-          "a second loop reuses the node name"
+          "an id of another object is let through"
         ],
         [
           "{python}",

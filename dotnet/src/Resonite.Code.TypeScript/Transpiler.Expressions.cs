@@ -22,7 +22,7 @@ public static partial class Transpiler
 
     private sealed record Rendered(string Text, int Precedence);
 
-    // TypeScript's operators that Resonite Code has, as Resonite Code writes them. `|` joins flags in a value only.
+    // `|` is missing on purpose: it joins flags in a value, and a graph has no node for it.
     private static readonly Dictionary<string, (string Text, int Precedence)> BinaryOperators = new(StringComparer.Ordinal)
     {
         ["||"] = ("||", Precedence.Or),
@@ -159,6 +159,13 @@ public static partial class Transpiler
                 return new Rendered(bound.Text, bound.Kind == NameKind.LoopIndex ? Precedence.Postfix : Precedence.Atom);
             if (scope.Object is not null && scope.Object.Elements.ContainsKey(name))
                 return new Rendered("@" + name, Precedence.Atom);
+            if (_bindings.TryGetValue(name, out var foreign))
+            {
+                Refuse(RefusalCodes.ForeignReference, identifier.Position, scope.Object is null
+                    ? $"{name} is an id of the object \"{foreign.Object.Name}\", which a graph outside it cannot reach; take it as an input<T>()"
+                    : $"{name} is an id of the object \"{foreign.Object.Name}\", not of \"{scope.Object.Name}\"; an object reaches another through an external or a dynamic variable");
+                return null;
+            }
             if (name == "$")
             {
                 Refuse(RefusalCodes.UnsupportedSyntax, identifier.Position, "$ reads a dynamic variable by its path: $[\"Space/Name\"]");
@@ -175,7 +182,7 @@ public static partial class Transpiler
                     $"'{name}' cannot be written in Resonite Code");
                 return null;
             }
-            // An enum value (sRGB, Active) or a name the checker will look up.
+            // TypeScript has no '@', so an unbound name is taken as an enum value and left to the checker.
             return new Rendered(name, Precedence.Atom);
         }
 
@@ -269,7 +276,6 @@ public static partial class Transpiler
             var written = new List<string>();
             if (call.Arguments is [TsObject named])
             {
-                // T({ Input: value }): a node's or module's inputs, by name.
                 foreach (var property in named.Properties)
                 {
                     if (ReadPropertyValue(property) is not { } value)
@@ -293,7 +299,6 @@ public static partial class Transpiler
                     Refuse(RefusalCodes.UnsupportedSyntax, call.Position, "output blocks belong to a node fired in a when block, not to a value");
                     return null;
                 }
-                // float3(1, 2, 3): a value constructor, by position.
                 foreach (var argument in call.Arguments)
                 {
                     if (argument is TsSpread spread)
@@ -312,7 +317,6 @@ public static partial class Transpiler
 
         private Rendered? New(TsNew construction, Scope scope)
         {
-            // new Map([[key, value], ...]): a dictionary's entries.
             if (construction.Callee is TsIdentifier { Name: "Map" } && construction.Arguments is null or [] or [TsArray])
             {
                 var entries = new List<string>();

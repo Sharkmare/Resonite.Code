@@ -1,12 +1,7 @@
 namespace Resonite.Code.TypeScript.Syntax;
 
-// The syntax tree of the TypeScript the parser reads. It holds more than the subset: a loop, a try or a class is parsed
-// so the transpiler can refuse it by name at its place, instead of the parser stopping at the first token it does not
-// translate.
-
 public sealed record TsProgram(IReadOnlyList<TsStatement> Statements);
 
-/// <summary>A type annotation: a name with type arguments, an object type of named members, a union, or an array.</summary>
 public abstract record TsType(TsPosition Position);
 
 public sealed record TsNamedType(string Name, IReadOnlyList<TsType> Arguments, TsPosition Position) : TsType(Position);
@@ -31,7 +26,7 @@ public abstract record TsStatement(TsPosition Position)
 
 public sealed record TsDeclarator(string? Name, TsType? Type, TsExpression? Value, TsPosition Position, string? Pattern = null);
 
-/// <summary>`const`, `let` or `var`, with one or more declarators. Pattern on a declarator names a destructuring form.</summary>
+/// <summary>Pattern names a destructuring form, which is refused.</summary>
 public sealed record TsVariableStatement(string Kind, IReadOnlyList<TsDeclarator> Declarators, bool Exported, TsPosition Position) : TsStatement(Position);
 
 public sealed record TsFunctionDeclaration(string Name, IReadOnlyList<TsParameter> Parameters, TsType? ReturnType, TsBlock Body, bool Async,
@@ -43,7 +38,6 @@ public sealed record TsBlock(IReadOnlyList<TsStatement> Statements, TsPosition P
 
 public sealed record TsIf(TsExpression Condition, TsStatement Then, TsStatement? Else, TsPosition Position) : TsStatement(Position);
 
-/// <summary>A C-style for loop. The transpiler takes only the counted form; anything else is an unbounded loop.</summary>
 public sealed record TsFor(TsStatement? Initializer, TsExpression? Condition, TsExpression? Update, TsStatement Body, TsPosition Position) : TsStatement(Position);
 
 public sealed record TsReturn(TsExpression? Value, TsPosition Position) : TsStatement(Position);
@@ -59,7 +53,7 @@ public abstract record TsExpression(TsPosition Position);
 
 public sealed record TsIdentifier(string Name, TsPosition Position) : TsExpression(Position);
 
-/// <summary>A number as written; the transpiler normalises the forms .rcode does not read (hex, separators).</summary>
+/// <summary>Kept as written: the transpiler converts the forms .rcode does not read (hex, separators).</summary>
 public sealed record TsNumber(string Text, TsPosition Position) : TsExpression(Position);
 
 public sealed record TsString(string Value, TsPosition Position) : TsExpression(Position);
@@ -102,13 +96,11 @@ public sealed record TsProperty(TsPropertyKind Kind, string? Key, TsExpression? 
 
 public sealed record TsObject(IReadOnlyList<TsProperty> Properties, TsPosition Position) : TsExpression(Position);
 
-/// <summary>An arrow or a function expression. Body is a block, or ExpressionBody for `() => value`.</summary>
 public sealed record TsFunctionExpression(IReadOnlyList<TsParameter> Parameters, TsBlock? Body, TsExpression? ExpressionBody, bool Arrow, bool Async,
     TsPosition Position) : TsExpression(Position);
 
 public sealed record TsTypeOf(TsExpression Operand, TsPosition Position) : TsExpression(Position);
 
-/// <summary>`value as Type`.</summary>
 public sealed record TsAs(TsExpression Value, TsType Type, TsPosition Position) : TsExpression(Position);
 
 public sealed record TsSpread(TsExpression Value, TsPosition Position) : TsExpression(Position);

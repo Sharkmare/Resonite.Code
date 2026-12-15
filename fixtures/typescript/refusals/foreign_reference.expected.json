@@ -1,0 +1,19 @@
+{
+  "findings": [
+    {
+      "code": "foreign-reference",
+      "line": 4,
+      "column": 32
+    },
+    {
+      "code": "foreign-reference",
+      "line": 7,
+      "column": 9
+    },
+    {
+      "code": "foreign-reference",
+      "line": 11,
+      "column": 9
+    }
+  ]
+}

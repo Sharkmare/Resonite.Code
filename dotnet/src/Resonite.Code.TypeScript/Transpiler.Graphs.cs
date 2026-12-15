@@ -12,24 +12,19 @@ public static partial class Transpiler
 
     private enum NameKind
     {
-        // let/const of a node: read by name.
         Node,
 
-        // A `let` binding: read by name, and the one kind a TypeScript assignment may target (a store).
+        // The one kind a TypeScript assignment may write: Resonite Code writes only stores.
         Store,
 
-        // input<T>() of a graph: read as @name.
         GraphInput,
 
-        // A module parameter: read by name.
         ModuleInput,
 
-        // The index of a counted for loop: read as the For node's Iteration.
         LoopIndex,
     }
 
-    /// <summary>What a name means where an expression stands. Names of a graph are graph-wide, as in Resonite Code, so a
-    /// node named inside one when block can be fired from another.</summary>
+    /// <summary>Graph names are graph-wide, as in Resonite Code, so a node named in one when block can be fired from another.</summary>
     private sealed record Scope(ObjectBuild? Object, bool IsModule)
     {
         public ExpressionMode Mode { get; init; } = ExpressionMode.Graph;
@@ -37,7 +32,6 @@ public static partial class Transpiler
         public Dictionary<string, (NameKind Kind, string Text)> Names { get; init; } = new(StringComparer.Ordinal);
     }
 
-    // The words of the subset's own statements, which no node may be called in their place.
     private static readonly HashSet<string> GraphStatements = ["runs", "input", "when", "drive", "fire", "emit", "via", "object", "graph"];
 
     private sealed partial class Session
@@ -331,8 +325,6 @@ public static partial class Transpiler
             Writer.Line($"drive {target.Text} = {value.Text}", call.Position);
         }
 
-        // Steps
-
         private void WriteSteps(IReadOnlyList<TsStatement> statements, Scope scope)
         {
             foreach (var statement in statements)
@@ -438,7 +430,6 @@ public static partial class Transpiler
 
         private static string Operation(string operation) => operation == "*" ? "*" : operation;
 
-        /// <summary>A node fired by the chain: T({ inputs }, { Output: () => { ... } }), via(T(...), "Operation", { ... }), a module use.</summary>
         private void WriteNodeStep(TsExpression expression, string? name, Scope scope, TsPosition position)
         {
             string? via = null;
@@ -526,8 +517,7 @@ public static partial class Transpiler
 
         private static IReadOnlyList<TsStatement> StatementsOf(TsStatement statement) => statement is TsBlock block ? block.Statements : [statement];
 
-        /// <summary>for (let i = 0; i &lt; n; i++) { ... }: a For node whose Iteration is i. Any other for has no count
-        /// ProtoFlux could give it.</summary>
+        /// <summary>A counted for is a For node named after its index, so a reused index is the checker's name-twice.</summary>
         private void WriteFor(TsFor loop, Scope scope)
         {
             var index = CountedLoopIndex(loop);
@@ -542,13 +532,9 @@ public static partial class Transpiler
                 return;
             if (!CheckName(index, loop.Position))
                 return;
-            var nodeName = index;
-            for (int suffix = 2; scope.Names.ContainsKey(nodeName) && scope.Names[nodeName].Kind != NameKind.LoopIndex || _loopNames.Contains(nodeName); suffix++)
-                nodeName = $"{index}_{suffix}";
-            _loopNames.Add(nodeName);
             var previous = scope.Names.TryGetValue(index, out var shadowed) ? shadowed : ((NameKind, string)?)null;
-            scope.Names[index] = (NameKind.LoopIndex, nodeName + ".Iteration");
-            Writer.Open($"For(Count = {count.Text}) as {nodeName}", loop.Position);
+            scope.Names[index] = (NameKind.LoopIndex, index + ".Iteration");
+            Writer.Open($"For(Count = {count.Text}) as {index}", loop.Position);
             Writer.Open("LoopIteration", loop.Body.Position);
             WriteSteps(StatementsOf(loop.Body), scope);
             Writer.Close(loop.Body.Position);
@@ -558,8 +544,6 @@ public static partial class Transpiler
             else
                 scope.Names.Remove(index);
         }
-
-        private readonly HashSet<string> _loopNames = new(StringComparer.Ordinal);
 
         private static string? CountedLoopIndex(TsFor loop)
         {
@@ -610,7 +594,6 @@ public static partial class Transpiler
             Writer.Line($"{target} := {Parenthesize(current, level.Precedence)} {level.Text} {Parenthesize(value, level.Precedence + 1)}", assignment.Position);
         }
 
-        /// <summary>What a write goes into: a dynamic variable, a store named with let, or a field of the object.</summary>
         private string? WriteTarget(TsExpression target, Scope scope)
         {
             switch (target)

@@ -10,8 +10,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.TypeScript.Tests;
 
-/// <summary>A text of an object model or a lowered graph with every source position left out, so a Resonite Code file
-/// and the file its TypeScript twin gives compare equal exactly when they build the same thing.</summary>
+/// <summary>Positions are left out, so a file and its TypeScript twin compare equal exactly when they build the same thing.</summary>
 internal static class Canonical
 {
     public static string Dump(object? value)
@@ -21,8 +20,6 @@ internal static class Canonical
         return text.ToString();
     }
 
-    /// <summary>Every object of the file, its slots, components, members and ids, and every graph lowered to the nodes
-    /// and wires the engine builds; then the file's own graphs and modules as checked syntax.</summary>
     public static string Build(CheckResult result, Catalog catalog)
     {
         var text = new StringBuilder();
@@ -44,8 +41,7 @@ internal static class Canonical
         return text.ToString();
     }
 
-    // A graph the lowering does not take yet (a module use) is compared by its checked syntax alone, which Build
-    // writes for every graph of the file; the lowering's message is left out, since it carries a source position.
+    // Lowering does not take module uses yet; Build compares those graphs by their checked syntax instead.
     private static string Lowered(GraphDeclaration graph, CheckResult result, Catalog catalog, ObjectModel? owner)
     {
         try

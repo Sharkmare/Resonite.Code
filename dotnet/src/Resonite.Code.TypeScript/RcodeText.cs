@@ -5,8 +5,7 @@ using Resonite.Code.TypeScript.Syntax;
 
 namespace Resonite.Code.TypeScript;
 
-/// <summary>Writes Resonite Code one line at a time, and remembers for every line the TypeScript position it came from,
-/// so a finding of the checker can be given back at the place the author wrote.</summary>
+/// <summary>Writes Resonite Code and keeps the TypeScript position of every line, so checker findings map back.</summary>
 internal sealed class RcodeWriter
 {
     private readonly StringBuilder _text = new();
@@ -44,7 +43,7 @@ internal sealed class RcodeWriter
         _depth++;
     }
 
-    /// <summary>Ends a block and opens the next on the same line: `} else {`.</summary>
+    /// <summary>`} else {` stays on one line, or Resonite Code reads the else as a statement of its own.</summary>
     public void Reopen(string line, TsPosition source)
     {
         _depth--;
@@ -58,7 +57,6 @@ internal sealed class RcodeWriter
     }
 }
 
-/// <summary>How Resonite Code writes names, paths, strings and numbers.</summary>
 internal static class RcodeLexical
 {
     public static bool IsIdentifier(string text) =>
@@ -66,10 +64,8 @@ internal static class RcodeLexical
 
     public static bool IsKeyword(string text) => Lexer.Keywords.Contains(text) || text == "typeof";
 
-    /// <summary>A slot, object or graph name: an identifier when it is one, else a string.</summary>
     public static string Name(string name) => IsIdentifier(name) && !IsKeyword(name) ? name : String(name);
 
-    /// <summary>A variable path after `$`, `var` or `space`: bare when every character is a path character.</summary>
     public static string Path(string path) => path.Length > 0 && path.All(Lexer.IsPathCharacter) && !IsKeyword(path) ? path : String(path);
 
     public static string String(string value)
@@ -95,8 +91,7 @@ internal static class RcodeLexical
         return text.Append('"').ToString();
     }
 
-    /// <summary>A TypeScript number in the form Resonite Code reads, or null when it has none (a bigint). Hex, binary and
-    /// octal integers become decimal; separators go; `.5` gains its zero.</summary>
+    /// <summary>A TypeScript number as Resonite Code reads it, or null for a bigint, which it cannot.</summary>
     public static string? Number(string text)
     {
         if (text.EndsWith('n'))
