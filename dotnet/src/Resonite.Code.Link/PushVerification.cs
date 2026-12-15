@@ -18,6 +18,51 @@ public static class PushVerification
         return differences;
     }
 
+    /// <summary>The differences between a graph as pushed and its slot read back: every node slot, node component and drive proxy.</summary>
+    public static IReadOnlyList<string> GraphDifferences(PushedGraph graph, JsonObject graphSlot)
+    {
+        var differences = new List<string>();
+        var children = (graphSlot["children"] as JsonArray ?? []).OfType<JsonObject>()
+            .ToDictionary(child => child["id"]?.GetValue<string>() ?? "", StringComparer.Ordinal);
+        if (children.Count != graph.Nodes.Count)
+            differences.Add($"graph {graph.Name}: {children.Count} node slot(s) read, {graph.Nodes.Count} pushed");
+        foreach (var node in graph.Nodes)
+        {
+            if (!children.TryGetValue(node.SlotId, out var slot))
+            {
+                differences.Add($"graph {graph.Name}: node slot {node.SlotId} not read back");
+                continue;
+            }
+
+            var types = (slot["components"] as JsonArray ?? []).OfType<JsonObject>()
+                .Select(component => component["componentType"]?.GetValue<string>() ?? "").ToList();
+            if (!types.Contains(node.ComponentType))
+                differences.Add($"graph {graph.Name}: {node.SlotId} holds no {node.ComponentType}");
+            if (node.ProxyType is { } proxy && !types.Contains(proxy))
+                differences.Add($"graph {graph.Name}: {node.SlotId} holds no {proxy}");
+        }
+
+        return differences;
+    }
+
+    /// <summary>A copy of a slot read back with the named descendant slots taken out, so an object compares without its graph slots.</summary>
+    public static JsonObject WithoutSlots(JsonObject slot, IReadOnlySet<string> slotIds)
+    {
+        var copy = (JsonObject)slot.DeepClone();
+        Prune(copy, slotIds);
+        return copy;
+    }
+
+    private static void Prune(JsonObject slot, IReadOnlySet<string> slotIds)
+    {
+        if (slot["children"] is not JsonArray children)
+            return;
+        foreach (var child in children.OfType<JsonObject>().Where(child => slotIds.Contains(child["id"]?.GetValue<string>() ?? "")).ToList())
+            children.Remove(child);
+        foreach (var child in children.OfType<JsonObject>())
+            Prune(child, slotIds);
+    }
+
     private static void CompareSlot(ObjectSlot source, ObjectSlot readBack, string path, Catalog catalog, List<string> differences)
     {
         if (source.Name != readBack.Name)

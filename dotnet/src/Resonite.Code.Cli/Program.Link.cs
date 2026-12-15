@@ -25,6 +25,7 @@ public static partial class Program
                 "sessions" => ListSessions(options, output),
                 "push" => Push(options, output, errors),
                 "read" => Read(options, output),
+                "verify" => Verify(options, output, errors),
                 _ => throw new UsageException($"unknown link command {arguments[0]}"),
             };
         }
@@ -78,6 +79,62 @@ public static partial class Program
         }
 
         return Clean;
+    }
+
+    /// <summary>Pushes each object, reads it back, compares it with the text and its graphs with what was pushed, then removes it unless --keep.</summary>
+    private static int Verify(LinkOptions options, TextWriter output, TextWriter errors)
+    {
+        if (options.Positional.Count != 1)
+            throw new UsageException("link verify takes one file");
+        var catalog = LinkCatalog(options);
+        var library = options.ModuleFiles.SelectMany(file => Parser.Parse(ReadSource(file)).Modules).ToList();
+        var result = Checker.Check(ReadSource(options.Positional[0]), catalog, library);
+        if (result.HasErrors)
+        {
+            foreach (var finding in result.Findings)
+                output.WriteLine($"{options.Positional[0]}:{finding}");
+            errors.WriteLine("resonite-code link: the file has errors and was not pushed");
+            return FoundErrors;
+        }
+
+        using var client = Connect(options, errors);
+        var failed = false;
+        foreach (var model in result.Objects)
+        {
+            var prefix = ObjectPush.NewPrefix();
+            var plan = ObjectPush.Build(model, catalog, options.Parent ?? WorldRoot, prefix, result);
+            var pushed = client.Push(plan).GetAwaiter().GetResult();
+            var graphs = plan.Graphs ?? [];
+            try
+            {
+                var slot = client.ReadSlotJson(pushed.RootId).GetAwaiter().GetResult();
+                var graphSlots = graphs.Select(graph => graph.SlotId).ToHashSet(StringComparer.Ordinal);
+                var text = ObjectReader.Read(PushVerification.WithoutSlots(slot, graphSlots), catalog, prefix);
+                var readBack = Checker.Check(text, catalog, library);
+                var differences = readBack.Objects.Count == 1
+                    ? PushVerification.Differences(model, readBack.Objects[0], catalog).ToList()
+                    : [$"the read-back text holds {readBack.Objects.Count} objects"];
+                var nodes = 0;
+                foreach (var graph in graphs)
+                {
+                    nodes += graph.Nodes.Count;
+                    differences.AddRange(PushVerification.GraphDifferences(graph, client.ReadSlotJson(graph.SlotId).GetAwaiter().GetResult()));
+                }
+
+                output.WriteLine($"verified object {model.Declaration.Name}: slot {pushed.RootId}, {pushed.Operations} operation(s), "
+                    + $"{graphs.Count} graph(s) with {nodes} node(s), {pushed.SkippedGraphs.Count} graph(s) not pushed, {differences.Count} difference(s)");
+                foreach (var difference in differences)
+                    output.WriteLine("  " + difference);
+                failed |= differences.Count > 0 || pushed.SkippedGraphs.Count > 0;
+            }
+            finally
+            {
+                if (!options.Keep)
+                    client.RemoveSlot(pushed.RootId).GetAwaiter().GetResult();
+            }
+        }
+
+        return failed ? FoundErrors : Clean;
     }
 
     private static int Read(LinkOptions options, TextWriter output)
@@ -135,6 +192,8 @@ public static partial class Program
 
         public string? Prefix { get; private set; }
 
+        public bool Keep { get; private set; }
+
         public TimeSpan Wait { get; private set; } = SessionFinder.DefaultWait;
 
         public static LinkOptions Parse(string[] arguments)
@@ -163,6 +222,9 @@ public static partial class Program
                         break;
                     case "--prefix":
                         options.Prefix = Value(arguments, ref index);
+                        break;
+                    case "--keep":
+                        options.Keep = true;
                         break;
                     case "--wait":
                         options.Wait = double.TryParse(Value(arguments, ref index), NumberStyles.Float, CultureInfo.InvariantCulture, out var seconds) && seconds > 0

@@ -15,7 +15,14 @@ public sealed record PushPlan(
     JsonArray Operations,
     IReadOnlyDictionary<string, string> LinkIds,
     IReadOnlyList<DeferredMember> Deferred,
-    IReadOnlyList<string> SkippedGraphs);
+    IReadOnlyList<string> SkippedGraphs,
+    IReadOnlyList<PushedGraph>? Graphs = null);
+
+/// <summary>A graph as pushed: its slot and, per node, the slot and the components the engine should hold there.</summary>
+public sealed record PushedGraph(string Name, string SlotId, IReadOnlyList<PushedNode> Nodes);
+
+/// <summary>A node's slot with its node component type and, for a drive, its proxy type, both encoded.</summary>
+public sealed record PushedNode(string SlotId, string ComponentType, string? ProxyType);
 
 /// <summary>The ResoniteLink operations that build a checked object under a parent slot, as one batch.</summary>
 // references resolve at the end of a batch but a parent slot at once, so a slot is added before its children
@@ -44,6 +51,7 @@ public sealed partial class ObjectPush
     private readonly List<DeferredMember> _deferred = [];
     private readonly List<MemberTarget> _memberTargets = [];
     private readonly List<string> _skippedGraphs = [];
+    private readonly List<PushedGraph> _pushedGraphs = [];
     private int _unnamed;
 
     private ObjectPush(Catalog catalog, ObjectModel model, string prefix)
@@ -70,7 +78,7 @@ public sealed partial class ObjectPush
         if (checkResult is not null)
             push.LayOutGraphs(model.Root, checkResult);
         push.AddSlot(model.Root, parentSlotId);
-        return new PushPlan(push._slotIds[model.Root], push._operations, push._linkIds, push._deferred, push._skippedGraphs);
+        return new PushPlan(push._slotIds[model.Root], push._operations, push._linkIds, push._deferred, push._skippedGraphs, push._pushedGraphs);
     }
 
     private string LinkId(string? textId) => textId is null ? $"{_prefix}__{++_unnamed}" : $"{_prefix}_{textId}";

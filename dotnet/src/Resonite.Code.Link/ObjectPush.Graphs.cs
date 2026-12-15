@@ -66,6 +66,8 @@ public sealed partial class ObjectPush
         });
 
         var nodeSlots = layout.Graph.Nodes.ToDictionary(node => node.Id, node => $"{graphSlot}_{node.Id}", StringComparer.Ordinal);
+        var pushedNodes = new List<PushedNode>();
+        _pushedGraphs.Add(new PushedGraph(graph.Name, graphSlot, pushedNodes));
         string NodeComponent(string nodeId) => nodeSlots[nodeId] + "_node";
         string CompanionOf(string nodeId, string port) => $"{nodeSlots[nodeId]}_{port}";
 
@@ -144,7 +146,9 @@ public sealed partial class ObjectPush
             });
             _deferred.AddRange(deferred);
 
-            if (content.DriveTarget is not null || content.DrivesCompanion is not null)
+            var drives = content.DriveTarget is not null || content.DrivesCompanion is not null;
+            pushedNodes.Add(new PushedNode(slotId, EncodeNode(node.Type), drives ? EncodeProxy(node.Type) : null));
+            if (drives)
             {
                 _memberTargets.Clear();
                 var drive = content.DriveTarget is not null

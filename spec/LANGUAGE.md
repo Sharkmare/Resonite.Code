@@ -116,7 +116,7 @@ The type is the engine's type name without its namespace, with its type argument
 | keyframes | an array of `LinearKey<T>` takes `[key(time, value), ...]`, of `CurveKey<T>` `[key(time, value, leftTangent, rightTangent), ...]`, the parts `SyncLinear` and `SyncCurve` save |
 | type | `typeof(float3)`, `typeof(ValueField<int>)`, or `null` |
 | structure | `{ Member = value; Other = value }`: the members of a structure the component holds (`ValueGradientDriver<float>.Points` holds `{ Position = 0; Value = 1 }`). A list of structures is `[{ ... }, { ... }]`. A member left out keeps its default. |
-| playback | `{ Play = true; Loop = true; Position = 0; Speed = 1 }`: a `SyncPlayback` (`Animator._playback`). `Position` is in seconds. A playing playback's position moves on with world time, so it is the position at the moment the value is written. A member left out keeps its default (stopped, no loop, 0, speed 1). |
+| playback | `{ Play = true; Loop = true; Position = 0; Speed = 1 }`: a `SyncPlayback` (`Animator._playback`). `Position` is in seconds, held between 0 and the clip's length (`SyncPlayback.Position`), so a player with no clip reads 0. A playing playback's position moves on with world time, so it is the position at the moment the value is written. A member left out keeps its default (stopped, no loop, 0, speed 1). |
 | dictionary | `{ key: value, key: value }`: a key of the dictionary's key type (an enum name, a number, a string), each value as the dictionary's elements take it: `Bones = { Hips: @hips, Spine: @spine }` |
 | delegate | `@id.Method`: a `[SyncMethod]` of a component of the object whose parameters are the delegate's (`Pressed = @arrow.OnBakeMesh`), or `null`. A list of delegates is `[@a.M, @b.N]`. |
 | reference | see below |

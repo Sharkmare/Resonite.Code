@@ -33,6 +33,9 @@ internal sealed class FakeLinkHost : IDisposable
     /// <summary>A component type the host refuses, as DecodeType refuses a type the engine does not have.</summary>
     public string? RefusedComponentType { get; set; }
 
+    /// <summary>A component type the host accepts and then leaves out of what getSlot returns, as a component lost after the push would be.</summary>
+    public string? UnreadComponentType { get; set; }
+
     public List<JsonObject> Received { get; } = [];
 
     public bool HasSlot(string id) => _slots.ContainsKey(id);
@@ -266,7 +269,8 @@ internal sealed class FakeLinkHost : IDisposable
     private JsonObject Tree(string slotId)
     {
         var slot = _slots[slotId].DeepClone().AsObject();
-        slot["components"] = new JsonArray([.. ((JsonArray)_slots[slotId]["components"]!).Select(link => (JsonNode)_components[link!["link"]!.GetValue<string>()].Component.DeepClone())]);
+        slot["components"] = new JsonArray([.. ((JsonArray)_slots[slotId]["components"]!).Select(link => _components[link!["link"]!.GetValue<string>()].Component)
+            .Where(component => component["componentType"]!.GetValue<string>() != UnreadComponentType).Select(component => (JsonNode)component.DeepClone())]);
         slot["children"] = new JsonArray([.. ((JsonArray)_slots[slotId]["children"]!).Select(link => (JsonNode)Tree(link!["link"]!.GetValue<string>()))]);
         return slot;
     }

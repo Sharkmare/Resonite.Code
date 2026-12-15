@@ -127,15 +127,20 @@ The VS Code and Sublime Text packages start it (`install.py` publishes the serve
 resonite-code link sessions
 resonite-code link push examples/sliding_door.rcode
 resonite-code link read RCode_1a2b3c4d_door --prefix RCode_1a2b3c4d
+resonite-code link verify examples/sliding_door.rcode
 ```
 
 `push` checks the file and refuses one with errors, then builds each object under `--parent` (the world root by default) in one batch, every slot, component and referenced member under an ID it chooses; references to a member the text leaves alone follow in a second batch once the engine has named that member. A push that fails is removed again. `read` prints a slot as an object in text, every persistent member the catalog knows; given the prefix a push printed, the read text keeps the original ids. One running session connects alone; with several, `--session NAME` picks one, and `--port` skips listening. A graph is pushed as the engine saves one the editor built: a slot named after the graph under the slot it is declared in, each node a component on its own slot at its laid out position, each port a member holding the node or output it reads (or the node it fires), a global port (`UpdatingUser`, `Source`, `VariableName`) through a `GlobalReference<T>` or `GlobalValue<T>` beside its node, and a drive's target on the proxy beside the drive node. A runner given by an expression is driven into its node's `UpdatingUser` companion, with `SkipIfNull` set so the node does not fall back to the host before the drive first runs. A graph that uses a module, or a constructor of values that are not constants (`float3(x, 0, 0)`), is refused, and the push names it on standard error. A push refuses a delegate, because ResoniteLink writes a delegate as a reference, which sets its target and never its method (`ResoniteLinkTranslator.WriteMemberData`), and an array of keyframes, which ResoniteLink has no array for.
+
+`verify` pushes the file, reads each object back, compares it with the text (every member the text sets) and each graph with the nodes pushed (every node slot, node component and drive proxy), prints each difference and removes the object unless `--keep`. It exits 1 on any difference.
+
+On engine 2026.12.15.39 a push that writes values into a `SyncArray` member (`BoxArrayMesh.Points`) fails and is removed again: `SyncArray.SetFrom` writes `this[0]` into an empty array, where `data` is still null, and throws a `NullReferenceException` (`SyncArray.cs`, `SyncArrayBase.SetElement`).
 
 ## Requirements
 
 - .NET SDK 11
 - a Resonite install, for `catalog` and the tests that compare against the engine. Without one those tests check nothing and say so; `RESONITE_CODE_REQUIRE_INSTALL=1` makes them fail instead.
-- for the live ResoniteLink test, a world with ResoniteLink on: set `RESONITE_CODE_LINK_SESSION` to its session name and `RESONITE_CODE_CATALOG` to the catalog of that build. The test builds `fixtures/link/round_trip.rcode` there, reads it back, compares and removes it; unset, it checks nothing and says so. The other link tests run against a stand-in host in the test project.
+- for the live ResoniteLink test, a world with ResoniteLink on (the test machine must be the one running the session, since ResoniteLink listens on localhost only): set `RESONITE_CODE_LINK_SESSION` to its session name and `RESONITE_CODE_CATALOG` to the catalog of that build. The test builds `fixtures/link/round_trip.rcode` there, reads it back, compares and removes it; unset, it checks nothing and says so. The other link tests run against a stand-in host in the test project.
 
 ## Testing
 

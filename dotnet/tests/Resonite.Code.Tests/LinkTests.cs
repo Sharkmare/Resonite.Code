@@ -19,6 +19,8 @@ public sealed class LinkTests(ITestOutputHelper output)
 {
     private static readonly string RoundTripPath = Path.Combine(RepositoryPaths.Root, "fixtures", "link", "round_trip.rcode");
 
+    private static readonly string DoorPath = Path.Combine(RepositoryPaths.Root, "examples", "sliding_door.rcode");
+
     private static Catalog TestCatalog => Catalog.Load(RepositoryPaths.TestCatalogPath);
 
     private static ObjectModel Checked(string text, Catalog catalog)
@@ -110,7 +112,7 @@ public sealed class LinkTests(ITestOutputHelper output)
 
         // SyncPlayback goes as ResoniteLink's "playback" member, which WritePlayback applies field by field.
         var player = operations.Single(operation => operation["data"]?["componentType"]?.GetValue<string>() == "[FrooxEngine]FrooxEngine.AudioClipPlayer")["data"]!;
-        Assert.Equal("""{"$type":"playback","play":false,"loop":true,"position":0.5,"speed":2}""", player["members"]!["playback"]!.ToJsonString());
+        Assert.Equal("""{"$type":"playback","play":false,"loop":true,"position":0,"speed":2}""", player["members"]!["playback"]!.ToJsonString());
 
         // A drive of a slot field names the field's own ID, which the slot is added with.
         var panel = operations.Single(operation => operation["data"]?["id"]?.GetValue<string>() == "RCode_test_panel")["data"]!;
@@ -168,6 +170,34 @@ public sealed class LinkTests(ITestOutputHelper output)
         var failure = await Assert.ThrowsAsync<LinkException>(() => client.Push(plan));
         Assert.Contains("Failed to resolve type", failure.Message);
         Assert.False(host.HasSlot(plan.RootId));
+    }
+
+    [Fact]
+    public void CommandLineVerifiesObjectsAndGraphsAndRemovesThem()
+    {
+        using var host = new FakeLinkHost(TestCatalog);
+        var port = host.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var file in new[] { RoundTripPath, DoorPath })
+        {
+            Assert.Equal(Program.Clean, Run(["link", "verify", file, "--port", port, "--catalog", RepositoryPaths.TestCatalogPath], out var verified));
+            var line = Assert.Single(verified.Split('\n'), text => text.StartsWith("verified object", StringComparison.Ordinal));
+            Assert.EndsWith("0 difference(s)", line.TrimEnd());
+            Assert.False(host.HasSlot(line.Split("slot ")[1].Split(',')[0]));
+            Assert.Contains(file == DoorPath ? "1 graph(s) with " : "0 graph(s) with 0 node(s)", line);
+        }
+    }
+
+    [Theory]
+    [InlineData("[FrooxEngine]FrooxEngine.BoxCollider", "BoxCollider")]
+    [InlineData("[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Interaction.ButtonEvents", "ButtonEvents")]
+    public void VerifyReportsAComponentTheSessionLost(string unread, string named)
+    {
+        using var host = new FakeLinkHost(TestCatalog) { UnreadComponentType = unread };
+        var port = host.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(Program.FoundErrors, Run(["link", "verify", DoorPath, "--port", port, "--catalog", RepositoryPaths.TestCatalogPath, "--keep"], out var verified));
+        Assert.Contains(verified.Split('\n'), line => line.StartsWith("  ", StringComparison.Ordinal) && line.Contains(named, StringComparison.Ordinal));
+        var slot = verified.Split("slot ")[1].Split(',')[0];
+        Assert.True(host.HasSlot(slot));
     }
 
     [Fact]

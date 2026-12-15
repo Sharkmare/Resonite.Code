@@ -23,6 +23,7 @@ public static partial class Program
           resonite-code link sessions [--wait SECONDS]
           resonite-code link push FILE [--parent SLOT] [--session NAME | --port PORT] [--catalog CATALOG.json] [--modules FILE]...
           resonite-code link read SLOT [--prefix PREFIX] [--session NAME | --port PORT] [--catalog CATALOG.json]
+          resonite-code link verify FILE [--keep] [--parent SLOT] [--session NAME | --port PORT] [--catalog CATALOG.json] [--modules FILE]...
 
         check  reads each file against the catalog and prints its findings. The catalog is --catalog,
                or the file the RESONITE_CODE_CATALOG environment variable names. --modules adds a file
@@ -38,10 +39,13 @@ public static partial class Program
                from the install as catalog finds it; with none, only syntax is checked.
         link   talks to a running Resonite session over ResoniteLink. sessions lists the sessions that announce
                themselves on this machine. push checks FILE and builds each object under --parent (default the
-               world root); read prints the slot SLOT as an object in text, --prefix being the one push printed.
+               world root); read prints the slot SLOT as an object in text, --prefix being the one push printed;
+               verify pushes FILE, reads each object back, compares it with the text and each graph with the
+               nodes pushed, prints every difference and removes the object unless --keep.
                The session is the only one announcing, else --session NAME; --port skips listening. The
                catalog is --catalog, else RESONITE_CODE_CATALOG, else one generated from the install.
-               Exit 0: done; 1: the check or the session refused it; 2: misuse or no session.
+               Exit 0: done; 1: the check or the session refused it, or verify found a difference; 2: misuse
+               or no session.
         """;
 
     public static int Main(string[] arguments) => Run(arguments, Console.Out, Console.Error);
