@@ -1,0 +1,24 @@
+{
+  "findings": [
+    {
+      "code": "reserved-name",
+      "line": 2,
+      "column": 7
+    },
+    {
+      "code": "reserved-name",
+      "line": 5,
+      "column": 9
+    },
+    {
+      "code": "reserved-name",
+      "line": 7,
+      "column": 5
+    },
+    {
+      "code": "reserved-name",
+      "line": 11,
+      "column": 15
+    }
+  ]
+}

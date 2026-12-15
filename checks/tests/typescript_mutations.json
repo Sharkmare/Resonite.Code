@@ -1,0 +1,184 @@
+[
+  {
+    "name": "hex numbers stay hex",
+    "file": "dotnet/src/Resonite.Code.TypeScript/RcodeText.cs",
+    "anchor": "        if (text.Length > 2 && text[0] == '0' && char.IsLetter(text[1]))",
+    "replacement": "        if (text.Length > 99 && text[0] == '0' && char.IsLetter(text[1]))",
+    "filter": "FullyQualifiedName~LiteralsAreWritten"
+  },
+  {
+    "name": "a quote in a string is not escaped",
+    "file": "dotnet/src/Resonite.Code.TypeScript/RcodeText.cs",
+    "anchor": "                case '\"': text.Append(\"\\\\\\\"\"); break;",
+    "replacement": "                case '\"': text.Append('\"'); break;",
+    "filter": "FullyQualifiedName~LiteralsAreWritten"
+  },
+  {
+    "name": "=== is written as ===",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Expressions.cs",
+    "anchor": "[\"===\"] = (\"==\", Precedence.Equality),",
+    "replacement": "[\"===\"] = (\"===\", Precedence.Equality),",
+    "filter": "FullyQualifiedName~OperatorsKeepTheirGrouping"
+  },
+  {
+    "name": "a left operand of equal precedence gains parentheses",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Expressions.cs",
+    "anchor": "rendered.Precedence >= least ? rendered.Text",
+    "replacement": "rendered.Precedence > least ? rendered.Text",
+    "filter": "FullyQualifiedName~OperatorsKeepTheirGrouping"
+  },
+  {
+    "name": "a right operand of equal precedence loses its parentheses",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Expressions.cs",
+    "anchor": "{Parenthesize(right, level.Precedence + 1)}\", level.Precedence);",
+    "replacement": "{Parenthesize(right, level.Precedence)}\", level.Precedence);",
+    "filter": "FullyQualifiedName~OperatorsKeepTheirGrouping"
+  },
+  {
+    "name": "flags are refused in a value",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Expressions.cs",
+    "anchor": "if (binary.Operator == \"|\" && scope.Mode == ExpressionMode.Value)",
+    "replacement": "if (binary.Operator == \"|\" && scope.Mode == ExpressionMode.Graph)",
+    "filter": "FullyQualifiedName~Flags"
+  },
+  {
+    "name": "element ids lose their @",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Expressions.cs",
+    "anchor": "return new Rendered(\"@\" + name, Precedence.Atom);",
+    "replacement": "return new Rendered(name, Precedence.Atom);",
+    "filter": "FullyQualifiedName~ExampleTwinTests"
+  },
+  {
+    "name": "a dictionary is written as a structure",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Expressions.cs",
+    "anchor": "entries.Add($\"{Parenthesize(key, Precedence.Unary)}: {value.Text}\");",
+    "replacement": "entries.Add($\"{Parenthesize(key, Precedence.Unary)} = {value.Text}\");",
+    "filter": "FullyQualifiedName~ExampleTwinTests"
+  },
+  {
+    "name": "a computed variable path is read as a member",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Expressions.cs",
+    "anchor": "                Refuse(RefusalCodes.DynamicProperty, index.Key.Position,\n                    \"a dynamic variable path computed",
+    "replacement": "                Refuse(RefusalCodes.UnsupportedSyntax, index.Key.Position,\n                    \"a dynamic variable path computed",
+    "filter": "FullyQualifiedName~RefusalFixtureTests"
+  },
+  {
+    "name": "a function value is let through",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Expressions.cs",
+    "anchor": "                case TsFunctionExpression function:\n                    Refuse(RefusalCodes.Closure,",
+    "replacement": "                case TsFunctionExpression function:\n                    Refuse(RefusalCodes.UnsupportedSyntax,",
+    "filter": "FullyQualifiedName~RefusalFixtureTests"
+  },
+  {
+    "name": "a body function may take parameters",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.cs",
+    "anchor": "            if (function.Parameters.Count > 0)\n",
+    "replacement": "            if (function.Parameters.Count > 99)\n",
+    "filter": "FullyQualifiedName~RefusalFixtureTests"
+  },
+  {
+    "name": "recursion is not looked for",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.cs",
+    "anchor": "            CheckRecursion();\n",
+    "replacement": "\n",
+    "filter": "FullyQualifiedName~RefusalFixtureTests"
+  },
+  {
+    "name": "mutual recursion is missed",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Recursion.cs",
+    "anchor": "                var rest = PathBack(call.Name, target, uses, seen);",
+    "replacement": "                var rest = (List<string>?)null;",
+    "filter": "FullyQualifiedName~RefusalFixtureTests"
+  },
+  {
+    "name": "a loop that writes its index counts",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Graphs.cs",
+    "anchor": "if (!counts || WritesName(loop.Body, index))",
+    "replacement": "if (!counts)",
+    "filter": "FullyQualifiedName~RefusalFixtureTests"
+  },
+  {
+    "name": "the loop index reads the For node whole",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Graphs.cs",
+    "anchor": "scope.Names[index] = (NameKind.LoopIndex, nodeName + \".Iteration\");",
+    "replacement": "scope.Names[index] = (NameKind.LoopIndex, nodeName);",
+    "filter": "FullyQualifiedName~ACountedForIsAForNode"
+  },
+  {
+    "name": "a second loop reuses the node name",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Graphs.cs",
+    "anchor": "            _loopNames.Add(nodeName);\n",
+    "replacement": "\n",
+    "filter": "FullyQualifiedName~ACountedForIsAForNode"
+  },
+  {
+    "name": "else if opens a nested block",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Graphs.cs",
+    "anchor": "Writer.Reopen(\"} else if \" + elseCondition.Text, elseIf.Position);",
+    "replacement": "Writer.Open(\"else if \" + elseCondition.Text, elseIf.Position);",
+    "filter": "FullyQualifiedName~ElseIfChains"
+  },
+  {
+    "name": "a compound write drops the old value",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Graphs.cs",
+    "anchor": "Writer.Line($\"{target} := {Parenthesize(current, level.Precedence)} {level.Text} {Parenthesize(value, level.Precedence + 1)}\", assignment.Position);",
+    "replacement": "Writer.Line($\"{target} := {value.Text}\", assignment.Position);",
+    "filter": "FullyQualifiedName~CompoundWrites"
+  },
+  {
+    "name": "impulse outputs of a module go unwritten",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Graphs.cs",
+    "anchor": "                            Writer.Line($\"out {output.Name}: impulse\", output.Position);",
+    "replacement": "                            _ = output;",
+    "filter": "FullyQualifiedName~AModuleLists|FullyQualifiedName~FixtureTwinTests"
+  },
+  {
+    "name": "T | null loses its ?",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.cs",
+    "anchor": "return inner is null ? null : inner + \"?\";",
+    "replacement": "return inner;",
+    "filter": "FullyQualifiedName~AModuleLists"
+  },
+  {
+    "name": "via drops the output blocks",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.Graphs.cs",
+    "anchor": "                if (viaCall.Arguments.Count == 3)\n",
+    "replacement": "                if (viaCall.Arguments.Count == 4)\n",
+    "filter": "FullyQualifiedName~ViaNames"
+  },
+  {
+    "name": "comments are dropped",
+    "file": "dotnet/src/Resonite.Code.TypeScript/RcodeText.cs",
+    "anchor": "            Line(comment.Length == 0 ? \"//\" : \"// \" + comment.TrimStart(), source);",
+    "replacement": "            _ = comment;",
+    "filter": "FullyQualifiedName~CommentsAbove|FullyQualifiedName~ExampleTwinTests"
+  },
+  {
+    "name": "findings keep the Resonite Code line",
+    "file": "dotnet/src/Resonite.Code.TypeScript/TypeScriptCheck.cs",
+    "anchor": "transpiled.SourceOf(finding.Position.Line)",
+    "replacement": "new TsPosition(finding.Position.Line, finding.Position.Column)",
+    "filter": "FullyQualifiedName~FixtureTwinTests|FullyQualifiedName~AFindingIsGiven"
+  },
+  {
+    "name": "a line break no longer ends a statement",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Syntax/TsParser.cs",
+    "anchor": "        if (Accept(\";\") || Current.Is(\"}\") || Current.Kind == TsTokenKind.End || Current.NewlineBefore)",
+    "replacement": "        if (Accept(\";\") || Current.Is(\"}\") || Current.Kind == TsTokenKind.End)",
+    "filter": "FullyQualifiedName~ALineBreakEnds"
+  },
+  {
+    "name": "a statement may run on without a break",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Syntax/TsParser.cs",
+    "anchor": "        throw Error(Current, \"expected ';' or a line break\");",
+    "replacement": "        return;",
+    "filter": "FullyQualifiedName~ALineBreakEnds"
+  },
+  {
+    "name": "slot properties are dropped",
+    "file": "dotnet/src/Resonite.Code.TypeScript/Transpiler.cs",
+    "anchor": "                    slot.Entries.Add(new PropertyEntry(property.Key!, value, property.Position, []));",
+    "replacement": "                    _ = value;",
+    "filter": "FullyQualifiedName~ExampleTwinTests|FullyQualifiedName~FixtureTwinTests"
+  }
+]

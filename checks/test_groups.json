@@ -35,6 +35,188 @@
       ]
     },
     {
+      "id": "typescript",
+      "watch": [
+        "dotnet/*.props",
+        "dotnet/global.json",
+        "dotnet/src/Resonite.Code/**",
+        "dotnet/src/Resonite.Code.TypeScript/**",
+        "dotnet/src/Resonite.Code.Cli/**",
+        "dotnet/tests/Resonite.Code.TypeScript.Tests/**",
+        "examples/**",
+        "fixtures/check/**",
+        "fixtures/catalog/**",
+        "fixtures/typescript/**",
+        "checks/tests/sabotage_typescript.py",
+        "checks/tests/typescript_mutations.json"
+      ],
+      "run": [
+        [
+          "dotnet",
+          "test",
+          "{root}/dotnet/tests/Resonite.Code.TypeScript.Tests/Resonite.Code.TypeScript.Tests.csproj"
+        ]
+      ],
+      "sabotage": [
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "hex numbers stay hex"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a quote in a string is not escaped"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "=== is written as ==="
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a left operand of equal precedence gains parentheses"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a right operand of equal precedence loses its parentheses"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "flags are refused in a value"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "element ids lose their @"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a dictionary is written as a structure"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a computed variable path is read as a member"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a function value is let through"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a body function may take parameters"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "recursion is not looked for"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "mutual recursion is missed"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a loop that writes its index counts"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "the loop index reads the For node whole"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a second loop reuses the node name"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "else if opens a nested block"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a compound write drops the old value"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "impulse outputs of a module go unwritten"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "T | null loses its ?"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "via drops the output blocks"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "comments are dropped"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "findings keep the Resonite Code line"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a line break no longer ends a statement"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "a statement may run on without a break"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_typescript.py",
+          "--mutation",
+          "slot properties are dropped"
+        ]
+      ]
+    },
+    {
       "id": "editors",
       "watch": [
         "editors/grammar/**",

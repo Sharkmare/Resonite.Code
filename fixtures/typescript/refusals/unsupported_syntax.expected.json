@@ -1,0 +1,49 @@
+{
+  "findings": [
+    {
+      "code": "unsupported-syntax",
+      "line": 1,
+      "column": 1
+    },
+    {
+      "code": "unsupported-syntax",
+      "line": 2,
+      "column": 5
+    },
+    {
+      "code": "unsupported-syntax",
+      "line": 6,
+      "column": 19
+    },
+    {
+      "code": "unsupported-syntax",
+      "line": 7,
+      "column": 34
+    },
+    {
+      "code": "unsupported-syntax",
+      "line": 8,
+      "column": 17
+    },
+    {
+      "code": "unsupported-syntax",
+      "line": 9,
+      "column": 16
+    },
+    {
+      "code": "unsupported-syntax",
+      "line": 11,
+      "column": 5
+    },
+    {
+      "code": "unsupported-syntax",
+      "line": 15,
+      "column": 5
+    },
+    {
+      "code": "unsupported-syntax",
+      "line": 16,
+      "column": 5
+    }
+  ]
+}

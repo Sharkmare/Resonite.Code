@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "code": "member-kind",
+      "line": 3
+    },
+    {
+      "code": "undefined-reference",
+      "line": 4
+    }
+  ]
+}

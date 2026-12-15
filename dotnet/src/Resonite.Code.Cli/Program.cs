@@ -18,6 +18,7 @@ public static partial class Program
         usage:
           resonite-code check FILE... [--catalog CATALOG.json] [--modules FILE]... [--json]
           resonite-code parse FILE
+          resonite-code transpile FILE.ts [--out FILE.rcode] [--catalog CATALOG.json] [--modules FILE]... [--json]
           resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
           resonite-code lsp [--catalog CATALOG.json] [--resonite DIRECTORY]
           resonite-code link sessions [--wait SECONDS]
@@ -29,6 +30,11 @@ public static partial class Program
                or the file the RESONITE_CODE_CATALOG environment variable names. --modules adds a file
                whose modules every checked file may use. Exit 0: no errors; 1: errors; 2: misuse.
         parse  reads a file and reports whether it parses. Exit 0: it parses; 1: it does not.
+        transpile
+               turns a file of the TypeScript subset (spec/TYPESCRIPT.md) into Resonite Code, writes it to
+               --out (default: FILE with the .rcode extension) and checks it as check does. Refusals and the
+               checker's findings are printed at the TypeScript line they come from; a refused file writes
+               nothing. Exit 0: no errors; 1: refused or errors; 2: misuse.
         catalog
                writes the catalog of a Resonite install: --resonite, else the RESONITE_PATH environment
                variable, else Steam's default folder. It reads the engine assemblies as metadata and runs
@@ -64,6 +70,7 @@ public static partial class Program
             {
                 "check" => RunCheck(arguments[1..], output),
                 "parse" => RunParse(arguments[1..], output),
+                "transpile" => RunTranspile(arguments[1..], output),
                 "catalog" => RunCatalog(arguments[1..], output, errors),
                 "lsp" => RunLanguageServer(arguments[1..], errors),
                 "link" => RunLink(arguments[1..], output, errors),

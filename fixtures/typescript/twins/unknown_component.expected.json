@@ -1,0 +1,8 @@
+{
+  "findings": [
+    {
+      "code": "unknown-component",
+      "line": 2
+    }
+  ]
+}

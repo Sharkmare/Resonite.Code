@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageId>Resonite.Code.TypeScript</PackageId>
+    <Description>Transpiles a strict subset of TypeScript to Resonite Code, so Resonite objects and ProtoFlux graphs can be written in TypeScript and checked by the Resonite Code checker.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Resonite.Code.TypeScript.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Resonite.Code\Resonite.Code.csproj" />
+  </ItemGroup>
+</Project>

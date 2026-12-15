@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "code": "emit-outside-module",
+      "line": 3
+    },
+    {
+      "code": "emit-outside-module",
+      "line": 9
+    }
+  ]
+}

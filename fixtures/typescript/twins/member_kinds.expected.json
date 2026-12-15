@@ -1,0 +1,36 @@
+{
+  "findings": [
+    {
+      "code": "value-shape",
+      "line": 3
+    },
+    {
+      "code": "member-kind",
+      "line": 4
+    },
+    {
+      "code": "unknown-type",
+      "line": 5
+    },
+    {
+      "code": "member-kind",
+      "line": 6
+    },
+    {
+      "code": "unknown-member",
+      "line": 7
+    },
+    {
+      "code": "member-kind",
+      "line": 13
+    },
+    {
+      "code": "value-shape",
+      "line": 14
+    },
+    {
+      "code": "value-shape",
+      "line": 15
+    }
+  ]
+}

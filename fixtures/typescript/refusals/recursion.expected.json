@@ -1,0 +1,19 @@
+{
+  "findings": [
+    {
+      "code": "recursion",
+      "line": 3,
+      "column": 5
+    },
+    {
+      "code": "recursion",
+      "line": 9,
+      "column": 5
+    },
+    {
+      "code": "recursion",
+      "line": 15,
+      "column": 5
+    }
+  ]
+}

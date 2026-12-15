@@ -1,0 +1,8 @@
+{
+  "findings": [
+    {
+      "code": "unsupported-member",
+      "line": 2
+    }
+  ]
+}

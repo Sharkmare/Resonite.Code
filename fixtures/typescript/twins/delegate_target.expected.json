@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "code": "delegate-target",
+      "line": 5
+    },
+    {
+      "code": "delegate-target",
+      "line": 6
+    },
+    {
+      "code": "member-kind",
+      "line": 7
+    },
+    {
+      "code": "delegate-target",
+      "line": 8
+    }
+  ]
+}

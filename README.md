@@ -37,6 +37,7 @@ object "Sliding Door" as door {
 
 - [spec/LANGUAGE.md](spec/LANGUAGE.md): the language, version 1.
 - [spec/CATALOG.md](spec/CATALOG.md): the catalog format the checker reads.
+- [spec/TYPESCRIPT.md](spec/TYPESCRIPT.md): writing Resonite Code in TypeScript.
 - [examples/](examples/): checked examples.
 
 ## Checking a file
@@ -46,6 +47,16 @@ dotnet run --project dotnet/src/Resonite.Code.Cli -- check examples/sliding_door
 ```
 
 `check` prints one line per finding and exits 0 when there is no error, 1 when there is one and 2 on misuse. `--json` prints the findings as JSON, `--modules FILE` lends a file's modules to the checked files, and the `RESONITE_CODE_CATALOG` environment variable names the catalog when `--catalog` is left out. `parse FILE` only parses.
+
+## Writing it in TypeScript
+
+`transpile` turns a file of a strict TypeScript subset into Resonite Code and checks it, so an object and its graphs can be written in a familiar syntax and still go through the one checker:
+
+```powershell
+dotnet run --project dotnet/src/Resonite.Code.Cli -- transpile examples/typescript/sliding_door.ts --catalog fixtures/catalog/test-catalog.json
+```
+
+It writes `sliding_door.rcode` beside the file (or to `--out`) and prints the checker's findings at the TypeScript lines they come from. What ProtoFlux cannot express (loops with no count, recursion, closures, exceptions, properties named at run time) is refused by name, and a refused file writes nothing. [spec/TYPESCRIPT.md](spec/TYPESCRIPT.md) gives the subset and how each construct maps; every example has a TypeScript twin in [examples/typescript/](examples/typescript/).
 
 ## Catalogs
 
@@ -86,10 +97,11 @@ The layout takes a graph of nodes and wires (`FluxGraph`). Turning a graph writt
 | Path | Contents |
 |---|---|
 | `spec/` | the language and catalog specifications |
-| `dotnet/` | the .NET reference: library `Resonite.Code`, the catalog generator `Resonite.Code.CatalogGenerator`, the language server `Resonite.Code.LanguageServer`, command line `resonite-code`, tests |
+| `dotnet/` | the .NET reference: library `Resonite.Code`, the catalog generator `Resonite.Code.CatalogGenerator`, the language server `Resonite.Code.LanguageServer`, the TypeScript transpiler `Resonite.Code.TypeScript`, command line `resonite-code`, tests |
 | `fixtures/catalog/` | the test catalog |
 | `fixtures/check/` | conformance fixtures: a file and the findings the checker must report for it |
-| `examples/` | files that must check clean |
+| `examples/` | files that must check clean, and their TypeScript twins in `examples/typescript/` |
+| `fixtures/typescript/` | TypeScript twins of the check fixtures (`twins/`) and the transpiler's refusals (`refusals/`), each with the findings it must give |
 | `editors/` | syntax highlighting for VS Code, Visual Studio and Sublime Text, from one grammar, and the language server clients of VS Code and Sublime Text |
 | `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed; `python checks/changelog.py --write` writes CHANGELOG.md |
 

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "code": "unknown-operation",
+      "line": 3
+    },
+    {
+      "code": "unknown-operation",
+      "line": 4
+    },
+    {
+      "code": "unknown-operation",
+      "line": 5
+    }
+  ]
+}

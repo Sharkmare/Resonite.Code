@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "code": "unknown-output",
+      "line": 4
+    },
+    {
+      "code": "unknown-output",
+      "line": 5
+    },
+    {
+      "code": "unknown-output",
+      "line": 7
+    }
+  ]
+}
