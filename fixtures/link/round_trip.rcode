@@ -30,5 +30,6 @@ object "Link Round Trip" as kit {
     ValueGradientDriver<float> { Points = [{ Position = 0; Value = 1 }, { Position = 1; Value = 2.5 }] }
     BoxArrayMesh { Points = [float3(0, 0, 0), float3(1, 2, 3)] }
     AudioClipPlayer { playback = { Play = false; Loop = true; Position = 0.5; Speed = 2 } }
+    FieldDriveBase.Proxy<float3>
   }
 }

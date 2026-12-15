@@ -5,9 +5,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Link;
 
-// A member holding a reference to a component member the text does not set. That member's ResoniteLink ID exists
-// only once its component does, so the push reads it with getComponent and writes this member in a second batch,
-// replacing each placeholder target ID with the ID read.
+/// <summary>A reference to a member the text does not set, written in a second batch once getComponent has read that member's ID.</summary>
 public sealed record DeferredMember(string ComponentId, string MemberName, JsonObject Member, IReadOnlyList<MemberTarget> Targets);
 
 public sealed record MemberTarget(string Placeholder, string ComponentId, string Member);
@@ -19,12 +17,8 @@ public sealed record PushPlan(
     IReadOnlyList<DeferredMember> Deferred,
     IReadOnlyList<string> SkippedGraphs);
 
-// Builds the ResoniteLink operations that create a checked object under a parent slot, as one batch.
-//
-// Every slot, component and referenced member gets an ID chosen here: ResoniteLinkService.AddSlot and AddComponent
-// register a client ID as given, and WriteMemberData registers a member's ID before writing it. References inside
-// one batch resolve at its end (ResoniteLinkUpdateContext.ProcessDeferredOperations), so their order is free; a
-// parent slot is resolved at once, so a slot is always added before its children.
+/// <summary>The ResoniteLink operations that build a checked object under a parent slot, as one batch.</summary>
+// references resolve at the end of a batch but a parent slot at once, so a slot is added before its children
 public sealed partial class ObjectPush
 {
     internal static readonly Dictionary<string, (string Key, string Type, JsonNode? Default)> SlotFields = new(StringComparer.Ordinal)
@@ -61,13 +55,13 @@ public sealed partial class ObjectPush
 
     public static string NewPrefix() => "RCode_" + Guid.NewGuid().ToString("N")[..8];
 
-    // The text's own id, when the link ID was made by a push with this prefix.
+    /// <summary>The text's own id, when the link ID was made by a push with this prefix.</summary>
     public static string? TextId(string linkId, string prefix) =>
         linkId.StartsWith(prefix + "_", StringComparison.Ordinal) && !linkId.StartsWith(prefix + "__", StringComparison.Ordinal)
             ? linkId[(prefix.Length + 1)..]
             : null;
 
-    // With the check result the object's graphs are lowered, laid out and pushed with it; without one they are skipped.
+    /// <summary>With the check result the object's graphs are lowered, laid out and pushed with it; without one they are skipped.</summary>
     public static PushPlan Build(ObjectModel model, Catalog catalog, string parentSlotId, string prefix, CheckResult? checkResult = null)
     {
         var push = new ObjectPush(catalog, model, prefix);
@@ -186,7 +180,7 @@ public sealed partial class ObjectPush
         });
     }
 
-    // The checker has held the value to the member's kind, so each case reads the shape it was given.
+    /// <summary>The checker has held the value to the member's kind, so each case reads the shape it was given.</summary>
     private JsonObject Member(CatalogMember definition, Expression value)
     {
         switch (definition.Kind)
@@ -243,7 +237,7 @@ public sealed partial class ObjectPush
     private JsonObject TypeMember(Expression value) =>
         LinkValues.TypeField(value is TypeOfExpression typeOf ? EncodeType(typeOf.Type) : null);
 
-    // Coder<K>.EncodeToString writes an enum key by its name and a number in invariant form.
+    /// <summary>Coder&lt;K&gt;.EncodeToString writes an enum key by its name and a number in invariant form.</summary>
     private static string KeyText(Expression key) => key switch
     {
         NameExpression name => name.Name,
@@ -282,8 +276,7 @@ public sealed partial class ObjectPush
 
     private string Encode(BoundComponent binding) => WithArguments(binding.Definition.Encoded, binding.Arguments.Select(EncodeType).ToList());
 
-    // TypeManager.EncodeType writes a nested type's arguments on the declaring type that owns them:
-    // FieldDriveBase<float>+Proxy.
+    /// <summary>TypeManager.EncodeType puts a nested type's arguments on its declaring type: FieldDriveBase&lt;float&gt;+Proxy</summary>
     private static string WithArguments(string encoded, IReadOnlyList<string> arguments)
     {
         if (arguments.Count == 0)
@@ -313,7 +306,7 @@ internal static class ObjectPushTypes
 
     public static JsonNode? SlotDefault(string property) => ObjectPush.SlotFields[property].Default?.DeepClone();
 
-    // One number written for Scale scales all three axes.
+    /// <summary>One number written for Scale scales all three axes.</summary>
     public static Expression Expand(PropertyItem property)
     {
         if (property.Name != "Scale" || property.Value is not LiteralExpression uniform)

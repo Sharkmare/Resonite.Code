@@ -7,18 +7,11 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Link;
 
-// A graph is pushed the way the engine saves one the editor built (Slot.SaveObject, read from the
-// Resonite.Objects ProtoFluxShapeProbe): a slot under the graph's slot holds it, every node is a component of its
-// binding type on its own slot at its laid out position, and every port is a member named as the port:
-//   - a data input holds the node component read whole, or the output member it reads;
-//   - an impulse output holds the node component fired (its own operation), or the operation member;
-//   - a global port holds a companion on the node's slot: GlobalReference<T>, or GlobalValue<T> for a value;
-//   - a drive node's target is on a proxy component beside it (FieldDriveBase<T>+Proxy, ReferenceDrive<T>+Proxy)
-//     whose Node is the drive node and whose Drive links the field.
+/// <summary>Pushes a laid out graph in the shape Slot.SaveObject writes for one the editor built (Resonite.Objects ProtoFluxShapeProbe): a node component per slot, ports as members, global ports through a companion, a drive's target on its proxy.</summary>
 public sealed partial class ObjectPush
 {
-    private const string FieldDriveProxy = "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.FieldDriveBase+Proxy";
-    private const string ReferenceDriveProxy = "[FrooxEngine]FrooxEngine.ProtoFlux.CoreNodes.ReferenceDrive+Proxy";
+    private const string FieldDriveProxy = "FieldDriveBase.Proxy";
+    private const string ReferenceDriveProxy = "ReferenceDrive.Proxy";
     private const string GlobalReferenceType = "GlobalReference";
     private const string GlobalValueType = "GlobalValue";
     private const string HeldReference = "Reference";
@@ -174,8 +167,7 @@ public sealed partial class ObjectPush
         }
     }
 
-    // A port reads (or fires) the node component itself when it names no output (or operation), else that member,
-    // whose ID exists only once the component does: it is read back and written in the second batch.
+    /// <summary>An output or operation member has an ID only once its component exists, so it is read back and written in the second batch</summary>
     private JsonObject PortReference(string componentId, string? member)
     {
         if (member is null)
@@ -221,8 +213,9 @@ public sealed partial class ObjectPush
     private string EncodeProxy(string driveType)
     {
         var (family, arguments) = TypeText.Split(driveType);
-        var proxy = family == "ReferenceDrive" ? ReferenceDriveProxy : FieldDriveProxy;
-        return WithArguments(proxy, arguments.Select(argument => EncodeType(ParseTypeText(argument))).ToList());
+        var proxyName = family == "ReferenceDrive" ? ReferenceDriveProxy : FieldDriveProxy;
+        var proxy = _catalog.FindComponent(proxyName, arguments.Count) ?? throw new LinkException($"the catalog has no component {proxyName}<T>");
+        return Encode(new BoundComponent(proxy, arguments.Select(ParseTypeText).ToList()));
     }
 
     private static TypeName ParseTypeText(string text)

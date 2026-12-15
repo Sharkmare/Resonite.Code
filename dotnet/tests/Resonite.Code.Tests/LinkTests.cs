@@ -10,7 +10,7 @@ using Xunit.Abstractions;
 
 namespace Resonite.Code.Tests;
 
-// The UDP announce port is one per machine, so the tests that listen on it do not run beside each other.
+/// <summary>The UDP announce port is one per machine, so the tests that listen on it do not run beside each other.</summary>
 [CollectionDefinition(nameof(AnnouncePort), DisableParallelization = true)]
 public sealed class AnnouncePort;
 
@@ -116,8 +116,7 @@ public sealed class LinkTests(ITestOutputHelper output)
         var panel = operations.Single(operation => operation["data"]?["id"]?.GetValue<string>() == "RCode_test_panel")["data"]!;
         Assert.Equal("RCode_test_panel.Position", panel["position"]!["id"]!.GetValue<string>());
 
-        // References to fields the text leaves alone (unset.Value, material.Smoothness) wait for the second batch;
-        // those to fields it sets (source.Value) are in the first.
+        // a reference to a field the text does not set waits for the second batch
         Assert.Equal(
             ["Source -> RCode_test_unset.Value", "Target -> RCode_test_material.Smoothness"],
             plan.Deferred.Select(member => $"{member.MemberName} -> {Assert.Single(member.Targets).Placeholder}").Order(StringComparer.Ordinal));
@@ -186,8 +185,7 @@ public sealed class LinkTests(ITestOutputHelper output)
         Assert.Equal(Program.Misuse, Run(["link", "push", RoundTripPath, "--port", port, "--session", "x"], out _));
     }
 
-    // Runs only against a session named in RESONITE_CODE_LINK_SESSION, so a test run never builds into a world
-    // nobody chose. Point it at a throwaway world on a test machine with ResoniteLink on.
+    /// <summary>Only against the session named in RESONITE_CODE_LINK_SESSION, so a test run never builds into a world nobody chose</summary>
     [Fact]
     public async Task LiveSessionPushThenReadBackIsEqual()
     {
@@ -237,8 +235,7 @@ public sealed class LinkTests(ITestOutputHelper output)
         public int GetHashCode(double value) => 0;
     }
 
-    // Sends the engine's announcement datagram ({sessionName, sessionID, linkPort}) to the announce port on
-    // loopback every 100 ms, as FrooxEngine's LAN announcer does every 10 s.
+    /// <summary>The LAN announcer's datagram, every 100 ms instead of the engine's 10 s</summary>
     private sealed class Announcer : IDisposable
     {
         private readonly CancellationTokenSource _stop = new();

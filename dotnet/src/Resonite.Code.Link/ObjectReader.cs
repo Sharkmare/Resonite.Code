@@ -5,9 +5,7 @@ using Resonite.Code.Catalogs;
 
 namespace Resonite.Code.Link;
 
-// Writes a slot read over ResoniteLink (getSlot, the package's Slot serialized back to JSON) as an object in Resonite
-// Code text. Every writable member the catalog knows is written, since the text cannot tell a default from a value
-// someone set. A component the catalog does not know, and a member version 1 cannot write, become comments.
+/// <summary>Writes a slot read over ResoniteLink as Resonite Code text, every writable member included, since a read cannot tell a default from a set value.</summary>
 public sealed class ObjectReader
 {
     private static readonly HashSet<string> VectorElements = ["bool", "byte", "sbyte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double"];
@@ -33,7 +31,7 @@ public sealed class ObjectReader
             _typesByEncoded.TryAdd(type.Encoded, type.Name);
     }
 
-    // `prefix` is the push prefix, so the IDs a push made read back as the text's own ids.
+    /// <summary>`prefix` is the push prefix, so the IDs a push made read back as the text's own ids.</summary>
     public static string Read(JsonObject slot, Catalog catalog, string? prefix = null)
     {
         var reader = new ObjectReader(catalog, prefix);
@@ -176,13 +174,15 @@ public sealed class ObjectReader
     private (CatalogComponent? Definition, string Text) Decode(string encoded)
     {
         var open = encoded.IndexOf('<');
-        var baseName = open < 0 ? encoded : encoded[..open];
+        var close = open < 0 ? -1 : MatchingClose(encoded, open);
+        // a nested type carries its arguments on the declaring type: FieldDriveBase<float3>+Proxy
+        var baseName = open < 0 ? encoded : encoded[..open] + encoded[(close + 1)..];
         if (!_byEncoded.TryGetValue(baseName, out var definition))
             return (null, encoded);
         var name = Catalog.KeyBaseName(definition.Name);
         if (open < 0)
             return (definition, name);
-        var arguments = SplitArguments(encoded[(open + 1)..^1]).Select(DecodeType);
+        var arguments = SplitArguments(encoded[(open + 1)..close]).Select(DecodeType);
         return (definition, $"{name}<{string.Join(", ", arguments)}>");
     }
 
@@ -194,6 +194,20 @@ public sealed class ObjectReader
             return name;
         var (component, text) = Decode(encoded);
         return component is null ? encoded : text;
+    }
+
+    private static int MatchingClose(string text, int open)
+    {
+        var depth = 0;
+        for (var index = open; index < text.Length; index++)
+        {
+            if (text[index] == '<')
+                depth++;
+            else if (text[index] == '>' && --depth == 0)
+                return index;
+        }
+
+        return text.Length - 1;
     }
 
     private static List<string> SplitArguments(string text)
@@ -218,7 +232,7 @@ public sealed class ObjectReader
         return parts;
     }
 
-    // Null when version 1 cannot write the value.
+    /// <summary>Null when version 1 cannot write the value.</summary>
     private string? Value(JsonObject member)
     {
         var type = member["$type"]?.GetValue<string>() ?? "";
@@ -275,8 +289,7 @@ public sealed class ObjectReader
         return null;
     }
 
-    // A structure's members or a dictionary's entries; an entry the text cannot write is left out. The read-back
-    // holds every member of a structure, so this is the whole structure as the engine has it.
+    /// <summary>A structure's members or a dictionary's entries, leaving out any the text cannot write.</summary>
     private string Block(IEnumerable<(string Key, JsonObject? Member)> entries, string separator, Func<string, string> keyText)
     {
         var written = entries

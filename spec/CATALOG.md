@@ -18,7 +18,7 @@ A reader refuses a file whose `format` is not `resonite-code-catalog` or whose `
 
 ## Names
 
-Every key is the name a text writes: the engine's type name without its namespace. A nested type is named alone (`Mode`, not `TextureSizeDriver.Mode`). A generic type is keyed by its name and its type parameters, `ValueField<T>`, and a text uses it with arguments, `ValueField<bool>`. A parameter stands for its argument wherever the entry names it, alone (`"type": "T"`) or inside another name (`"target": "IField<T>"`).
+Every key is the name a text writes: the engine's type name without its namespace. A nested type in `types` is named alone (`Mode`, not `TextureSizeDriver.Mode`); a nested component is named through its declaring types (`GaussianSplatTool.BoxInterface`, `FieldDriveBase.Proxy<T>`), because a dozen ProtoFlux nodes each declare their own `Proxy`. A nested generic component takes its declaring type's parameters. A generic type is keyed by its name and its type parameters, `ValueField<T>`, and a text uses it with arguments, `ValueField<bool>`. A parameter stands for its argument wherever the entry names it, alone (`"type": "T"`) or inside another name (`"target": "IField<T>"`).
 
 ## TYPE
 
@@ -38,6 +38,7 @@ A value type's literal shape follows from its name: `float3` takes `float3(x, y,
 |---|---|
 | `encoded` | The engine's name for the type, without type arguments: `[FrooxEngine]FrooxEngine.ValueField`. A saved record writes `Name<arg,arg>` with each argument's own encoded name, separated by `,` alone (`ReflectionExtensions.FormatType`). |
 | `typeParameters` | The parameter names of a generic component, in order. |
+| `typeConstraints` | As for a node: type parameter to `unmanaged`, `struct` or `class` (`ReferenceField<T>`: `class`). Interface constraints are not listed. |
 | `version` | The component's `Worker.Version` when above 0. A saved record lists it under `TypeVersions`; a record that leaves it out is loaded as version 0 and migrated. |
 | `implements` | The interfaces and base types a reference may ask for: `IAssetProvider<Mesh>`, `IButton`. |
 | `members` | Every member, by the name the engine saves it under (the field name, or its `NameOverride`, with a trailing `_Field` dropped: `WorkerInitializer`). |
@@ -82,6 +83,7 @@ A reference `target` is checked when it is `Slot`, `User`, `IField<T>` or `IValu
 | `typeParameters` | As for a component. |
 | `inputs` | Data inputs, name to type. |
 | `references` | Ports that point at an element instead of reading a value (`GlobalRef<T>`, `Reference<T>`), name to type. |
+| `globals` | The references that are `GlobalRef<T>`, by name: the node component holds them as `SyncRef<IGlobalValueProxy<T>>`, filled by a `GlobalReference<T>` or `GlobalValue<T>` beside it (`ElementSource<T>.Source`, `DynamicVariableValueInput<T>.VariableName`). Any other reference points at another node (`ValueWrite<T>.Variable`). |
 | `outputs` | Data outputs, name to type. `*` is the node's own value, for a node that is a function. |
 | `operations` | Impulse inputs. `*` is the node's own operation, used when a step names no `via`. |
 | `impulseOutputs` | Impulse outputs, in order. |
@@ -104,6 +106,6 @@ resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
 
 The generator opens the install at `--resonite`, else at the `RESONITE_PATH` environment variable, else at Steam's default folder, and loads every assembly the engine treats as a data model assembly (`DataModelAssemblyAttribute`) as metadata: no engine code runs. Every concrete component goes into `components`, every ProtoFlux node component into `nodes`, and every type a member or port names into `types`. `engineVersion` is the install's `Build.version`.
 
-On standard error it reports what it could not place: a name two types share (the first, in order of full name, keeps it), a type the engine does not encode (written with an empty `encoded`: `IVariable<C,T>` of ProtoFlux.Core is one), a member of no known kind, a node with no runtime type, and a generic node whose `IsValidGenericType` is more than one `Coder<T>` capability (written without `validTypes`). For the build of 2026.12.15.39 that is 41 shared names, 10 unencoded types and 61 validity rules not read, out of 1640 components, 6387 nodes, 821 types (62 of them generic) and 134 sync objects; 1943 nodes carry an `overload`.
+On standard error it reports what it could not place: a name two types share (the first, in order of full name, keeps it), a type the engine does not encode (written with an empty `encoded`: `IVariable<C,T>` of ProtoFlux.Core is one), a member of no known kind, a node with no runtime type, and a generic node whose `IsValidGenericType` is more than one `Coder<T>` capability (written without `validTypes`). For the build of 2026.12.15.39 that is 4 shared names, 10 unencoded types and 61 validity rules not read, out of 1677 components, 6387 nodes, 821 types (62 of them generic) and 134 sync objects; 1943 nodes carry an `overload`.
 
 `validTypes` is read from IL: the `Coder<T>` static constructor is a switch on `typeof(T).Name`, each case setting the delegates (`_add`, `_sub`) a capability getter tests (`SupportsAddSub` is `_add != null && _sub != null`).

@@ -6,9 +6,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Link;
 
-// Turns a checked value into the ResoniteLink member JSON the engine's ResoniteLinkTranslator writes into a field.
-// The "$type" names are the JsonDerivedType names of ResoniteLink.Member; the value shapes are its structs
-// (float3 is {x, y, z}, colorX is {r, g, b, a, profile}).
+/// <summary>A checked value as the ResoniteLink member JSON (ResoniteLink.Member's JsonDerivedType names and structs) that ResoniteLinkTranslator writes into a field.</summary>
 public static partial class LinkValues
 {
     [GeneratedRegex("^(bool|byte|sbyte|short|ushort|int|uint|long|ulong|float|double)([234])$")]
@@ -39,10 +37,10 @@ public static partial class LinkValues
 
     public static JsonObject List(IEnumerable<JsonObject> elements) => new() { ["$type"] = "list", ["elements"] = new JsonArray([.. elements]) };
 
-    // Field_Type: the engine's encoded name of the type, null for none.
+    /// <summary>Field_Type: the engine's encoded name of the type, null for none.</summary>
     public static JsonObject TypeField(string? encoded) => new() { ["$type"] = "type", ["type"] = encoded };
 
-    // Array_T: "float3[]" with the element values, each as a field of that type would hold it.
+    /// <summary>Array_T: "float3[]" with the element values, each as a field of that type would hold it.</summary>
     public static JsonObject Array(string elementType, IEnumerable<Expression> values, Catalog catalog) => new()
     {
         ["$type"] = elementType + "[]",
@@ -51,13 +49,12 @@ public static partial class LinkValues
 
     public static JsonObject SyncObject(JsonObject members) => new() { ["$type"] = "syncObject", ["members"] = members };
 
-    // ResoniteLink.SyncPlayback: "playback" with play, loop, position and speed, each optional.
+    /// <summary>ResoniteLink.SyncPlayback: "playback" with play, loop, position and speed, each optional.</summary>
     public const string PlaybackType = "playback";
 
     public static string PlaybackKey(string member) => char.ToLowerInvariant(member[0]) + member[1..];
 
-    // SyncDictionary_T for a key of value type T ("dictionary<int>"), SyncDictionary_Enum for an enum key, which
-    // WriteEnumDictionary checks against the encoded enum type.
+    /// <summary>A dictionary member: "dictionary&lt;int&gt;" for a value key, "dictionary&lt;enum&gt;" for an enum key, which WriteEnumDictionary checks against the encoded enum type.</summary>
     public static JsonObject Dictionary(string keyType, Catalog catalog, IEnumerable<(string Key, JsonObject Value)> elements)
     {
         var entries = new JsonObject();
@@ -68,7 +65,7 @@ public static partial class LinkValues
         return new JsonObject { ["$type"] = $"dictionary<{keyType}>", ["elements"] = entries };
     }
 
-    // The engine's floatQ.Euler: degrees to radians, then FrooxEngine's own axis order (Elements.Core floatQ.EulerRad).
+    /// <summary>The engine's floatQ.Euler: degrees to radians, then FrooxEngine's own axis order (Elements.Core floatQ.EulerRad).</summary>
     public static double[] EulerQuaternion(double x, double y, double z)
     {
         const double degreesToRadians = Math.PI / 180;

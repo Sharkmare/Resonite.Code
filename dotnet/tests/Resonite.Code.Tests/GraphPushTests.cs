@@ -5,9 +5,7 @@ using Resonite.Code.Link;
 
 namespace Resonite.Code.Tests;
 
-// A graph is pushed in the shape Slot.SaveObject writes for one the editor built: a node component per slot, ports as
-// members holding the node or output member read, global ports through a companion beside the node, a drive's target
-// on its proxy. The fake host answers getComponent with every port of a node, as the engine does.
+/// <summary>A pushed graph has the shape Slot.SaveObject writes for one the editor built.</summary>
 public sealed class GraphPushTests
 {
     private static readonly string DoorPath = Path.Combine(RepositoryPaths.Root, "examples", "sliding_door.rcode");

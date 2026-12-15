@@ -6,9 +6,7 @@ using Xunit.Abstractions;
 
 namespace Resonite.Code.Tests;
 
-// Generates the catalog once from the Resonite install the tests find (RESONITE_PATH, else Steam's default).
-// Without an install it holds null, and the tests that need one say so and pass; set
-// RESONITE_CODE_REQUIRE_INSTALL=1 to make a missing install fail them instead.
+/// <summary>The catalog generated once from the install the tests find; without one the tests pass empty unless RESONITE_CODE_REQUIRE_INSTALL=1.</summary>
 public sealed class GeneratedCatalogFixture
 {
     public const string RequireVariable = "RESONITE_CODE_REQUIRE_INSTALL";
@@ -71,6 +69,23 @@ public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITe
     }
 
     [Fact]
+    public void NestedComponentsGlobalPortsAndComponentConstraintsAreRead()
+    {
+        if (generated.Missing(output))
+            return;
+        var catalog = generated.Catalog!;
+        var proxyCollisions = generated.Report!.Collisions.Where(collision => collision.Contains("+Proxy", StringComparison.Ordinal)).ToList();
+        Assert.True(proxyCollisions.Count == 0, string.Join("\n", proxyCollisions));
+        Assert.Equal(["T"], catalog.Components["FieldDriveBase.Proxy<T>"].TypeParameters);
+        Assert.Equal(["T"], catalog.Components["ReferenceDrive.Proxy<T>"].TypeParameters);
+        Assert.Equal(["Source"], catalog.Nodes["ElementSource<T>"].Globals);
+        Assert.Equal(["VariableName"], catalog.Nodes["DynamicVariableValueInput<T>"].Globals);
+        Assert.Empty(catalog.Nodes["ValueWrite<T>"].Globals);
+        Assert.Equal("class", catalog.Components["ReferenceField<T>"].TypeConstraints?["T"]);
+        Assert.Null(catalog.Components["ValueField<T>"].TypeConstraints);
+    }
+
+    [Fact]
     public void TheExamplesCheckCleanAgainstTheGeneratedCatalog()
     {
         if (generated.Missing(output))
@@ -82,13 +97,14 @@ public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITe
         }
     }
 
-    // The comparison can fail: a test catalog that disagrees with the engine in each way is caught.
+    /// <summary>The comparison can fail: a test catalog that disagrees with the engine in each way is caught.</summary>
     [Theory]
     [InlineData("\"type\": \"float3\"\n        },\n        \"UVScale\"", "\"type\": \"float2\"\n        },\n        \"UVScale\"", "component BoxMesh member Size")]
     [InlineData("FrooxEngine.BoxCollider\",\n      \"version\": 1,", "FrooxEngine.BoxCollider\",\n      \"version\": 2,", "component BoxCollider version")]
     [InlineData("\"OnTrue\",\n        \"OnFalse\"", "\"OnFalse\",\n        \"OnTrue\"", "node If impulseOutputs")]
     [InlineData("\"Trigger\",\n        \"StaticTrigger\",", "\"StaticTrigger\",\n        \"Trigger\",", "type ColliderType values")]
-    [InlineData("\"OnUpdate\"\n      ],\n      \"fires\": {\n        \"by\": \"update\",\n        \"runner\": \"UpdatingUser\"\n      }\n    },\n    \"If\"", "\"OnUpdate\"\n      ],\n      \"fires\": {\n        \"by\": \"update\",\n        \"runner\": \"OnlyForUser\"\n      }\n    },\n    \"If\"", "node SecondsTimer fires")]
+    [InlineData("\"runner\": \"UpdatingUser\"\n      },\n      \"globals\": [\n        \"UpdatingUser\",\n        \"SkipIfNull\"\n      ]\n    },\n    \"If\"", "\"runner\": \"OnlyForUser\"\n      },\n      \"globals\": [\n        \"UpdatingUser\",\n        \"SkipIfNull\"\n      ]\n    },\n    \"If\"", "node SecondsTimer fires")]
+    [InlineData("\"globals\": [\n        \"Button\"\n      ]", "\"globals\": []", "node ButtonEvents globals")]
     [InlineData("\"T\": \"unmanaged\"\n      },\n      \"validTypes\": [\n        \"float\",\n        \"double\",\n        \"float2\",", "\"T\": \"unmanaged\"\n      },\n      \"validTypes\": [\n        \"bool\",\n        \"double\",\n        \"float2\",", "node ValueSmoothLerp<T> validTypes")]
     [InlineData("\"type\": \"ButtonEventHandler\",\n          \"signature\": \"(IButton,ButtonEventData)\"", "\"type\": \"ButtonEventHandler\",\n          \"signature\": \"(IButton)\"", "component TouchButton member Pressed")]
     [InlineData("\"keyType\": \"BodyNode\"", "\"keyType\": \"Slot\"", "component BipedRig member Bones")]

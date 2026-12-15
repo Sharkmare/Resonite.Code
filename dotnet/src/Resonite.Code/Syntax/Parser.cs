@@ -422,6 +422,14 @@ public sealed class Parser
     private TypeName ParseType()
     {
         var name = Expect(TokenKind.Identifier);
+        var text = name.Text;
+        // a nested type is named through its declaring types: FieldDriveBase.Proxy<float3>
+        while (Current.IsSymbol(".") && PeekToken(1).Kind == TokenKind.Identifier)
+        {
+            Advance();
+            text += "." + Advance().Text;
+        }
+
         var arguments = new List<TypeName>();
         if (Current.IsSymbol("<"))
         {
@@ -433,7 +441,7 @@ public sealed class Parser
         }
 
         var nullable = TryAdvanceSymbol("?");
-        return new TypeName(name.Text, arguments, nullable, name.Position);
+        return new TypeName(text, arguments, nullable, name.Position);
     }
 
     private Expression ParseExpressionItem() => ParseConditional();
@@ -578,7 +586,6 @@ public sealed class Parser
         throw Error(token, "expected a value");
     }
 
-    // "Name<T>(" is a generic call; any other "<" after a name is a comparison.
     private BlockExpression ParseBlockValue()
     {
         var open = ExpectSymbol("{");
@@ -609,6 +616,7 @@ public sealed class Parser
         return new BlockExpression(entries, open.Position);
     }
 
+    /// <summary>"Name&lt;T&gt;(" is a generic call; any other "&lt;" after a name is a comparison.</summary>
     private Expression ParseNameOrCall()
     {
         var token = Current;

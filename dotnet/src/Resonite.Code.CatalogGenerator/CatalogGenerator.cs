@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 
 namespace Resonite.Code.CatalogGenerator;
 
-// What the generator could not place, so a reader can see what the catalog leaves out.
+/// <summary>What the generator could not place, so a reader can see what the catalog leaves out.</summary>
 public sealed class GenerationReport
 {
     public int ComponentCount { get; set; }
@@ -74,7 +74,7 @@ public static class CatalogGenerator
         {
             if (!type.IsClass || type.IsAbstract || !DerivesFrom(type, component))
                 continue;
-            var key = names.Text(type);
+            var key = ComponentKey(type, names);
             if (DerivesFrom(type, nodeBinding))
             {
                 if (RuntimeNode(type, install) is not { } runtimeType)
@@ -121,11 +121,26 @@ public static class CatalogGenerator
     public static string Serialize(JsonObject catalog) =>
         catalog.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n";
 
+    /// <summary>A nested component is keyed by its declaring types with every type parameter last, as a sync object is: a dozen nodes declare their own Proxy.</summary>
+    internal static string ComponentKey(Type type, EngineTypeNames names)
+    {
+        if (type.DeclaringType is null)
+            return names.Text(type);
+        var chain = new List<string>();
+        for (var current = type; current is not null; current = current.DeclaringType)
+            chain.Insert(0, EngineTypeNames.BareName(current));
+        var parameters = type.GetGenericArguments();
+        var name = string.Join(".", chain);
+        return parameters.Length == 0 ? name : $"{name}<{string.Join(",", parameters.Select(names.Text))}>";
+    }
+
     private static JsonObject ComponentEntry(Type type, ComponentReader reader, HashSet<string> baseNames, HashSet<string> shared,
         EngineTypeNames names, Dictionary<string, Type> usedTypes, MemberWriter writer, GenerationReport report)
     {
         var entry = new JsonObject { ["encoded"] = names.Encoded(type, withArguments: false) ?? "" };
-        AddTypeParameters(entry, type);
+        AddTypeParameters(entry, type, inherited: type.DeclaringType is { IsGenericType: true });
+        if (type.IsGenericTypeDefinition)
+            AddConstraints(entry, type.GetGenericArguments(), NodeReader.Constraints(type));
         var version = ComponentReader.Version(type);
         if (version is null)
             report.UnreadVersions.Add(names.Text(type));
@@ -145,8 +160,7 @@ public static class CatalogGenerator
         return entry;
     }
 
-    // A binding FrooxEngine.ProtoFlux.X wraps the runtime node X (its NodeType). A binding with no runtime type
-    // of its own name (ValueInput<T>, CallInput) wraps the runtime type of the nearest base that has one.
+    /// <summary>The runtime node a binding wraps: its own NodeType, else the nearest base's (ValueInput&lt;T&gt;, CallInput have none of their own).</summary>
     private static Type? RuntimeNode(Type binding, EngineInstall install)
     {
         for (var current = binding; current is not null; current = current.BaseType)
@@ -171,6 +185,7 @@ public static class CatalogGenerator
         AddOverload(entry, binding, node, coder, report);
         AddPorts(entry, "inputs", node.Inputs, names, usedTypes);
         AddPorts(entry, "references", node.References, names, usedTypes);
+        AddNames(entry, "globals", node.Globals);
         AddPorts(entry, "outputs", node.Outputs, names, usedTypes);
         AddNames(entry, "operations", node.Operations);
         AddNames(entry, "impulseOutputs", node.ImpulseOutputs);
@@ -196,16 +211,21 @@ public static class CatalogGenerator
         return entry;
     }
 
+    private static void AddConstraints(JsonObject entry, Type[] parameters, IEnumerable<(int Position, string Constraint)> found)
+    {
+        var constraints = new JsonObject();
+        foreach (var (position, constraint) in found.Where(pair => pair.Position < parameters.Length))
+            constraints[parameters[position].Name] = constraint;
+        if (constraints.Count > 0)
+            entry["typeConstraints"] = constraints;
+    }
+
     private static void AddOverload(JsonObject entry, Type binding, GeneratedNode node, CoderCapabilities? coder, GenerationReport report)
     {
         if (node.Overload is { } overload)
             entry["overload"] = overload;
         var parameters = binding.IsGenericTypeDefinition ? binding.GetGenericArguments() : [];
-        var constraints = new JsonObject();
-        foreach (var (position, constraint) in node.Constraints.Where(pair => pair.Position < parameters.Length))
-            constraints[parameters[position].Name] = constraint;
-        if (constraints.Count > 0)
-            entry["typeConstraints"] = constraints;
+        AddConstraints(entry, parameters, node.Constraints);
 
         if (node.ValidWhen is null || parameters.Length == 0)
             return;
@@ -245,8 +265,7 @@ public static class CatalogGenerator
         return entry;
     }
 
-    // Records every type a name uses, so the types section lists each one once: a generic type by its definition
-    // (IValue<T>, SyncRef<T>), which a companion or a member type is encoded from, and by its arguments.
+    /// <summary>Records every type a name uses, a generic one also by its definition, which companions and member types are encoded from.</summary>
     internal static string Use(Type type, EngineTypeNames names, Dictionary<string, Type> usedTypes)
     {
         Collect(type, names, usedTypes);
@@ -295,14 +314,15 @@ public static class CatalogGenerator
             entry[key] = new JsonArray(items.Select(item => (JsonNode)item).ToArray());
     }
 
-    private static void AddTypeParameters(JsonObject entry, Type type)
+    private static void AddTypeParameters(JsonObject entry, Type type, bool inherited = false)
     {
         if (!type.IsGenericTypeDefinition)
             return;
-        entry["typeParameters"] = new JsonArray(EngineTypeNames.OwnGenericArguments(type).Select(parameter => (JsonNode)parameter.Name).ToArray());
+        var parameters = inherited ? type.GetGenericArguments() : EngineTypeNames.OwnGenericArguments(type);
+        entry["typeParameters"] = new JsonArray(parameters.Select(parameter => (JsonNode)parameter.Name).ToArray());
     }
 
-    // The interfaces and base types a reference may ask for, without those every component has.
+    /// <summary>The interfaces and base types a reference may ask for, without those every component has.</summary>
     private static List<string> Implemented(Type type, HashSet<string> shared, EngineTypeNames names)
     {
         var found = new SortedSet<string>(StringComparer.Ordinal);

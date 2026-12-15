@@ -5,12 +5,10 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Link;
 
-// Compares an object as written with the same object read back from a session. The read-back text holds every
-// member the engine has; what is compared is the tree's shape and every value the source text sets, each reduced
-// to the ResoniteLink JSON a push would write for it, so euler(0, 90, 0) equals the quaternion it became.
+/// <summary>Compares an object as written with its read-back, each value reduced to the JSON a push writes, so euler(0, 90, 0) equals the quaternion it became.</summary>
 public static class PushVerification
 {
-    // Float fields travel as 32-bit floats; a value printed and parsed again may move in its last digit.
+    /// <summary>Float fields travel as 32-bit floats; a value printed and parsed again may move in its last digit.</summary>
     private const double Tolerance = 1e-5;
 
     public static IReadOnlyList<string> Differences(ObjectModel source, ObjectModel readBack, Catalog catalog)
@@ -73,8 +71,7 @@ public static class PushVerification
         }
     }
 
-    // A structure read back holds all its members, so a written structure is the same when every member the text
-    // set reads back the same. A dictionary or list must have exactly the written entries.
+    /// <summary>A read-back structure holds every member, so only the members the text set are compared; a dictionary or list must match whole</summary>
     private static bool Same(CatalogMember member, Expression written, Expression read, Catalog catalog)
     {
         switch (member.Kind)

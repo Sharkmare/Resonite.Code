@@ -6,9 +6,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Tests;
 
-// Each construct of a graph becomes the nodes the engine builds for it. The expected shapes are the engine's: the
-// node families are the catalog's (generated from the install), the companions and the drive proxy are what
-// Slot.SaveObject writes for a graph the editor builds (Resonite.Objects ProtoFluxShapeProbe).
+/// <summary>Each construct lowers to the node families of the generated catalog and the companions and proxy Slot.SaveObject writes.</summary>
 public sealed class LoweringTests
 {
     private static readonly Catalog TestCatalog = Catalog.Load(RepositoryPaths.TestCatalogPath);
@@ -95,8 +93,7 @@ public sealed class LoweringTests
         var detector = Single(graph, "FireOnTrue");
         Assert.Equal("GetActiveUserSelf", Source(graph, detector, "OnlyForUser").Type);
 
-        // UpdatingUser is a global port: an empty GlobalReference<User> beside the node, filled every update by a
-        // ReferenceDrive<User> reading the runner
+        // UpdatingUser is a global port, filled every update by a ReferenceDrive<User> reading the runner
         var update = Single(graph, "Update");
         var global = Assert.IsType<GlobalNodeValue>(update.Content!.Members["UpdatingUser"]);
         Assert.Null(global.Reference);
@@ -110,6 +107,29 @@ public sealed class LoweringTests
 
         Assert.Equal("ValueAdd<int>", Source(graph, graph.Nodes.First(node => node.Type == "WriteDynamicValueVariable<int>"), "Value").Type);
         Assert.Equal(2, graph.Impulses.Count);
+    }
+
+    [Fact]
+    public void ANodeReferencePortIsWiredWhileAGlobalPortHoldsACompanion()
+    {
+        var graph = LowerFirstGraph("""
+            object Counter {
+              ValueField<int> as count
+              graph Logic {
+                runs HostUser()
+                when ButtonEvents().Pressed {
+                  ValueIncrement<int>(Variable = @count.Value)
+                }
+              }
+            }
+            """);
+
+        var increment = Single(graph, "ValueIncrement<int>");
+        Assert.False(increment.Content?.Members.ContainsKey("Variable") ?? false);
+        var variable = Source(graph, increment, "Variable");
+        Assert.Equal("ValueSource<int>", variable.Type);
+        Assert.Equal(InputShape.Reference, graph.Reads.Single(read => read.Target == increment.Id && read.TargetPort == "Variable").Shape);
+        Assert.Equal("count", Assert.IsType<GlobalNodeValue>(variable.Content!.Members["Source"]).Reference!.Id);
     }
 
     [Fact]

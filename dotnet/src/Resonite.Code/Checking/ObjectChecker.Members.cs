@@ -3,8 +3,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Checking;
 
-// The value of one member, of any kind the language writes. A structure, a dictionary entry and a list element
-// are members too, so the check recurses through what the catalog says each is made of.
+/// <summary>Checks a member's value of any kind, recursing through structures, dictionary entries and list elements.</summary>
 internal sealed partial class ObjectChecker
 {
     private const string LinearKey = "LinearKey";
@@ -105,8 +104,7 @@ internal sealed partial class ObjectChecker
         return false;
     }
 
-    // A SyncArray holds values; a SyncLinear or SyncCurve holds keyframes, written key(time, value) or
-    // key(time, value, leftTangent, rightTangent) as SyncLinear.SaveElement and SyncCurve.SaveElement save them.
+    /// <summary>SyncLinear and SyncCurve save keyframes as key(time, value) or key(time, value, leftTangent, rightTangent)</summary>
     private bool CheckArray(CatalogMember member, Expression value, string owner, SourcePosition position)
     {
         if (Items(value, owner, position, "an array and takes [a, b, ...]") is not { } items)
@@ -184,7 +182,7 @@ internal sealed partial class ObjectChecker
         return passed;
     }
 
-    // SyncDictionary.InternalSave keys each element by Coder<K>.EncodeToString, so a key is a value of the key type.
+    /// <summary>SyncDictionary.InternalSave keys each element by Coder&lt;K&gt;.EncodeToString, so a key is a value of the key type.</summary>
     private bool CheckDictionary(CatalogMember member, Expression value, string owner, SourcePosition position)
     {
         if (value is not BlockExpression block || block.Entries.Any(entry => entry.IsAssignment))
@@ -217,7 +215,7 @@ internal sealed partial class ObjectChecker
         return passed;
     }
 
-    // A delegate names a [SyncMethod] of a component of the object, whose parameters are the delegate's.
+    /// <summary>A delegate names a [SyncMethod] of a component of the object, whose parameters are the delegate's.</summary>
     private bool CheckDelegate(CatalogMember member, Expression value, string owner)
     {
         if (value is LiteralExpression { Kind: LiteralKind.Null })

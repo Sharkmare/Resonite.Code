@@ -1,7 +1,6 @@
 namespace Resonite.Code.Catalogs;
 
-// Holds a partial catalog (a hand-written one, such as the test catalog) to a full one generated from the same
-// engine build, entry by entry. Each difference names the entry and what disagrees.
+/// <summary>Holds a partial catalog, such as the test catalog, to one generated from the same engine build, entry by entry.</summary>
 public static class CatalogComparison
 {
     public static IReadOnlyList<string> Differences(Catalog partial, Catalog full)
@@ -34,6 +33,7 @@ public static class CatalogComparison
 
             Same(differences, $"component {key} encoded", component.Encoded, other.Encoded);
             Same(differences, $"component {key} version", component.Version, other.Version);
+            Same(differences, $"component {key} typeConstraints", Constraints(component.TypeConstraints), Constraints(other.TypeConstraints));
             foreach (var implemented in component.Implements.Where(implemented => !other.Implements.Contains(implemented)))
                 differences.Add($"component {key} implements {implemented}: the engine's does not");
             foreach (var (name, member) in component.Members)
@@ -81,6 +81,7 @@ public static class CatalogComparison
                 Same(differences, $"node {key} encoded", node.Encoded, other.Encoded);
             ComparePorts(differences, $"node {key} input", node.Inputs, other.Inputs);
             ComparePorts(differences, $"node {key} reference", node.References, other.References);
+            Same(differences, $"node {key} globals", string.Join(",", node.Globals), string.Join(",", other.Globals));
             ComparePorts(differences, $"node {key} output", node.Outputs, other.Outputs);
             Same(differences, $"node {key} operations", string.Join(",", node.Operations), string.Join(",", other.Operations));
             Same(differences, $"node {key} impulseOutputs", string.Join(",", node.ImpulseOutputs), string.Join(",", other.ImpulseOutputs));
@@ -88,12 +89,14 @@ public static class CatalogComparison
             Same(differences, $"node {key} variable", node.IsVariable, other.IsVariable);
             Same(differences, $"node {key} overload", node.Overload ?? "", other.Overload ?? "");
             Same(differences, $"node {key} validTypes", string.Join(",", node.ValidTypes ?? []), string.Join(",", other.ValidTypes ?? []));
-            Same(differences, $"node {key} typeConstraints", string.Join(",", (node.TypeConstraints ?? new Dictionary<string, string>()).Select(pair => $"{pair.Key}:{pair.Value}")),
-                string.Join(",", (other.TypeConstraints ?? new Dictionary<string, string>()).Select(pair => $"{pair.Key}:{pair.Value}")));
+            Same(differences, $"node {key} typeConstraints", Constraints(node.TypeConstraints), Constraints(other.TypeConstraints));
         }
 
         return differences;
     }
+
+    private static string Constraints(IReadOnlyDictionary<string, string>? constraints) =>
+        string.Join(",", (constraints ?? new Dictionary<string, string>()).Select(pair => $"{pair.Key}:{pair.Value}"));
 
     private static string Describe(CatalogMember member) =>
         $"{member.Kind} type={member.Type ?? "-"} target={member.Target ?? "-"} key={member.KeyType ?? "-"} signature={member.Signature ?? "-"}"

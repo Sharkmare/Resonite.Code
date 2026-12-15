@@ -33,10 +33,7 @@ public enum MemberKind
 
 public sealed record CatalogType(string Name, TypeKind Kind, string Encoded, IReadOnlyList<string> Values, bool Flags, IReadOnlyList<string>? TypeParameters = null);
 
-// Type and Target are written with the component's type parameters, substituted by Bind. A drive has a Type when
-// it drives a field (FieldDrive<T>) and a Target when it drives another element (DriveRef<T>).
-// A struct's Type names its sync object; a delegate's Type is its delegate type and Signature its parameters.
-// A dictionary, bag or struct list describes each element as Value, a member with no name; a dictionary has a KeyType.
+/// <summary>A member, its Type and Target in the component's type parameters; a drive has a Type for a field and a Target for another element, a collection describes its element as Value.</summary>
 public sealed record CatalogMember(string Name, MemberKind Kind, string? Type, string? Target, bool NonPersistent = false,
     string? KeyType = null, CatalogMember? Value = null, string? Signature = null)
 {
@@ -50,7 +47,7 @@ public sealed record CatalogMember(string Name, MemberKind Kind, string? Type, s
     };
 }
 
-// A structure of members inside a component (SyncObject): a UserRef, a gradient point, a blendshape entry.
+/// <summary>A structure of members inside a component (SyncObject): a UserRef, a gradient point, a blendshape entry.</summary>
 public sealed record CatalogSyncObject(string Name, IReadOnlyList<string> TypeParameters, IReadOnlyDictionary<string, CatalogMember> Members);
 
 public sealed record CatalogComponent(
@@ -61,7 +58,8 @@ public sealed record CatalogComponent(
     IReadOnlyList<string> Implements,
     IReadOnlyDictionary<string, CatalogMember> Members,
     bool Complete = false,
-    IReadOnlyDictionary<string, IReadOnlyList<string>>? Methods = null);
+    IReadOnlyDictionary<string, IReadOnlyList<string>>? Methods = null,
+    IReadOnlyDictionary<string, string>? TypeConstraints = null);
 
 public sealed record RunnerBinding(string By, string Port);
 
@@ -79,9 +77,13 @@ public sealed record CatalogNode(
     string? Overload = null,
     IReadOnlyList<string>? ValidTypes = null,
     IReadOnlyDictionary<string, string>? TypeConstraints = null,
-    IReadOnlyDictionary<string, CatalogMember>? NodeMembers = null)
+    IReadOnlyDictionary<string, CatalogMember>? NodeMembers = null,
+    IReadOnlyList<string>? GlobalPorts = null)
 {
     public IReadOnlyDictionary<string, CatalogMember> Members => NodeMembers ?? EmptyMembers;
+
+    /// <summary>The references a companion component fills (GlobalRef&lt;T&gt;); the rest point at another node.</summary>
+    public IReadOnlyList<string> Globals => GlobalPorts ?? [];
 
     private static readonly IReadOnlyDictionary<string, CatalogMember> EmptyMembers = new Dictionary<string, CatalogMember>();
 }
@@ -103,12 +105,10 @@ public sealed class Catalog
         SyncObjects = syncObjects;
     }
 
-    // Keyed by declaring types and name, generic arguments last: "ValueGradientDriver.Point<T>".
+    /// <summary>Keyed by declaring types and name, generic arguments last: "ValueGradientDriver.Point&lt;T&gt;".</summary>
     public IReadOnlyDictionary<string, CatalogSyncObject> SyncObjects { get; }
 
-    // The members of the sync object a struct member's Type names, with its type arguments bound.
-    // SyncPlayback.InternalSave writes Play, Loop, RawPosition and Speed (and MaxError, left at the engine's
-    // DEFAULT_MAX_ERROR); a text writes the position as Position, the name ResoniteLink and the engine's property use.
+    /// <summary>SyncPlayback.InternalSave also writes MaxError, left at DEFAULT_MAX_ERROR; RawPosition is written as Position, the name ResoniteLink uses</summary>
     public const string PlaybackType = "SyncPlayback";
 
     public static IReadOnlyDictionary<string, CatalogMember> PlaybackMembers { get; } = new Dictionary<string, CatalogMember>(StringComparer.Ordinal)
@@ -119,6 +119,7 @@ public sealed class Catalog
         ["Speed"] = new("Speed", MemberKind.Field, "float", null),
     };
 
+    /// <summary>The members of the sync object a struct member's Type names, with its type arguments bound.</summary>
     public IReadOnlyDictionary<string, CatalogMember>? SyncObjectMembers(string type)
     {
         if (type == PlaybackType)
@@ -134,7 +135,7 @@ public sealed class Catalog
 
     public IReadOnlyDictionary<string, CatalogType> Types { get; }
 
-    // Keyed as written in the catalog: "BoxMesh", "ValueField<T>".
+    /// <summary>Keyed as written in the catalog: "BoxMesh", "ValueField&lt;T&gt;".</summary>
     public IReadOnlyDictionary<string, CatalogComponent> Components { get; }
 
     public IReadOnlyDictionary<string, CatalogNode> Nodes { get; }
@@ -186,7 +187,7 @@ public sealed class Catalog
             var parameters = Strings(entry, "typeParameters");
             CheckKey(key, parameters);
             components[key] = new CatalogComponent(key, Text(entry, "encoded", key), parameters, entry["version"]?.GetValue<int>() ?? 0, Strings(entry, "implements"), members,
-                entry["complete"]?.GetValue<bool>() ?? false, Methods(entry));
+                entry["complete"]?.GetValue<bool>() ?? false, Methods(entry), entry["typeConstraints"] is null ? null : Ports(entry, "typeConstraints"));
         }
 
         var nodes = new Dictionary<string, CatalogNode>(StringComparer.Ordinal);
@@ -201,7 +202,7 @@ public sealed class Catalog
                 Strings(entry, "operations"), Strings(entry, "impulseOutputs"), fires, entry["variable"]?.GetValue<bool>() ?? false,
                 entry["overload"]?.GetValue<string>(), entry["validTypes"] is null ? null : Strings(entry, "validTypes"),
                 entry["typeConstraints"] is null ? null : Ports(entry, "typeConstraints"),
-                entry["members"] is JsonObject nodeMembers ? ReadMembers(nodeMembers, key) : null);
+                entry["members"] is JsonObject nodeMembers ? ReadMembers(nodeMembers, key) : null, Strings(entry, "globals"));
         }
 
         var syncObjects = new Dictionary<string, CatalogSyncObject>(StringComparer.Ordinal);
@@ -235,17 +236,17 @@ public sealed class Catalog
 
     private ILookup<string, CatalogNode>? _overloads;
 
-    // The nodes of one overload group (NodeOverloadAttribute), which an operator is resolved among.
+    /// <summary>The nodes of one overload group (NodeOverloadAttribute), which an operator is resolved among.</summary>
     public IEnumerable<CatalogNode> NodesInOverload(string group) =>
         (_overloads ??= Nodes.Values.Where(node => node.Overload is not null).ToLookup(node => node.Overload!, StringComparer.Ordinal))[group];
 
     public CatalogType? FindType(string name) => Types.GetValueOrDefault(name);
 
-    // A generic type by name and argument count: IValue<T> for IValue<float>.
+    /// <summary>A generic type by name and argument count: IValue&lt;T&gt; for IValue&lt;float&gt;.</summary>
     public CatalogType? FindGenericType(string name, int argumentCount) =>
         FindGeneric(Types, name, argumentCount, type => type.TypeParameters?.Count ?? 0);
 
-    // Every name a reference target may use: component names and what they implement.
+    /// <summary>Every name a reference target may use: component names and what they implement.</summary>
     public bool KnowsTarget(string target) =>
         Components.Values.Any(component => ComponentDisplayName(component) == target || component.Implements.Contains(target)
             || (component.TypeParameters.Count == 0 && component.Name == target));
@@ -345,7 +346,7 @@ public sealed class Catalog
     }
 }
 
-// A component of the catalog with its type parameters bound to a text's type arguments.
+/// <summary>A component of the catalog with its type parameters bound to a text's type arguments.</summary>
 public sealed record BoundComponent(CatalogComponent Definition, IReadOnlyList<TypeName> Arguments)
 {
     public string DisplayName => Arguments.Count == 0
@@ -375,7 +376,7 @@ public static class TypeText
         return type.Nullable ? text + "?" : text;
     }
 
-    // "A.B<x,C<y>>" is ("A.B", ["x", "C<y>"]): a name and its top-level type arguments.
+    /// <summary>"A.B&lt;x,C&lt;y&gt;&gt;" is ("A.B", ["x", "C&lt;y&gt;"]): a name and its top-level type arguments.</summary>
     public static (string Name, IReadOnlyList<string> Arguments) Split(string text)
     {
         var open = text.IndexOf('<');
@@ -397,7 +398,7 @@ public static class TypeText
         return (text[..open], arguments);
     }
 
-    // Replaces whole-word parameter names: "IField<T>" with T = float3 is "IField<float3>".
+    /// <summary>Replaces whole-word parameter names: "IField&lt;T&gt;" with T = float3 is "IField&lt;float3&gt;".</summary>
     public static string Substitute(string text, IReadOnlyList<string> parameters, IReadOnlyList<string> arguments)
     {
         if (parameters.Count == 0)

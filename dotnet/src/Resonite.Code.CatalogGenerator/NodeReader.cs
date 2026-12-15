@@ -16,28 +16,30 @@ internal sealed class GeneratedNode
     public List<string> ImpulseLists { get; } = [];
     public List<string> OperationLists { get; } = [];
     public List<string> ReferenceLists { get; } = [];
+
+    /// <summary>The references that are GlobalRef&lt;T&gt;: the binding holds them as SyncRef&lt;IGlobalValueProxy&lt;T&gt;&gt;, filled by a companion component.</summary>
+    public List<string> Globals { get; } = [];
+
     public RunnerPort? Fires { get; set; }
     public bool IsVariable { get; set; }
 
-    // NodeOverloadAttribute: the group the editor's overload search picks this node from.
+    /// <summary>NodeOverloadAttribute: the group the editor's overload search picks this node from.</summary>
     public string? Overload { get; set; }
 
-    // The Coder<T> capability IsValidGenericType reads (SupportsAddSub), or Unreadable when it reads more.
+    /// <summary>The Coder&lt;T&gt; capability IsValidGenericType reads (SupportsAddSub), or Unreadable when it reads more.</summary>
     public string? ValidWhen { get; set; }
 
-    // Per type parameter: unmanaged, struct or class, as OverloadSearchContext.CanAccomodate tests them.
+    /// <summary>Per type parameter: unmanaged, struct or class, as OverloadSearchContext.CanAccomodate tests them.</summary>
     public List<(int Position, string Constraint)> Constraints { get; } = [];
 }
 
-// Reads a ProtoFlux node's ports from its runtime type the way NodeMetadataHelper.GetMetadata does: every
-// public instance field from the base type down, classified by its port type, then the node's own output and
-// operation from the interfaces it implements.
+/// <summary>Reads a node's ports from its runtime type the way NodeMetadataHelper.GetMetadata does.</summary>
 internal static class NodeReader
 {
     private const string Core = "ProtoFlux.Core.";
     private const string OwnPort = "*";
 
-    // The two engine bases that make a node fire by itself, and the port each binds its runner through.
+    /// <summary>The two engine bases that make a node fire by itself, and the port each binds its runner through.</summary>
     private static readonly Dictionary<string, RunnerPort> RunnerBases = new(StringComparer.Ordinal)
     {
         ["ProtoFlux.Runtimes.Execution.Nodes.Actions.FireOnChange`2"] = new("change", "OnlyForUser"),
@@ -68,8 +70,12 @@ internal static class NodeReader
                     case Core + "ValueOutput`1" or Core + "ObjectOutput`1":
                         node.Outputs.Add((field.Name, argument));
                         break;
-                    case Core + "Reference`1" or Core + "GlobalRef`1":
+                    case Core + "Reference`1":
                         node.References.Add((field.Name, argument));
+                        break;
+                    case Core + "GlobalRef`1":
+                        node.References.Add((field.Name, argument));
+                        node.Globals.Add(field.Name);
                         break;
                 }
             }
@@ -108,15 +114,9 @@ internal static class NodeReader
         return node;
     }
 
-    private static void ReadOverload(Type nodeType, IlReader il, GeneratedNode node)
+    /// <summary>Per type parameter: unmanaged, struct or class, as OverloadSearchContext.CanAccomodate tests them.</summary>
+    public static IEnumerable<(int Position, string Constraint)> Constraints(Type definition)
     {
-        var definition = nodeType.IsGenericType ? nodeType.GetGenericTypeDefinition() : nodeType;
-        node.Overload = definition.GetCustomAttributesData()
-            .FirstOrDefault(attribute => attribute.AttributeType.FullName == Core + "NodeOverloadAttribute")?
-            .ConstructorArguments.FirstOrDefault().Value as string;
-        if (!definition.IsGenericTypeDefinition)
-            return;
-
         foreach (var parameter in definition.GetGenericArguments())
         {
             var attributes = parameter.GenericParameterAttributes;
@@ -126,11 +126,22 @@ internal static class NodeReader
                 : attributes.HasFlag(GenericParameterAttributes.ReferenceTypeConstraint) ? "class"
                 : null;
             if (constraint is not null)
-                node.Constraints.Add((parameter.GenericParameterPosition, constraint));
+                yield return (parameter.GenericParameterPosition, constraint);
         }
+    }
 
-        // OverloadSearchContext.InstanceType asks this property; the engine's operators answer with one Coder<T>
-        // capability (ValueAdd<T>: Coder<T>.SupportsAddSub), read here from the getter's IL.
+    private static void ReadOverload(Type nodeType, IlReader il, GeneratedNode node)
+    {
+        var definition = nodeType.IsGenericType ? nodeType.GetGenericTypeDefinition() : nodeType;
+        node.Overload = definition.GetCustomAttributesData()
+            .FirstOrDefault(attribute => attribute.AttributeType.FullName == Core + "NodeOverloadAttribute")?
+            .ConstructorArguments.FirstOrDefault().Value as string;
+        if (!definition.IsGenericTypeDefinition)
+            return;
+
+        node.Constraints.AddRange(Constraints(definition));
+
+        // OverloadSearchContext asks IsValidGenericType; the operators answer with one Coder<T> capability, read from the getter's IL
         var property = definition.GetProperty("IsValidGenericType", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
         if (property?.GetMethod is not { } getter)
             return;
@@ -140,7 +151,7 @@ internal static class NodeReader
             : Unreadable;
     }
 
-    // ReflectionHelper.EnumerateAllInstanceFields with the public instance flags GetMetadata passes.
+    /// <summary>ReflectionHelper.EnumerateAllInstanceFields with the public instance flags GetMetadata passes.</summary>
     private static IEnumerable<FieldInfo> AllInstanceFields(Type type)
     {
         var chain = new List<Type>();
@@ -152,7 +163,7 @@ internal static class NodeReader
     private static bool Implements(Type type, string interfaceName) =>
         type.FullName == interfaceName || type.GetInterfaces().Any(face => face.FullName == interfaceName);
 
-    // ValueInputList<T>, ObjectOutputList<T> and the like carry their element type as their argument.
+    /// <summary>ValueInputList&lt;T&gt;, ObjectOutputList&lt;T&gt; and the like carry their element type as their argument.</summary>
     private static Type ListElement(Type listType) =>
         listType.IsGenericType ? listType.GetGenericArguments()[0] : listType;
 }

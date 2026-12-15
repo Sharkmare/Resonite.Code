@@ -7,10 +7,7 @@ using Resonite.Code.Catalogs;
 
 namespace Resonite.Code.Tests;
 
-// A stand-in for the engine's ResoniteLinkHost: a WebSocket on localhost that answers the messages a push and a
-// read send, the way ResoniteLinkService does (client IDs registered as given, references checked at the end of a
-// batch, getSlot returning every member with an ID). It proves the client's wire format against our reading of the
-// decompile; it is not the engine, and the live test is what proves the engine accepts the same messages.
+/// <summary>A localhost stand-in for ResoniteLinkHost that answers as ResoniteLinkService does; it proves the wire format against the decompile, not that the engine accepts it.</summary>
 internal sealed class FakeLinkHost : IDisposable
 {
     private readonly HttpListener _listener = new();
@@ -33,7 +30,7 @@ internal sealed class FakeLinkHost : IDisposable
 
     public int Port { get; }
 
-    // A component type the host refuses, as DecodeType refuses a type the engine does not have.
+    /// <summary>A component type the host refuses, as DecodeType refuses a type the engine does not have.</summary>
     public string? RefusedComponentType { get; set; }
 
     public List<JsonObject> Received { get; } = [];
@@ -215,7 +212,7 @@ internal sealed class FakeLinkHost : IDisposable
         }
     }
 
-    // The engine answers getComponent with every member; members a push left alone carry no value the fake knows.
+    /// <summary>The engine answers getComponent with every member; members a push left alone carry no value the fake knows.</summary>
     private JsonObject AllMembers(string componentType, string componentId)
     {
         var members = new JsonObject();

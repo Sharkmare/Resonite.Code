@@ -2,12 +2,10 @@ using System.Reflection;
 
 namespace Resonite.Code.CatalogGenerator;
 
-// ValueType: a field's value; a delegate's delegate type; a struct's sync object; the element member type of a
-// dictionary, bag or struct list. KeyType: a dictionary's key.
+/// <summary>One member; ValueType is a field's value, a delegate's type, a struct's sync object or a collection's element, KeyType a dictionary's key.</summary>
 internal sealed record GeneratedMember(string Name, string Kind, Type? ValueType, Type? Target, bool NonPersistent, Type? KeyType = null);
 
-// Reads a component the way the engine builds its member table (WorkerInitializer.GatherWorkerFields and
-// Initialize) and classifies each member by the sync element it is.
+/// <summary>Reads a component's members the way WorkerInitializer.GatherWorkerFields builds its member table.</summary>
 internal sealed class ComponentReader(EngineTypeNames names)
 {
     private const string WorkerType = "FrooxEngine.Worker";
@@ -16,8 +14,7 @@ internal sealed class ComponentReader(EngineTypeNames names)
     private const string NonPersistentAttribute = "FrooxEngine.NonPersistent";
     private const string FieldSuffix = "_Field";
 
-    // Checked from the member's own type down its base types; the first definition found decides. Order
-    // matters where one derives from another: FieldDrive is a SyncRef, SyncDelegate and SyncType are fields.
+    /// <summary>First match down the base types wins, so a derived definition comes first: FieldDrive is a SyncRef</summary>
     private static readonly (string Definition, string Kind)[] Kinds =
     [
         ("FrooxEngine.FieldDrive`1", "drive"),
@@ -48,7 +45,7 @@ internal sealed class ComponentReader(EngineTypeNames names)
 
     public List<string> Unclassified { get; } = [];
 
-    // skip names members to leave out unread, such as a node binding's ports.
+    /// <summary>Skip names members to leave out unread, such as a node binding's ports.</summary>
     public IReadOnlyList<GeneratedMember> Members(Type workerType, IReadOnlySet<string>? skip = null)
     {
         var members = new List<GeneratedMember>();
@@ -69,7 +66,7 @@ internal sealed class ComponentReader(EngineTypeNames names)
         return members;
     }
 
-    // Worker.Version: a component that overrides it returns a constant. Null when the getter is not one.
+    /// <summary>Worker.Version: a component that overrides it returns a constant. Null when the getter is not one.</summary>
     public static int? Version(Type workerType)
     {
         for (var type = workerType; type is not null && type.FullName != WorkerType; type = type.BaseType)
@@ -93,7 +90,7 @@ internal sealed class ComponentReader(EngineTypeNames names)
                     yield return field;
     }
 
-    // WorkerInitializer.IsValidField: a readonly field of a concrete ISyncMember type.
+    /// <summary>WorkerInitializer.IsValidField: a readonly field of a concrete ISyncMember type.</summary>
     private static bool IsSyncMember(FieldInfo field) =>
         field.IsInitOnly && !field.FieldType.IsInterface
         && field.FieldType.GetInterfaces().Any(face => face.FullName == SyncMemberInterface);
@@ -110,7 +107,7 @@ internal sealed class ComponentReader(EngineTypeNames names)
     private static bool HasAttribute(MemberInfo member, string fullName) =>
         member.GetCustomAttributesData().Any(attribute => attribute.AttributeType.FullName == fullName);
 
-    // A member type classified by the sync element it is, nameless. Kind is empty for a type of no known kind.
+    /// <summary>A member type classified by the sync element it is, nameless. Kind is empty for a type of no known kind.</summary>
     public GeneratedMember Element(Type memberType)
     {
         foreach (var (definition, kind) in Kinds)
@@ -148,7 +145,7 @@ internal sealed class ComponentReader(EngineTypeNames names)
         return null;
     }
 
-    // SyncAssetList<A> holds AssetRef<A>, which points at an IAssetProvider<A>.
+    /// <summary>SyncAssetList&lt;A&gt; holds AssetRef&lt;A&gt;, which points at an IAssetProvider&lt;A&gt;.</summary>
     private static Type AssetProvider(Type memberType, Type asset)
     {
         var provider = memberType.Assembly.GetType("FrooxEngine.IAssetProvider`1")

@@ -10,15 +10,7 @@ public sealed class LoweringException(SourcePosition position, string message) :
     public SourcePosition Position { get; } = position;
 }
 
-// A checked graph as the ProtoFlux nodes and wires the engine builds for it. Which node a construct becomes is
-// read from the engine's own node set (the generated catalog) and was settled against the decompile:
-// a constant is ValueInput<T> (ValueObjectInput<T> for an object type); $Path reads through
-// DynamicVariableValueInput<T> (Object for an object type) and writes through WriteDynamicValueVariable<T>;
-// @id is ElementSource<T> (SlotSource for a slot) and @id.Member is ValueSource<T>, ObjectValueSource<T> or
-// ReferenceSource<T>, whose Source is a global port; a field or store is written by ValueWrite<T> or ObjectWrite<T>
-// through its Variable; a drive is ValueFieldDrive<T>, ObjectFieldDrive<T> or ReferenceDrive<T>. A global port is
-// filled by a companion component (GlobalReference<T>, GlobalValue<T>); when the text gives it a computed value
-// (a runner from GetActiveUserSelf()), a drive node writes that value into the companion.
+/// <summary>Lowers a checked graph to the nodes the engine builds for it, families read from the generated catalog and settled against the decompile (ARCHITECTURE.md, Lowering).</summary>
 public static class GraphLowering
 {
     public static FluxGraph Lower(GraphDeclaration graph, CheckResult checkResult, Catalog catalog, ObjectModel? owner)
@@ -43,7 +35,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
     private const string NextOutput = "Next";
     private const string OwnOperation = "*";
     private const string SlotType = "Slot";
-    // UserUpdateBase: a null UpdatingUser falls back to the host unless SkipIfNull holds true.
+    /// <summary>UserUpdateBase: a null UpdatingUser falls back to the host unless SkipIfNull holds true.</summary>
     private const string SkipIfNullPort = "SkipIfNull";
     private static readonly string[] SuccessOutputs = ["OnSuccess", "OnWritten"];
     private static readonly HashSet<string> ObjectValueTypes = new(StringComparer.Ordinal) { "string", "Uri" };
@@ -138,7 +130,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         }
     }
 
-    // A node created for a call, its inputs wired. A named step is created once, before the chains that fire it.
+    /// <summary>A node created for a call, its inputs wired. A named step is created once, before the chains that fire it.</summary>
     private PendingNode NewNode(CallExpression call, string? name)
     {
         var node = catalog.FindNode(call.Type.Name, call.Type.Arguments.Count)
@@ -176,7 +168,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         if (node.References.TryGetValue(port, out var referenceType))
         {
             var bound = Bind(pending, referenceType);
-            if (IsNodeReference(bound))
+            if (!node.Globals.Contains(port))
             {
                 var source = Value(value, bound);
                 _graph.Reads.Add(new DataWire(source.NodeId, source.Output, pending.Id, port, InputKind.Other, bound, InputShape.Reference));
@@ -198,8 +190,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         throw new LoweringException(value.Position, $"{pending.Node.Name} has no port or member {port}");
     }
 
-    // A global port: the companion holds an element of the object, a constant, or nothing for whoever places the graph;
-    // a computed value is driven into the companion every update.
+    /// <summary>A computed value has no companion to hold it, so a drive writes it into the companion every update</summary>
     private void Global(PendingNode pending, string port, string type, Expression value)
     {
         switch (value)
@@ -288,7 +279,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         throw new LoweringException(name.Position, $"{name.Name} is not lowered yet (a module input)");
     }
 
-    // A let is one node read wherever its name is.
+    /// <summary>A let is one node read wherever its name is.</summary>
     private Source LetSource(string name)
     {
         if (_letSources.TryGetValue(name, out var known))
@@ -343,7 +334,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         : owner?.Variables.GetValueOrDefault(variable.Path)
         ?? throw new LoweringException(variable.Position, $"${variable.Path} has no type: write $({variable.Path}: Type)");
 
-    // @id reads the element; @id.Member reads the member through a source node, which is also the Variable a write takes.
+    /// <summary>@id reads the element; @id.Member reads the member through a source node, which is also the Variable a write takes.</summary>
     private Source ElementRead(ReferenceExpression reference)
     {
         if (reference.Members.Count == 0)
@@ -433,7 +424,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         return (node, member.Member);
     }
 
-    // Steps one after another continue from the previous step's Next, its only impulse output, or a write's success.
+    /// <summary>Steps one after another continue from the previous step's Next, its only impulse output, or a write's success.</summary>
     private void Steps(IReadOnlyList<Step> steps, string fromNode, string? fromPort)
     {
         foreach (var step in steps)
@@ -538,8 +529,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
     private static string DisplayType(CatalogNode node, IReadOnlyList<string> arguments) =>
         arguments.Count == 0 ? Catalog.KeyBaseName(node.Name) : $"{Catalog.KeyBaseName(node.Name)}<{string.Join(",", arguments)}>";
 
-    // ProtoFluxNodeVisual: inputs and operations on the left, outputs and impulse outputs on the right, a row per
-    // global port below, and a ValueInput's value fields as its content.
+    /// <summary>The panel size ProtoFluxNodeVisual draws: a row per input, output and global port, and a ValueInput's value as content.</summary>
     private static PanelSize Panel(PendingNode pending)
     {
         var node = pending.Node;
@@ -562,8 +552,6 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         !ObjectValueTypes.Contains(type.TrimEnd('?')) && !type.EndsWith('?') && ValueShapes.IsValueTypeName(type, catalog);
 
     private bool IsReferenceType(string type) => !ValueShapes.IsValueTypeName(type, catalog) && !ObjectValueTypes.Contains(type);
-
-    private static bool IsNodeReference(string type) => type.StartsWith("IVariable<", StringComparison.Ordinal);
 
     private static bool IsNull(Expression value) => value is LiteralExpression { Kind: LiteralKind.Null };
 
