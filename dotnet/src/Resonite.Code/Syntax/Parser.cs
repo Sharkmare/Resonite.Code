@@ -535,13 +535,16 @@ public sealed class Parser
             Advance();
             var id = Expect(TokenKind.Identifier).Text;
             var members = new List<string>();
+            int? listIndex = null;
             while (Current.IsSymbol(".") && PeekToken(1).Kind == TokenKind.Identifier)
             {
                 Advance();
                 members.Add(Advance().Text);
+                if (members.Count == 1 && Current.IsSymbol("["))
+                    listIndex = ParseListIndex();
             }
 
-            return new ReferenceExpression(id, members, token.Position);
+            return new ReferenceExpression(id, members, token.Position, listIndex);
         }
 
         if (token.IsSymbol("$"))
@@ -703,6 +706,19 @@ public sealed class Parser
             return false;
         _index++;
         return true;
+    }
+
+    /// <summary>The [N] of @id.List[N].Member must go on to a member, since a list element is no field itself.</summary>
+    private int ParseListIndex()
+    {
+        ExpectSymbol("[");
+        var number = Expect(TokenKind.Integer);
+        if ((decimal)number.Value! > int.MaxValue)
+            throw Error(number, "a list index is an int");
+        ExpectSymbol("]");
+        if (!Current.IsSymbol(".") || PeekToken(1).Kind != TokenKind.Identifier)
+            throw Error(Current, "a list element is referenced through one of its members: @id.List[N].Member");
+        return (int)(decimal)number.Value!;
     }
 
     private Token Expect(TokenKind kind)

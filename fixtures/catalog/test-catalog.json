@@ -235,6 +235,15 @@
       "typeParameters": [
         "T"
       ]
+    },
+    "ColorMode": {
+      "kind": "enum",
+      "encoded": "[FrooxEngine]FrooxEngine.PointClusterMesh+ColorMode",
+      "values": [
+        "SolidColor",
+        "PerParticle",
+        "SimplexNoise"
+      ]
     }
   },
   "componentBase": {
@@ -1025,6 +1034,162 @@
         "Reference": {
           "kind": "reference",
           "target": "T"
+        }
+      },
+      "complete": true
+    },
+    "Button": {
+      "encoded": "[FrooxEngine]FrooxEngine.UIX.Button",
+      "implements": [
+        "IButton",
+        "IUIComputeComponent",
+        "IUIInteractable",
+        "InteractionElement",
+        "UIComponent",
+        "UIComputeComponent",
+        "UIController"
+      ],
+      "members": {
+        "BaseColor": {
+          "kind": "field",
+          "type": "colorX"
+        },
+        "ColorDrivers": {
+          "kind": "structList",
+          "value": {
+            "kind": "struct",
+            "type": "InteractionElement.ColorDriver"
+          }
+        },
+        "__legacy_NormalColor": {
+          "kind": "field",
+          "type": "colorX",
+          "nonPersistent": true
+        },
+        "__legacy_HighlightColor": {
+          "kind": "field",
+          "type": "colorX",
+          "nonPersistent": true
+        },
+        "__legacy_PressColor": {
+          "kind": "field",
+          "type": "colorX",
+          "nonPersistent": true
+        },
+        "__legacy_DisabledColor": {
+          "kind": "field",
+          "type": "colorX",
+          "nonPersistent": true
+        },
+        "__legacy_TintColorMode": {
+          "kind": "field",
+          "type": "ColorMode",
+          "nonPersistent": true
+        },
+        "__legacy_ColorDrive": {
+          "kind": "drive",
+          "type": "colorX",
+          "nonPersistent": true
+        },
+        "IsPressed": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "IsHovering": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "HoverVibrate": {
+          "kind": "field",
+          "type": "VibratePreset"
+        },
+        "PressVibrate": {
+          "kind": "field",
+          "type": "VibratePreset"
+        },
+        "ClearFocusOnPress": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "PassThroughHorizontalMovement": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "PassThroughVerticalMovement": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "RequireLockInToPress": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "RequireInitialPress": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "PressPoint": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "SendSlotEvents": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "Pressed": {
+          "kind": "delegate",
+          "type": "ButtonEventHandler",
+          "signature": "(IButton,ButtonEventData)"
+        },
+        "Pressing": {
+          "kind": "delegate",
+          "type": "ButtonEventHandler",
+          "signature": "(IButton,ButtonEventData)"
+        },
+        "Released": {
+          "kind": "delegate",
+          "type": "ButtonEventHandler",
+          "signature": "(IButton,ButtonEventData)"
+        },
+        "HoverEnter": {
+          "kind": "delegate",
+          "type": "ButtonEventHandler",
+          "signature": "(IButton,ButtonEventData)"
+        },
+        "HoverStay": {
+          "kind": "delegate",
+          "type": "ButtonEventHandler",
+          "signature": "(IButton,ButtonEventData)"
+        },
+        "HoverLeave": {
+          "kind": "delegate",
+          "type": "ButtonEventHandler",
+          "signature": "(IButton,ButtonEventData)"
+        }
+      },
+      "complete": true
+    },
+    "BooleanValueDriver<T>": {
+      "encoded": "[FrooxEngine]FrooxEngine.BooleanValueDriver",
+      "typeParameters": [
+        "T"
+      ],
+      "validWhen": "IsEnginePrimitive",
+      "members": {
+        "State": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "TargetField": {
+          "kind": "drive",
+          "type": "T"
+        },
+        "FalseValue": {
+          "kind": "field",
+          "type": "T"
+        },
+        "TrueValue": {
+          "kind": "field",
+          "type": "T"
         }
       },
       "complete": true
@@ -1939,6 +2104,34 @@
         "Value": {
           "kind": "field",
           "type": "T"
+        }
+      }
+    },
+    "InteractionElement.ColorDriver": {
+      "members": {
+        "ColorDrive": {
+          "kind": "drive",
+          "type": "colorX"
+        },
+        "TintColorMode": {
+          "kind": "field",
+          "type": "ColorMode"
+        },
+        "NormalColor": {
+          "kind": "field",
+          "type": "colorX"
+        },
+        "HighlightColor": {
+          "kind": "field",
+          "type": "colorX"
+        },
+        "PressColor": {
+          "kind": "field",
+          "type": "colorX"
+        },
+        "DisabledColor": {
+          "kind": "field",
+          "type": "colorX"
         }
       }
     }

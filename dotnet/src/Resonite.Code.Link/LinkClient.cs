@@ -129,7 +129,7 @@ public sealed class LinkClient : IDisposable
             if (!data.Success)
                 throw new LinkException($"getComponent {componentId} failed: {data.ErrorInfo}");
             foreach (var (name, member) in data.Data.Members)
-                memberIds[componentId + "." + name] = member.ID;
+                AddMemberIds(memberIds, componentId + "." + name, member);
         }
 
         var operations = new JsonArray();
@@ -151,6 +151,18 @@ public sealed class LinkClient : IDisposable
         }
 
         return operations;
+    }
+
+    /// <summary>A list element's members are keyed List[N].Member, the form ObjectPush gives their placeholders.</summary>
+    private static void AddMemberIds(Dictionary<string, string> memberIds, string path, Member member)
+    {
+        memberIds[path] = member.ID;
+        if (member is not SyncList list)
+            return;
+        for (var index = 0; index < list.Elements.Count; index++)
+            if (list.Elements[index] is SyncObject element)
+                foreach (var (name, inner) in element.Members)
+                    memberIds[$"{path}[{index}].{name}"] = inner.ID;
     }
 
     private static void Replace(JsonNode node, string placeholder, string resolved)

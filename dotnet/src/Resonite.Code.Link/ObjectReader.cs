@@ -52,8 +52,16 @@ public sealed class ObjectReader
         {
             if (component["members"] is JsonObject members)
                 foreach (var (name, member) in members)
+                {
                     if (member?["id"] is { } memberId)
                         _memberOwners[memberId.GetValue<string>()] = Id(component) + "\u0000" + name;
+                    if (member?["elements"] is JsonArray elements)
+                        for (var index = 0; index < elements.Count; index++)
+                            if (elements[index]?["members"] is JsonObject elementMembers)
+                                foreach (var (inner, value) in elementMembers)
+                                    if (value?["id"] is { } innerId)
+                                        _memberOwners[innerId.GetValue<string>()] = Id(component) + "\u0000" + $"{name}[{index}].{inner}";
+                }
             if (component["members"] is JsonObject referencing)
                 foreach (var target in Targets(referencing))
                     _referenced.Add(_memberOwners.TryGetValue(target, out var owner) ? owner.Split('\u0000')[0] : target);

@@ -86,9 +86,11 @@ public sealed record LiteralExpression(LiteralKind Kind, object? Value, SourcePo
 
 public sealed record NameExpression(string Name, SourcePosition Position) : Expression(Position);
 
-public sealed record ReferenceExpression(string Id, IReadOnlyList<string> Members, SourcePosition Position) : Expression(Position)
+/// <summary>ListIndex picks an element of the list Members[0] names, whose member Members[1] then names.</summary>
+public sealed record ReferenceExpression(string Id, IReadOnlyList<string> Members, SourcePosition Position, int? ListIndex = null) : Expression(Position)
 {
-    public override string ToString() => Members.Count == 0 ? "@" + Id : "@" + Id + "." + string.Join(".", Members);
+    public override string ToString() =>
+        "@" + Id + string.Concat(Members.Select((member, index) => "." + member + (index == 0 && ListIndex is { } element ? $"[{element}]" : "")));
 }
 
 public sealed record VariableExpression(string Path, TypeName? Type, SourcePosition Position) : Expression(Position);

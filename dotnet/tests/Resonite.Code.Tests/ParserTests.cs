@@ -5,6 +5,25 @@ namespace Resonite.Code.Tests;
 public sealed class ParserTests
 {
     [Fact]
+    public void AListIndexPicksAnElementWhoseMemberIsReferenced()
+    {
+        var reference = Assert.IsType<ReferenceExpression>(Parser.ParseExpression("@tab.ColorDrivers[2].NormalColor"));
+        Assert.Equal(["ColorDrivers", "NormalColor"], reference.Members);
+        Assert.Equal(2, reference.ListIndex);
+        Assert.Equal("@tab.ColorDrivers[2].NormalColor", reference.ToString());
+        Assert.Null(Assert.IsType<ReferenceExpression>(Parser.ParseExpression("@tab.ColorDrivers")).ListIndex);
+    }
+
+    [Theory]
+    [InlineData("@tab.ColorDrivers[0]", "through one of its members")]
+    [InlineData("@tab.ColorDrivers[2147483648].NormalColor", "a list index is an int")]
+    public void AListIndexWithoutAMemberOrPastIntIsASyntaxError(string text, string expected)
+    {
+        var error = Assert.Throws<SyntaxException>(() => Parser.ParseExpression(text));
+        Assert.Contains(expected, error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void GenericCallIsACallAndLessThanIsAComparison()
     {
         Assert.IsType<CallExpression>(Parser.ParseExpression("ValueSmoothLerp<float3>(Input = a, Speed = 6)"));

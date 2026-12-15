@@ -647,7 +647,7 @@
 		<key>reference</key>
 		<dict>
 			<key>match</key>
-			<string>(@)([\p{L}_][\p{L}\p{N}_]*)((?:\.[\p{L}_][\p{L}\p{N}_]*)*)</string>
+			<string>(@)([\p{L}_][\p{L}\p{N}_]*)((?:\.[\p{L}_][\p{L}\p{N}_]*(?:\[[0-9]+\])?)*)</string>
 			<key>captures</key>
 			<dict>
 				<key>1</key>

@@ -274,6 +274,15 @@ public sealed partial class ObjectPush
         };
         if (reference.Members.Count == 0)
             return LinkValues.Reference(targetId);
+        if (reference.ListIndex is { } listIndex)
+        {
+            // An element's members get IDs only when it is made, so the reference waits for the read-back
+            var elementMember = $"{reference.Members[0]}[{listIndex}].{reference.Members[1]}";
+            var placeholder = MemberId(targetId, elementMember);
+            _memberTargets.Add(new MemberTarget(placeholder, targetId, elementMember));
+            return LinkValues.Reference(placeholder);
+        }
+
         if (reference.Members.Count > 1)
             throw new LinkException($"{reference} reaches into a structure member, which a push cannot write yet");
 

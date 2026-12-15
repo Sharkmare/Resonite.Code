@@ -1,5 +1,6 @@
 // Pushed over ResoniteLink and read back by the link tests: every member kind a push writes, a reference
-// to a member the text sets, and one to a member it leaves alone (which needs the second batch).
+// to a member the text sets, one to a member it leaves alone and one to a member of a list element (both of which
+// need the second batch).
 object "Link Round Trip" as kit {
   space Kit
   var Kit/Count: int = 3 as count
@@ -31,5 +32,8 @@ object "Link Round Trip" as kit {
     BoxArrayMesh { Points = [] }
     AudioClipPlayer { playback = { Play = false; Loop = true; Position = 0; Speed = 2 } }
     FieldDriveBase.Proxy<float3>
+    RectTransform
+    Button as tab { ColorDrivers = [{ NormalColor = colorX(1, 1, 1, 1, sRGB) }] }
+    BooleanValueDriver<colorX> { TrueValue = colorX(1, 0.5, 0, 1, sRGB); TargetField = @tab.ColorDrivers[0].HighlightColor }
   }
 }

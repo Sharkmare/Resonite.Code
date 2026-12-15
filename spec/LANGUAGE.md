@@ -130,6 +130,7 @@ Inside a structure or dictionary, entries are separated by line breaks, `;` or `
 | `@id` | The slot or component named `as id` in this object, or an external. |
 | `@id.Member` | A member of that component, or a slot property of that slot: `@is_open.Value`, `@panel.Position`. |
 | `@id.Member.Inner` | A member inside a member that is a structure of its own. |
+| `@id.List[N].Member` | A member of element `N` (from 0) of a list of structures: `@button.ColorDrivers[0].NormalColor`. The object writes that list, and `N` is one of the elements it writes, because the engine makes an element only when the list is written. |
 | `null` | No reference. |
 
 An id is an identifier. It names one slot, component, space, variable, external or graph in its object, and ids are unique in an object. References inside one object survive saving, spawning and duplicating, because the engine remaps everything under one root together. A text has no way to write a session's RefID: an element outside the object is reached through an `external`, a dynamic variable or a node that finds it at run time.
@@ -316,7 +317,7 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 | `unsupported-member` | error | A member of a kind the language does not write: a bag (`SyncBag`, keyed by the engine's own ids), a `SyncTime`, `SyncVar` or link target, an array of a structure type other than keyframes. |
 | `slot-property` | error | A slot property that does not exist, or a value of the wrong shape for it. |
 | `duplicate-id` | error | An id given twice in one object, or a member set twice on one component. |
-| `undefined-reference` | error | `@id` names nothing in the object, or `@id.Member` names no member. |
+| `undefined-reference` | error | `@id` names nothing in the object, `@id.Member` names no member, or `@id.List[N].Member` names an element the object does not write or a member the element lacks. |
 | `reference-type` | error | A reference to an element the member cannot hold, when the catalog says what both are. |
 | `variable-path` | error | A variable path the engine would not bind. |
 | `variable-twice` | error | Two variables of one object declare one path. |

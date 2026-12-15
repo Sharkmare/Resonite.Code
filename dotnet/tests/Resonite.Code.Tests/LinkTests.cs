@@ -118,9 +118,9 @@ public sealed class LinkTests(ITestOutputHelper output)
         var panel = operations.Single(operation => operation["data"]?["id"]?.GetValue<string>() == "RCode_test_panel")["data"]!;
         Assert.Equal("RCode_test_panel.Position", panel["position"]!["id"]!.GetValue<string>());
 
-        // a reference to a field the text does not set waits for the second batch
+        // a reference to an unset field or a list element's member waits for the second batch
         Assert.Equal(
-            ["Source -> RCode_test_unset.Value", "Target -> RCode_test_material.Smoothness"],
+            ["Source -> RCode_test_unset.Value", "Target -> RCode_test_material.Smoothness", "TargetField -> RCode_test_tab.ColorDrivers[0].HighlightColor"],
             plan.Deferred.Select(member => $"{member.MemberName} -> {Assert.Single(member.Targets).Placeholder}").Order(StringComparer.Ordinal));
     }
 
@@ -135,7 +135,7 @@ public sealed class LinkTests(ITestOutputHelper output)
         using var client = await LinkClient.Connect(host.Port, CancellationToken.None);
         Assert.Equal("fake-session", client.Session.UniqueSessionId);
         var pushed = await client.Push(ObjectPush.Build(source, catalog, "Root", prefix));
-        Assert.Equal(2, pushed.DeferredMembers);
+        Assert.Equal(3, pushed.DeferredMembers);
 
         var text = ObjectReader.Read(await client.ReadSlotJson(pushed.RootId), catalog, prefix);
         output.WriteLine(text);

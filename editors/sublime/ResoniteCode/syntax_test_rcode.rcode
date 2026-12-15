@@ -58,6 +58,11 @@
 //                                   ^^^^^^ variable.other.member
 //                                                    ^^^^ constant.language.null
 
+     BooleanValueDriver<colorX> { TargetField = @tab.ColorDrivers[0].NormalColor }
+//                                              ^ punctuation.definition.reference
+//                                               ^^^ variable.other.reference
+//                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ variable.other.member
+
      Dictionary<string, List<int>>
 //   ^^^^^^^^^^ entity.name.type
 //              ^^^^^^ entity.name.type

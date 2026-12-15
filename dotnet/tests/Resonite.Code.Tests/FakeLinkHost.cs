@@ -217,13 +217,20 @@ internal sealed class FakeLinkHost : IDisposable
         }
     }
 
+    private CatalogComponent? Definition(string componentType)
+    {
+        var open = componentType.IndexOf('<');
+        var encoded = open < 0 ? componentType : componentType[..open];
+        return _catalog.Components.Values.FirstOrDefault(component => component.Encoded == encoded);
+    }
+
     /// <summary>The engine answers getComponent with every member; members a push left alone carry no value the fake knows.</summary>
     private JsonObject AllMembers(string componentType, string componentId)
     {
         var members = new JsonObject();
         var open = componentType.IndexOf('<');
         var encoded = open < 0 ? componentType : componentType[..open];
-        var definition = _catalog.Components.Values.FirstOrDefault(component => component.Encoded == encoded);
+        var definition = Definition(componentType);
         var node = _catalog.Nodes.Values.FirstOrDefault(node => node.Encoded == encoded);
         // a node's ports are members named as the port; a node read or fired whole ("*") has no member for it
         var nodeMembers = node is null ? [] : node.Inputs.Keys.Concat(node.References.Keys).Concat(node.Outputs.Keys).Concat(node.Operations)
@@ -249,8 +256,30 @@ internal sealed class FakeLinkHost : IDisposable
             member["id"] ??= members[name]?["id"]?.DeepClone();
             if (member["id"] is { } memberId)
                 _memberIds.Add(memberId.GetValue<string>());
+            AddElementMembers(component["componentType"]!.GetValue<string>(), name, member);
             CollectTargets(member, references);
             members[name] = member;
+        }
+    }
+
+    /// <summary>The engine makes every member of a list element with its own ID, whether the push wrote it or not.</summary>
+    private void AddElementMembers(string componentType, string listName, JsonObject list)
+    {
+        if (list["elements"] is not JsonArray elements
+            || Definition(componentType)?.Members.GetValueOrDefault(listName) is not { Kind: MemberKind.StructList, Value.Type: { } elementType }
+            || _catalog.SyncObjectMembers(elementType) is not { } elementMembers)
+            return;
+        foreach (var element in elements.OfType<JsonObject>())
+        {
+            if (element["members"] is not JsonObject written)
+                element["members"] = written = new JsonObject();
+            foreach (var name in elementMembers.Keys)
+            {
+                if (written[name] is not JsonObject member)
+                    written[name] = member = new JsonObject { ["$type"] = "empty" };
+                member["id"] ??= $"Reso_{++_allocated:X}";
+                _memberIds.Add(member["id"]!.GetValue<string>());
+            }
         }
     }
 

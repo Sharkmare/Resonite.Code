@@ -38,6 +38,57 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
 
     public ObjectModel Model => _model;
 
+    private static string? FieldType(CatalogMember member) => member.Kind switch
+    {
+        MemberKind.Field => member.Type,
+        MemberKind.Reference => member.Target,
+        _ => null,
+    };
+
+    /// <summary>Only an element the text writes into the list exists in the engine, so only it can be read.</summary>
+    private ResolvedReference? ResolveElementMember(ReferenceExpression reference, ObjectElement element, CatalogMember list, int listIndex)
+    {
+        var listName = reference.Members[0];
+        if (list.Kind != MemberKind.StructList || list.Value?.Type is not { } elementType || catalog.SyncObjectMembers(elementType) is not { } elementMembers)
+        {
+            findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: {listName} is not a list of structures, so it has no element members to reference");
+            return null;
+        }
+
+        if (element is not ComponentElement { Component: var component })
+        {
+            findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: this object does not write the lists of an external, so it names no element of one");
+            return null;
+        }
+
+        var written = WrittenItems(component, listName);
+        if (listIndex >= written)
+        {
+            findings.Error(FindingCodes.UndefinedReference, reference.Position,
+                $"{reference}: this object writes {written} element(s) into {listName}, so [{listIndex}] names none");
+            return null;
+        }
+
+        var name = reference.Members[1];
+        if (!elementMembers.TryGetValue(name, out var elementMember))
+        {
+            findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: an element of {listName} ({elementType}) has no member '{name}'{Checker.Suggest(name, elementMembers.Keys)}");
+            return null;
+        }
+
+        if (reference.Members.Count > 2)
+        {
+            findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: {listName}[{listIndex}].{name} is the deepest member a reference reaches");
+            return null;
+        }
+
+        return new ResolvedReference(element, true, FieldType(elementMember));
+    }
+
+    private int WrittenItems(ObjectComponent component, string listName) =>
+        _pendingMembers.LastOrDefault(pending => ReferenceEquals(pending.Component, component) && pending.Assignment.Name == listName).Assignment?.Value
+            is ListExpression list ? list.Items.Count : 0;
+
     public ResolvedReference? Resolve(ReferenceExpression reference)
     {
         if (!_model.Elements.TryGetValue(reference.Id, out var element))
@@ -68,21 +119,18 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
                     return null;
                 }
 
+                if (reference.ListIndex is { } listIndex)
+                    return ResolveElementMember(reference, element, member, listIndex);
                 if (reference.Members.Count > 1)
                 {
                     if (member.Kind == MemberKind.Struct)
                         return new ResolvedReference(element, true, null);
-                    findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: {first} is not a structure with members of its own");
+                    var indexHint = member.Kind == MemberKind.StructList ? $"; an element's member is reached through its index: @{reference.Id}.{first}[0].{reference.Members[1]}" : "";
+                    findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: {first} is not a structure with members of its own{indexHint}");
                     return null;
                 }
 
-                var fieldType = member.Kind switch
-                {
-                    MemberKind.Field => member.Type,
-                    MemberKind.Reference => member.Target,
-                    _ => null,
-                };
-                return new ResolvedReference(element, true, fieldType);
+                return new ResolvedReference(element, true, FieldType(member));
             default:
                 findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: a graph has no members to reference");
                 return null;

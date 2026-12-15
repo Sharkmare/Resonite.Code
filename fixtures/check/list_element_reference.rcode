@@ -1,0 +1,10 @@
+object Tabs {
+  Button as tab { ColorDrivers = [{ NormalColor = colorX(1, 1, 1, 1, sRGB) }] }
+  BooleanValueDriver<colorX> { TargetField = @tab.ColorDrivers[0].NormalColor }
+  BooleanValueDriver<colorX> { TargetField = @tab.ColorDrivers[1].NormalColor }
+  BooleanValueDriver<colorX> { TargetField = @tab.ColorDrivers[0].NormalColour }
+  BooleanValueDriver<colorX> { TargetField = @tab.BaseColor[0].Value }
+  BooleanValueDriver<colorX> { TargetField = @tab.ColorDrivers.HighlightColor }
+  BooleanValueDriver<float> { TargetField = @tab.ColorDrivers[0].PressColor }
+  BooleanValueDriver<colorX> { TargetField = @tab.ColorDrivers[0].NormalColor }
+}

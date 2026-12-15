@@ -371,7 +371,10 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
             _ => null,
         } ?? throw new LoweringException(reference.Position, $"{reference} is not a member of a component the catalog knows");
         var member = binding.Member(name) ?? throw new LoweringException(reference.Position, $"{reference} names no member");
-        if (reference.Members.Count > 1)
+        if (reference.ListIndex is not null)
+            member = (member.Value?.Type is { } elementType ? catalog.SyncObjectMembers(elementType)?.GetValueOrDefault(reference.Members[1]) : null)
+                ?? throw new LoweringException(reference.Position, $"{reference} names no member of a list element");
+        else if (reference.Members.Count > 1)
             throw new LoweringException(reference.Position, $"{reference} reaches into a structure, which a graph does not read yet");
         return member.Kind switch
         {

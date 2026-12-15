@@ -387,7 +387,9 @@ public sealed class LanguageServerFeatureTests
     [InlineData("object Thing {\n  ValueField<Slot>\n}\n", "Replace ValueField with ReferenceField")]
     [InlineData("object Thing as thing {\n  var Thing/Same: bool = false\n  graph Compare {\n    runs HostUser()\n    let same = ValueEquals<Slot>(A = @thing, B = @thing)\n    when ButtonEvents().Pressed { $Thing/Same := same }\n  }\n}\n",
         "Replace ValueEquals with ObjectEquals")]
-    public void AGenericOfTheWrongKindIsFixedToItsTwin(string text, string title)
+    [InlineData("object Tabs {\n  Button as tab { ColorDrivers = [{ NormalColor = colorX(1, 1, 1, 1, sRGB) }] }\n  BooleanValueDriver<colorX> { TargetField = @tab.ColorDrivers[0].NormalColour }\n}\n",
+        "Replace NormalColour with NormalColor")]
+    public void AQuickFixInWrittenTextClearsTheFinding(string text, string title)
     {
         using var server = Start();
         const string uri = "file:///twin.rcode";
