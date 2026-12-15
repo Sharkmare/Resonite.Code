@@ -9,6 +9,14 @@ public static partial class ValueShapes
 {
     public static readonly IReadOnlyList<string> ColorProfiles = ["Linear", "sRGB", "sRGBAlpha"];
 
+    /// <summary>Elements saved by `IEncodable.Save` under these keys, in constructor order (`TubePoint.Save`).</summary>
+    public static readonly IReadOnlyDictionary<string, IReadOnlyList<(string Name, string Type)>> EncodableElements =
+        new Dictionary<string, IReadOnlyList<(string Name, string Type)>>(StringComparer.Ordinal)
+        {
+            ["StripePoint"] = [("Position", "float3"), ("Rotation", "floatQ"), ("Width", "float")],
+            ["TubePoint"] = [("Position", "float3"), ("Radius", "float")],
+        };
+
     private static readonly Dictionary<string, (decimal Minimum, decimal Maximum)> IntegerRanges = new(StringComparer.Ordinal)
     {
         ["byte"] = (byte.MinValue, byte.MaxValue),

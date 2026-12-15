@@ -1,15 +1,56 @@
 {
   "findings": [
-    { "code": "value-shape", "line": 3 },
-    { "code": "member-kind", "line": 4 },
-    { "code": "unknown-type", "line": 5 },
-    { "code": "member-kind", "line": 6 },
-    { "code": "unknown-member", "line": 10 },
-    { "code": "member-kind", "line": 13 },
-    { "code": "value-shape", "line": 14 },
-    { "code": "value-shape", "line": 15 },
-    { "code": "value-shape", "line": 16 },
-    { "code": "unknown-member", "line": 16 },
-    { "code": "member-kind", "line": 17 }
+    {
+      "code": "value-shape",
+      "line": 3
+    },
+    {
+      "code": "member-kind",
+      "line": 4
+    },
+    {
+      "code": "unknown-type",
+      "line": 5
+    },
+    {
+      "code": "member-kind",
+      "line": 6
+    },
+    {
+      "code": "unknown-member",
+      "line": 10
+    },
+    {
+      "code": "member-kind",
+      "line": 13
+    },
+    {
+      "code": "value-shape",
+      "line": 14
+    },
+    {
+      "code": "value-shape",
+      "line": 15
+    },
+    {
+      "code": "value-shape",
+      "line": 16
+    },
+    {
+      "code": "unknown-member",
+      "line": 16
+    },
+    {
+      "code": "member-kind",
+      "line": 17
+    },
+    {
+      "code": "value-shape",
+      "line": 18
+    },
+    {
+      "code": "value-shape",
+      "line": 19
+    }
   ]
 }

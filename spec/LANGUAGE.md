@@ -114,12 +114,20 @@ The type is the engine's type name without its namespace, with its type argument
 | null | `null`, for a nullable value, a string or a reference |
 | list, array | `[a, b, c]`: the whole list, replacing what the component had |
 | keyframes | an array of `LinearKey<T>` takes `[key(time, value), ...]`, of `CurveKey<T>` `[key(time, value, leftTangent, rightTangent), ...]`, the parts `SyncLinear` and `SyncCurve` save |
+| points | an array of `StripePoint` takes `[StripePoint(position, rotation, width), ...]`, of `TubePoint` `[TubePoint(position, radius), ...]`: the parts each saves (`StripeMesh.Points`, `TubeMesh.Points`). ResoniteLink has no array of either, so a push refuses them; a saved record carries them. |
 | type | `typeof(float3)`, `typeof(ValueField<int>)`, or `null` |
 | structure | `{ Member = value; Other = value }`: the members of a structure the component holds (`ValueGradientDriver<float>.Points` holds `{ Position = 0; Value = 1 }`). A list of structures is `[{ ... }, { ... }]`. A member left out keeps its default. |
 | playback | `{ Play = true; Loop = true; Position = 0; Speed = 1 }`: a `SyncPlayback` (`Animator._playback`). `Position` is in seconds, held between 0 and the clip's length (`SyncPlayback.Position`), so a player with no clip reads 0. A playing playback's position moves on with world time, so it is the position at the moment the value is written. A member left out keeps its default (stopped, no loop, 0, speed 1). |
 | dictionary | `{ key: value, key: value }`: a key of the dictionary's key type (an enum name, a number, a string), each value as the dictionary's elements take it: `Bones = { Hips: @hips, Spine: @spine }` |
 | delegate | `@id.Method`: a `[SyncMethod]` of a component of the object whose parameters are the delegate's (`Pressed = @arrow.OnBakeMesh`), or `null`. A list of delegates is `[@a.M, @b.N]`. |
 | reference | see below |
+
+Four member kinds are not written, each for a reason in the engine, and a member of one gives `unsupported-member`:
+
+- A link target (`LinkTarget`, as a tool's `_equipLink`) holds nothing: it is the empty element a link attaches to.
+- A `SyncVar` is held only by `MissingComponent`, the stand-in for a component that failed to load.
+- A `SyncTime` saves `CurrentTime` and counts on from it after a load. Its 13 holders are all run-time timestamps (`LastOpened`, `RevertTime`, a camera's timer start), and ResoniteLink has no writer for it.
+- A bag (`SyncBag`): the 7 the engine has are per-user override lists (`ValueUserOverride<T>._overrides` and its kin), keyed by users of one session, and a user does not carry over into another.
 
 Inside a structure or dictionary, entries are separated by line breaks, `;` or `,`; inside a list `[ ]` a line break does not separate, so a list of structures over several lines puts its commas between the structures and may put line breaks inside them.
 
@@ -314,7 +322,7 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 | `member-kind` | error | A value given to a reference member, a reference to a value member, a single value to a list. |
 | `computed-member` | error | A member the engine computes, which a text cannot set. |
 | `value-shape` | error | A literal of the wrong kind or shape for the member's type: text for a number, a `float2` for a `float3`, an enum name the enum does not have. |
-| `unsupported-member` | error | A member of a kind the language does not write: a bag (`SyncBag`, keyed by the engine's own ids), a `SyncTime`, `SyncVar` or link target, an array of a structure type other than keyframes. |
+| `unsupported-member` | error | A member of a kind the language does not write: a bag (`SyncBag`, keyed by the engine's own ids), a `SyncTime`, `SyncVar` or link target, an array of a structure type other than keyframes and points. |
 | `slot-property` | error | A slot property that does not exist, or a value of the wrong shape for it. |
 | `duplicate-id` | error | An id given twice in one object, or a member set twice on one component. |
 | `undefined-reference` | error | `@id` names nothing in the object, `@id.Member` names no member, or `@id.List[N].Member` names an element the object does not write or a member the element lacks. |

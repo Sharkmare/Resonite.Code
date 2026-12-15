@@ -205,6 +205,9 @@ public sealed partial class ObjectPush
                 return TypeMember(value);
             case MemberKind.TypeList:
                 return LinkValues.List(((ListExpression)value).Items.Select(TypeMember).ToList());
+            case MemberKind.Array when ValueShapes.EncodableElements.ContainsKey(definition.Type!):
+                throw new LinkException($"{definition.Name} is an array of {definition.Type}, and ResoniteLink has arrays of plain values only (Array_T), none of "
+                    + $"{definition.Type}; a saved record carries it");
             case MemberKind.Array when ValueShapes.IsValueTypeName(definition.Type!, _catalog):
                 var values = ((ListExpression)value).Items;
                 if (values.Count > 0)

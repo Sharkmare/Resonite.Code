@@ -244,6 +244,14 @@
         "PerParticle",
         "SimplexNoise"
       ]
+    },
+    "StripePoint": {
+      "kind": "value",
+      "encoded": "[FrooxEngine]FrooxEngine.StripePoint"
+    },
+    "TubePoint": {
+      "kind": "value",
+      "encoded": "[FrooxEngine]FrooxEngine.TubePoint"
     }
   },
   "componentBase": {
@@ -1193,6 +1201,111 @@
         }
       },
       "complete": true
+    },
+    "StripeMesh": {
+      "encoded": "[FrooxEngine]FrooxEngine.StripeMesh",
+      "version": 1,
+      "implements": [
+        "AssetProvider<Mesh>",
+        "DynamicAssetProvider<Mesh>",
+        "IAssetProvider",
+        "IAssetProvider<Mesh>",
+        "ICustomInspector",
+        "ProceduralAssetProvider<Mesh>",
+        "ProceduralMesh"
+      ],
+      "members": {
+        "HighPriorityIntegration": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "OverrideBoundingBox": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "OverridenBoundingBox": {
+          "kind": "field",
+          "type": "BoundingBox"
+        },
+        "Profile": {
+          "kind": "field",
+          "type": "ColorProfile"
+        },
+        "Points": {
+          "kind": "array",
+          "type": "StripePoint"
+        },
+        "SegmentPoints": {
+          "kind": "field",
+          "type": "int"
+        },
+        "DualSided": {
+          "kind": "field",
+          "type": "bool"
+        }
+      },
+      "complete": true,
+      "methods": {
+        "BakeMesh": [
+          "()"
+        ],
+        "OnBakeMesh": [
+          "(IButton,ButtonEventData)"
+        ],
+        "OnSetupRenderer": [
+          "(IButton,ButtonEventData)"
+        ]
+      }
+    },
+    "TubeMesh": {
+      "encoded": "[FrooxEngine]FrooxEngine.TubeMesh",
+      "implements": [
+        "AssetProvider<Mesh>",
+        "DynamicAssetProvider<Mesh>",
+        "IAssetProvider",
+        "IAssetProvider<Mesh>",
+        "ICustomInspector",
+        "ProceduralAssetProvider<Mesh>",
+        "ProceduralMesh"
+      ],
+      "members": {
+        "HighPriorityIntegration": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "OverrideBoundingBox": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "OverridenBoundingBox": {
+          "kind": "field",
+          "type": "BoundingBox"
+        },
+        "Profile": {
+          "kind": "field",
+          "type": "ColorProfile"
+        },
+        "Points": {
+          "kind": "array",
+          "type": "TubePoint"
+        },
+        "SegmentPoints": {
+          "kind": "field",
+          "type": "int"
+        }
+      },
+      "complete": true,
+      "methods": {
+        "BakeMesh": [
+          "()"
+        ],
+        "OnBakeMesh": [
+          "(IButton,ButtonEventData)"
+        ],
+        "OnSetupRenderer": [
+          "(IButton,ButtonEventData)"
+        ]
+      }
     }
   },
   "nodes": {

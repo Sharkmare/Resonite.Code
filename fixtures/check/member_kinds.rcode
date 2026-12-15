@@ -15,4 +15,6 @@ object Rig as rig {
   AlphaOverLifetimeLinearGradient { AlphaOverLifetime = [key(0, 1), key(1)] }
   AudioClipPlayer { playback = { Play = 1; Rate = 2 } }
   AudioClipPlayer { playback = true }
+  StripeMesh { Points = [StripePoint(float3(0, 0, 0), euler(0, 0, 0), 0.1), StripePoint(float3(0, 1, 0), 0.1)] }
+  TubeMesh { Points = [TubePoint(float3(0, 0, 0), true)] }
 }

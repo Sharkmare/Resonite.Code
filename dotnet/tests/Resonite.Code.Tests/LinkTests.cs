@@ -176,6 +176,16 @@ public sealed class LinkTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void PointArraysAreRefusedBeforeAnythingIsSentBecauseResoniteLinkHasNoArrayOfThem()
+    {
+        var catalog = TestCatalog;
+        var text = File.ReadAllText(RoundTripPath).Replace("BoxArrayMesh { Points = [] }",
+            "BoxArrayMesh { Points = [] }\n    StripeMesh { Points = [StripePoint(float3(0, 0, 0), euler(0, 0, 0), 0.1)] }", StringComparison.Ordinal);
+        var refusal = Assert.Throws<LinkException>(() => ObjectPush.Build(Checked(text, catalog), catalog, "Root", "RCode_points"));
+        Assert.Contains("is an array of StripePoint", refusal.Message);
+    }
+
+    [Fact]
     public async Task AFailedPushIsRemovedAgain()
     {
         var catalog = TestCatalog;

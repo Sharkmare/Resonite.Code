@@ -116,6 +116,8 @@ internal sealed partial class ObjectChecker
             CurveKey when arguments.Count == 1 => 4,
             _ => 0,
         };
+        if (ValueShapes.EncodableElements.TryGetValue(member.Type!, out var elementParts))
+            return CheckEncodableElements(member.Type!, elementParts, items, owner);
         if (parts == 0)
         {
             if (ValueShapes.IsValueTypeName(member.Type!, catalog))
@@ -139,6 +141,27 @@ internal sealed partial class ObjectChecker
             passed &= CheckValue(key.Arguments[0].Value, "float", owner + " time");
             for (var index = 1; index < parts; index++)
                 passed &= CheckValue(key.Arguments[index].Value, keyType, owner);
+        }
+
+        return passed;
+    }
+
+    private bool CheckEncodableElements(string type, IReadOnlyList<(string Name, string Type)> parts, IReadOnlyList<Expression> items, string owner)
+    {
+        var passed = true;
+        foreach (var item in items)
+        {
+            if (item is not CallExpression { Type.Arguments.Count: 0 } call || call.Type.Name != type || call.Arguments.Count != parts.Count
+                || call.Arguments.Any(argument => argument.Name is not null))
+            {
+                findings.Error(FindingCodes.ValueShape, item.Position,
+                    $"{owner} holds {type} elements, each written {type}({string.Join(", ", parts.Select(part => part.Name.ToLowerInvariant()))})");
+                passed = false;
+                continue;
+            }
+
+            for (var index = 0; index < parts.Count; index++)
+                passed &= CheckValue(call.Arguments[index].Value, parts[index].Type, $"{owner} {parts[index].Name}");
         }
 
         return passed;
