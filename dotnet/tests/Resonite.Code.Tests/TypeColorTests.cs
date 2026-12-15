@@ -50,17 +50,11 @@ public sealed class TypeColorTests(ITestOutputHelper output)
         Assert.True(TypeColors.Contrast(onLight, light) >= 4.5 && onLight.G < TypeColors.Of("float").G, "on a light page it moves toward black");
     }
 
-    // Runs the installed engine's own GetTypeColor, checking nothing without an install and saying so.
-    [Fact]
+    // Runs the installed engine's own GetTypeColor.
+    [InstallFact]
     public void EveryColourMatchesTheEngineRunningItsOwnCode()
     {
-        var install = CatalogGenerator.EngineInstall.FindDirectory(null);
-        if (install is null)
-        {
-            Assert.True(Environment.GetEnvironmentVariable(GeneratedCatalogFixture.RequireVariable) != "1", "no Resonite install found");
-            output.WriteLine("no Resonite install found: this test checked nothing");
-            return;
-        }
+        var install = InstallFactAttribute.RequiredDirectory();
 
         var context = new InstallLoadContext(install);
         try

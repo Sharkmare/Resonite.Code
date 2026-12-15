@@ -8,9 +8,8 @@ permissions:
   contents: read
 
 # Local only, each needing something a hosted runner does not have:
-# CatalogGeneratorTests (6 dotnet tests) read a Resonite install and pass checking nothing without it.
-# LanguageServerTests.WithAnInstallAndNoCatalogTheServerGeneratesOne does the same.
-# TypeColorTests.EveryColourMatchesTheEngineRunningItsOwnCode does the same.
+# The 8 [InstallFact] dotnet tests read a Resonite install and report as skipped without one.
+# LinkTests.LiveSessionPushThenReadBackIsEqual needs a live session and reports as skipped without RESONITE_CODE_LINK_SESSION.
 # changelog runs in changelog.yml on every push to main.
 
 jobs:

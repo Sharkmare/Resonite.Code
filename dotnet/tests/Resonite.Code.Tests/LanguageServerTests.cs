@@ -205,14 +205,10 @@ public sealed class LanguageServerTests
     }
 
     // A computed-member finding only a catalog gives proves the server generated one from the install.
-    [Fact]
+    [InstallFact]
     public void WithAnInstallAndNoCatalogTheServerGeneratesOne()
     {
-        if (CatalogGenerator.EngineInstall.FindDirectory(null) is null)
-        {
-            Assert.True(Environment.GetEnvironmentVariable(GeneratedCatalogFixture.RequireVariable) != "1", "no Resonite install found");
-            return;
-        }
+        InstallFactAttribute.RequiredDirectory();
 
         using var server = new LanguageServerProcess();
         server.Request("initialize", new JsonObject { ["capabilities"] = new JsonObject() });

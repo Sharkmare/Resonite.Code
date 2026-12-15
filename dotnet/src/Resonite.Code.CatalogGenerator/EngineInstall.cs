@@ -32,15 +32,14 @@ public sealed class EngineInstall : IDisposable
 
     public string EngineVersion { get; }
 
-    // A requested directory is the only one tried, else RESONITE_PATH and then Steam's default.
+    // A set path is tried alone, so a wrong RESONITE_PATH never quietly reads Steam's install.
     public static string? FindDirectory(string? requested)
     {
         if (!string.IsNullOrEmpty(requested))
             return File.Exists(Path.Combine(requested, "FrooxEngine.dll")) ? requested : null;
-        foreach (var candidate in new[] { Environment.GetEnvironmentVariable(DirectoryVariable), SteamDefault })
-            if (!string.IsNullOrEmpty(candidate) && File.Exists(Path.Combine(candidate, "FrooxEngine.dll")))
-                return candidate;
-        return null;
+        var configured = Environment.GetEnvironmentVariable(DirectoryVariable);
+        var candidate = string.IsNullOrEmpty(configured) ? SteamDefault : configured;
+        return File.Exists(Path.Combine(candidate, "FrooxEngine.dll")) ? candidate : null;
     }
 
     public static EngineInstall Open(string directory)

@@ -55,7 +55,7 @@ The checker needs a catalog of the engine build the object is for. This reposito
 dotnet run --project dotnet/src/Resonite.Code.Cli -- catalog --out resonite.catalog.json
 ```
 
-`catalog` finds the install through `--resonite DIRECTORY`, else the `RESONITE_PATH` environment variable, else Steam's default folder. It reads the engine assemblies as metadata, the way the engine builds its own member tables, and runs none of their code. Every component, ProtoFlux node and the types they use go into the catalog; what it had to leave out (two types of one name, a type the engine does not encode) is reported on standard error.
+`catalog` finds the install through `--resonite DIRECTORY`, else the `RESONITE_PATH` environment variable when it is set, else Steam's default folder. It reads the engine assemblies as metadata, the way the engine builds its own member tables, and runs none of their code. Every component, ProtoFlux node and the types they use go into the catalog; what it had to leave out (two types of one name, a type the engine does not encode) is reported on standard error.
 
 [fixtures/catalog/test-catalog.json](fixtures/catalog/test-catalog.json) is a small hand-written catalog for the tests. A test generates the catalog of the installed build and holds the test catalog to it entry by entry.
 
@@ -139,8 +139,8 @@ A push writes an array member only when it is empty. Every component's arrays st
 ## Requirements
 
 - .NET SDK 11
-- a Resonite install, for `catalog` and the tests that compare against the engine. Without one those tests check nothing and say so; `RESONITE_CODE_REQUIRE_INSTALL=1` makes them fail instead.
-- for the live ResoniteLink test, a world with ResoniteLink on (the test machine must be the one running the session, since ResoniteLink listens on localhost only): set `RESONITE_CODE_LINK_SESSION` to its session name and `RESONITE_CODE_CATALOG` to the catalog of that build. The test builds `fixtures/link/round_trip.rcode` there, reads it back, compares and removes it; unset, it checks nothing and says so. The other link tests run against a stand-in host in the test project.
+- a Resonite install, for `catalog` and the tests that compare against the engine. Without one those tests report as skipped, and `RESONITE_CODE_REQUIRE_INSTALL=1` makes them fail instead.
+- for the live ResoniteLink test, a world with ResoniteLink on (the test machine must be the one running the session, since ResoniteLink listens on localhost only): set `RESONITE_CODE_LINK_SESSION` to its session name and `RESONITE_CODE_CATALOG` to the catalog of that build. The test builds `fixtures/link/round_trip.rcode` there, reads it back, compares and removes it, and while the variable is unset it reports as skipped. The other link tests run against a stand-in host in the test project.
 
 ## Testing
 

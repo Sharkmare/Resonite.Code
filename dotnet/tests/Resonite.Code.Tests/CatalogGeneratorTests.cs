@@ -6,11 +6,9 @@ using Xunit.Abstractions;
 
 namespace Resonite.Code.Tests;
 
-/// <summary>Without an install the tests pass empty, unless RESONITE_CODE_REQUIRE_INSTALL=1 makes them fail.</summary>
+/// <summary>The catalog generated from the install, left empty when the tests that read it are skipped.</summary>
 public sealed class GeneratedCatalogFixture
 {
-    public const string RequireVariable = "RESONITE_CODE_REQUIRE_INSTALL";
-
     public GeneratedCatalogFixture()
     {
         var directory = EngineInstall.FindDirectory(null);
@@ -27,33 +25,24 @@ public sealed class GeneratedCatalogFixture
 
     public Catalog? Catalog { get; }
 
-    public bool Missing(ITestOutputHelper output)
-    {
-        if (Catalog is not null)
-            return false;
-        Assert.True(Environment.GetEnvironmentVariable(RequireVariable) != "1", $"no Resonite install found and {RequireVariable}=1");
-        output.WriteLine("no Resonite install found: this test checked nothing");
-        return true;
-    }
+    public void RequireInstall() => InstallFactAttribute.RequiredDirectory();
 }
 
 public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITestOutputHelper output) : IClassFixture<GeneratedCatalogFixture>
 {
-    [Fact]
+    [InstallFact]
     public void TheTestCatalogAgreesWithTheEngineEntryByEntry()
     {
-        if (generated.Missing(output))
-            return;
+        generated.RequireInstall();
         var differences = CatalogComparison.Differences(TestCatalog.Instance, generated.Catalog!);
         Assert.True(differences.Count == 0, string.Join("\n", differences));
         output.WriteLine($"{TestCatalog.Instance.Types.Count} types, {TestCatalog.Instance.Components.Count} components, {TestCatalog.Instance.Nodes.Count} nodes agree");
     }
 
-    [Fact]
+    [InstallFact]
     public void TheGeneratedCatalogHasEveryKindOfEntryAndLeavesNothingUnplaced()
     {
-        if (generated.Missing(output))
-            return;
+        generated.RequireInstall();
         var catalog = generated.Catalog!;
         var report = generated.Report!;
         foreach (var line in report.Lines())
@@ -68,11 +57,10 @@ public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITe
         Assert.All(Enum.GetValues<MemberKind>(), kind => Assert.Contains(catalog.Components.Values, component => component.Members.Values.Any(member => member.Kind == kind)));
     }
 
-    [Fact]
+    [InstallFact]
     public void NestedComponentsGlobalPortsAndComponentConstraintsAreRead()
     {
-        if (generated.Missing(output))
-            return;
+        generated.RequireInstall();
         var catalog = generated.Catalog!;
         var proxyCollisions = generated.Report!.Collisions.Where(collision => collision.Contains("+Proxy", StringComparison.Ordinal)).ToList();
         Assert.True(proxyCollisions.Count == 0, string.Join("\n", proxyCollisions));
@@ -85,11 +73,10 @@ public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITe
         Assert.Null(catalog.Components["ValueField<T>"].TypeConstraints);
     }
 
-    [Fact]
+    [InstallFact]
     public void NestedTypesAreNamedThroughTheirDeclaringTypesSoNoTwoShareAName()
     {
-        if (generated.Missing(output))
-            return;
+        generated.RequireInstall();
         var catalog = generated.Catalog!;
         Assert.True(generated.Report!.TypeCollisions.Count == 0, string.Join("\n", generated.Report.TypeCollisions));
         Assert.Contains("Direct", catalog.Types["InteractionElement.ColorMode"].Values!);
@@ -98,11 +85,10 @@ public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITe
         Assert.Equal("InteractionElement.ColorMode", catalog.SyncObjects["InteractionElement.ColorDriver"].Members["TintColorMode"].Type);
     }
 
-    [Fact]
+    [InstallFact]
     public void WhatALifecycleMethodAddsToItsOwnSlotIsReadWithWhen()
     {
-        if (generated.Missing(output))
-            return;
+        generated.RequireInstall();
         var catalog = generated.Catalog!;
         string Attaches(string component) =>
             string.Join(", ", (catalog.Components[component].Attaches ?? []).Select(attached => $"{attached.Component} {attached.When}"));
@@ -129,11 +115,10 @@ public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITe
         Assert.Equal(["Mode: System.DayOfWeek and System.DateTimeKind"], used.Collisions);
     }
 
-    [Fact]
+    [InstallFact]
     public void TheExamplesCheckCleanAgainstTheGeneratedCatalog()
     {
-        if (generated.Missing(output))
-            return;
+        generated.RequireInstall();
         foreach (var path in Directory.EnumerateFiles(RepositoryPaths.Examples, "*.rcode"))
         {
             var result = Checker.Check(File.ReadAllText(path), generated.Catalog!);

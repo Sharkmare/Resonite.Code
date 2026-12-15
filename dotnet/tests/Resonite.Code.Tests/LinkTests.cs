@@ -17,6 +17,8 @@ public sealed class AnnouncePort;
 [Collection(nameof(AnnouncePort))]
 public sealed class LinkTests(ITestOutputHelper output)
 {
+    private const string LinkSessionVariable = "RESONITE_CODE_LINK_SESSION";
+
     private static readonly string RoundTripPath = Path.Combine(RepositoryPaths.Root, "fixtures", "link", "round_trip.rcode");
 
     private static readonly string DoorPath = Path.Combine(RepositoryPaths.Root, "examples", "sliding_door.rcode");
@@ -272,17 +274,11 @@ public sealed class LinkTests(ITestOutputHelper output)
     }
 
     /// <summary>Runs only against RESONITE_CODE_LINK_SESSION, so a test never builds into a world nobody chose.</summary>
-    [Fact]
+    [EnvironmentFact(LinkSessionVariable)]
     public async Task LiveSessionPushThenReadBackIsEqual()
     {
-        var sessionName = Environment.GetEnvironmentVariable("RESONITE_CODE_LINK_SESSION");
+        var sessionName = Environment.GetEnvironmentVariable(LinkSessionVariable);
         var catalogPath = Environment.GetEnvironmentVariable(Program.CatalogVariable);
-        if (string.IsNullOrEmpty(sessionName))
-        {
-            output.WriteLine("RESONITE_CODE_LINK_SESSION is not set: this test checked nothing");
-            return;
-        }
-
         Assert.False(string.IsNullOrEmpty(catalogPath), $"{Program.CatalogVariable} names the catalog of the running engine");
         var catalog = Catalog.Load(catalogPath!);
         var sessions = await SessionFinder.Listen(SessionFinder.DefaultWait, sessionName, TimeSpan.FromMilliseconds(300), CancellationToken.None);

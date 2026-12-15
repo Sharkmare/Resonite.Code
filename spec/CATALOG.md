@@ -107,7 +107,7 @@ A node's ports are read from the runtime node the component wraps (`ProtoFlux.Ru
 resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
 ```
 
-The generator opens the install at `--resonite`, else at the `RESONITE_PATH` environment variable, else at Steam's default folder, and loads every assembly the engine treats as a data model assembly (`DataModelAssemblyAttribute`) as metadata: no engine code runs. Every concrete component goes into `components`, every ProtoFlux node component into `nodes`, and every type a member or port names into `types`. `engineVersion` is the install's `Build.version`.
+The generator opens the install at `--resonite`, else at the `RESONITE_PATH` environment variable when it is set, else at Steam's default folder, and loads every assembly the engine treats as a data model assembly (`DataModelAssemblyAttribute`) as metadata: no engine code runs. Every concrete component goes into `components`, every ProtoFlux node component into `nodes`, and every type a member or port names into `types`. `engineVersion` is the install's `Build.version`.
 
 On standard error it reports what it could not place: a name two types share (the first, in order of full name, keeps it), a type the engine does not encode (written with an empty `encoded`: `IVariable<C,T>` of ProtoFlux.Core is one), a member of no known kind, a node with no runtime type, and a generic component or node whose `IsValidGenericType` is not one `Coder<T>` property of its one parameter (written without `validTypes` or `validWhen`). For the build of 2026.12.15.39 that is 4 shared names, 10 unencoded types and 85 validity rules not read, out of 1677 components, 6387 nodes, 821 types (62 of them generic) and 134 sync objects; 1943 nodes carry an `overload`.
 
