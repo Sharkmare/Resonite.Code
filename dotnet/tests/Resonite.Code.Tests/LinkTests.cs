@@ -33,23 +33,25 @@ public sealed class LinkTests(ITestOutputHelper output)
     [Fact]
     public async Task AnnouncedSessionIsHeardWithItsPort()
     {
-        using var announcer = new Announcer("Link Test World", "link-test-session", 43210);
-        var sessions = await SessionFinder.Listen(TimeSpan.FromSeconds(5), "Link Test World", TimeSpan.FromMilliseconds(200), CancellationToken.None);
-        var heard = Assert.Single(sessions, session => session.Name == "Link Test World");
+        var (name, id) = UniqueSession("Link Test World");
+        using var announcer = new Announcer(name, id, 43210);
+        var sessions = await SessionFinder.Listen(TimeSpan.FromSeconds(5), name, TimeSpan.FromMilliseconds(200), CancellationToken.None);
+        var heard = Assert.Single(sessions, session => session.Name == name);
         Assert.Equal(43210, heard.Port);
-        Assert.Equal("link-test-session", heard.Id);
+        Assert.Equal(id, heard.Id);
     }
 
     [Fact]
     public async Task ClosedSessionIsForgotten()
     {
-        using (new Announcer("Closing World", "closing-session", 43211))
-            Assert.Contains(await SessionFinder.Listen(TimeSpan.FromSeconds(5), "Closing World", TimeSpan.FromMilliseconds(200), CancellationToken.None), session => session.Id == "closing-session");
+        var (name, id) = UniqueSession("Closing World");
+        using (new Announcer(name, id, 43211))
+            Assert.Contains(await SessionFinder.Listen(TimeSpan.FromSeconds(5), name, TimeSpan.FromMilliseconds(200), CancellationToken.None), session => session.Id == id);
 
         // linkPort < 0 is the engine's "this session closed" (LinkSessionListener.Decode).
-        using var closing = new Announcer("Closing World", "closing-session", -1);
-        var sessions = await SessionFinder.Listen(TimeSpan.FromSeconds(1), "Closing World", TimeSpan.FromMilliseconds(200), CancellationToken.None);
-        Assert.DoesNotContain(sessions, session => session.Id == "closing-session");
+        using var closing = new Announcer(name, id, -1);
+        var sessions = await SessionFinder.Listen(TimeSpan.FromSeconds(1), name, TimeSpan.FromMilliseconds(200), CancellationToken.None);
+        Assert.DoesNotContain(sessions, session => session.Id == id);
     }
 
     [Fact]
@@ -317,6 +319,13 @@ public sealed class LinkTests(ITestOutputHelper output)
         public bool Equals(double left, double right) => Math.Abs(left - right) < 1e-9;
 
         public int GetHashCode(double value) => 0;
+    }
+
+    /// <summary>Another run on the machine shares UDP 12512, so a fixed id would hear its sessions as ours.</summary>
+    private static (string Name, string Id) UniqueSession(string world)
+    {
+        var run = Guid.NewGuid().ToString("N");
+        return ($"{world} {run}", $"session-{run}");
     }
 
     /// <summary>The LAN announcer's datagram, every 100 ms instead of the engine's 10 s</summary>
