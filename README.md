@@ -134,7 +134,7 @@ resonite-code link verify examples/sliding_door.rcode
 
 `verify` pushes the file, reads each object back, compares it with the text (every member the text sets) and each graph with the nodes pushed (every node slot, node component and drive proxy), prints each difference and removes the object unless `--keep`. It exits 1 on any difference.
 
-On engine 2026.12.15.39 a push that writes values into a `SyncArray` member (`BoxArrayMesh.Points`) fails and is removed again: `SyncArray.SetFrom` writes `this[0]` into an empty array, where `data` is still null, and throws a `NullReferenceException` (`SyncArray.cs`, `SyncArrayBase.SetElement`).
+A push writes an array member only when it is empty. Every component's arrays start empty, and the engine cannot grow one through ResoniteLink: `SyncArray.SetFrom` writes the element at `Count` through `this[Count]` where it should append (it tests `Count < index`), which throws. So a push or verify refuses an array with values before it sends anything for any object in the file, and names the member.
 
 ## Requirements
 

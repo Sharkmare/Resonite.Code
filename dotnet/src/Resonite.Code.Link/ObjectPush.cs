@@ -206,7 +206,12 @@ public sealed partial class ObjectPush
             case MemberKind.TypeList:
                 return LinkValues.List(((ListExpression)value).Items.Select(TypeMember).ToList());
             case MemberKind.Array when ValueShapes.IsValueTypeName(definition.Type!, _catalog):
-                return LinkValues.Array(definition.Type!, ((ListExpression)value).Items, _catalog);
+                var values = ((ListExpression)value).Items;
+                if (values.Count > 0)
+                    throw new LinkException($"{definition.Name} holds {values.Count} value(s), and a push writes arrays only as long as the component's own, which "
+                        + "starts empty: SyncArray.SetFrom writes the element at Count through this[Count] where it should append (it tests Count < index), "
+                        + "so a longer write throws in the engine");
+                return LinkValues.Array(definition.Type!, values, _catalog);
             case MemberKind.Playback:
                 // ResoniteLinkTranslator.WritePlayback sets loop, speed and position, then plays or pauses
                 var playback = new JsonObject { ["$type"] = LinkValues.PlaybackType };

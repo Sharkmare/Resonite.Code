@@ -67,11 +67,10 @@ public static partial class Program
             return FoundErrors;
         }
 
+        var plans = Plans(result, catalog, options);
         using var client = Connect(options, errors);
-        foreach (var model in result.Objects)
+        foreach (var (model, prefix, plan) in plans)
         {
-            var prefix = ObjectPush.NewPrefix();
-            var plan = ObjectPush.Build(model, catalog, options.Parent ?? WorldRoot, prefix, result);
             var pushed = client.Push(plan).GetAwaiter().GetResult();
             output.WriteLine($"pushed object {model.Declaration.Name}: slot {pushed.RootId}, prefix {prefix}, {pushed.Operations} operation(s), {pushed.DeferredMembers} deferred member(s)");
             foreach (var graph in pushed.SkippedGraphs)
@@ -97,12 +96,11 @@ public static partial class Program
             return FoundErrors;
         }
 
+        var plans = Plans(result, catalog, options);
         using var client = Connect(options, errors);
         var failed = false;
-        foreach (var model in result.Objects)
+        foreach (var (model, prefix, plan) in plans)
         {
-            var prefix = ObjectPush.NewPrefix();
-            var plan = ObjectPush.Build(model, catalog, options.Parent ?? WorldRoot, prefix, result);
             var pushed = client.Push(plan).GetAwaiter().GetResult();
             var graphs = plan.Graphs ?? [];
             try
@@ -136,6 +134,14 @@ public static partial class Program
 
         return failed ? FoundErrors : Clean;
     }
+
+    /// <summary>Every object's plan, built before anything is sent, so a refused member stops the whole file.</summary>
+    private static List<(ObjectModel Model, string Prefix, PushPlan Plan)> Plans(CheckResult result, Catalog catalog, LinkOptions options) =>
+        result.Objects.Select(model =>
+        {
+            var prefix = ObjectPush.NewPrefix();
+            return (model, prefix, ObjectPush.Build(model, catalog, options.Parent ?? WorldRoot, prefix, result));
+        }).ToList();
 
     private static int Read(LinkOptions options, TextWriter output)
     {

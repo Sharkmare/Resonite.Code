@@ -40,6 +40,8 @@ internal sealed class FakeLinkHost : IDisposable
 
     public bool HasSlot(string id) => _slots.ContainsKey(id);
 
+    public int SlotCount => _slots.Count;
+
     public void Dispose()
     {
         _stop.Cancel();

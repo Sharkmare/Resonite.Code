@@ -160,6 +160,22 @@ public sealed class LinkTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void AnArrayLongerThanTheNewComponentsIsRefusedBeforeAnythingIsSent()
+    {
+        var catalog = TestCatalog;
+        var text = File.ReadAllText(RoundTripPath);
+        var withPoints = text.Replace("Points = []", "Points = [float3(0, 0, 0), float3(1, 2, 3)]", StringComparison.Ordinal);
+        Assert.NotEqual(text, withPoints);
+
+        var refusal = Assert.Throws<LinkException>(() => ObjectPush.Build(Checked(withPoints, catalog), catalog, "Root", "RCode_array"));
+        Assert.Contains("Points holds 2 value(s)", refusal.Message);
+        Assert.Contains("SyncArray.SetFrom", refusal.Message);
+        var empty = ObjectPush.Build(Checked(text, catalog), catalog, "Root", "RCode_array").Operations
+            .Single(operation => operation!["data"]?["componentType"]?.GetValue<string>() == "[FrooxEngine]FrooxEngine.BoxArrayMesh")!["data"]!;
+        Assert.Equal("""{"$type":"float3[]","values":[]}""", empty["members"]!["Points"]!.ToJsonString());
+    }
+
+    [Fact]
     public async Task AFailedPushIsRemovedAgain()
     {
         var catalog = TestCatalog;
@@ -184,6 +200,31 @@ public sealed class LinkTests(ITestOutputHelper output)
             Assert.EndsWith("0 difference(s)", line.TrimEnd());
             Assert.False(host.HasSlot(line.Split("slot ")[1].Split(',')[0]));
             Assert.Contains(file == DoorPath ? "1 graph(s) with " : "0 graph(s) with 0 node(s)", line);
+        }
+    }
+
+    [Theory]
+    [InlineData("push")]
+    [InlineData("verify")]
+    public void ARefusedArrayInALaterObjectStopsTheWholeFileBeforeAnythingIsSent(string command)
+    {
+        using var host = new FakeLinkHost(TestCatalog);
+        var port = host.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var file = Path.Combine(Path.GetTempPath(), $"rcode-array-{Guid.NewGuid():N}.rcode");
+        File.WriteAllText(file, File.ReadAllText(DoorPath) + "\n" + File.ReadAllText(RoundTripPath)
+            .Replace("Points = []", "Points = [float3(0, 0, 0)]", StringComparison.Ordinal));
+        try
+        {
+            var slots = host.SlotCount;
+            Assert.Equal(Program.FoundErrors, Run(["link", command, file, "--port", port, "--catalog", RepositoryPaths.TestCatalogPath], out var printed));
+            Assert.DoesNotContain("pushed object", printed);
+            Assert.DoesNotContain("verified object", printed);
+            Assert.Contains("SyncArray.SetFrom", printed);
+            Assert.Equal(slots, host.SlotCount);
+        }
+        finally
+        {
+            File.Delete(file);
         }
     }
 
