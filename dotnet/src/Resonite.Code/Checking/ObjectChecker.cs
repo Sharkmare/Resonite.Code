@@ -345,7 +345,7 @@ internal sealed class ObjectChecker(Catalog catalog, FindingList findings, IRead
 
                 if (Resolve(driven) is not { } resolvedDrive)
                     return;
-                CheckReferenceTarget(driven, resolvedDrive, $"IField<{member.Type}>", owner);
+                CheckReferenceTarget(driven, resolvedDrive, member.Type is null ? member.Target! : $"IField<{member.Type}>", owner);
                 RecordDrive(driven, assignment.Position);
                 break;
             case MemberKind.List:

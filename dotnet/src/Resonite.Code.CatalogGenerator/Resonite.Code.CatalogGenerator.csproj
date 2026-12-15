@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Resonite.Code.CatalogGenerator</PackageId>
+    <Description>Writes a Resonite Code catalog from the engine assemblies of a Resonite install, read as metadata without running them.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Reflection.MetadataLoadContext" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Resonite.Code.Tests" />
+  </ItemGroup>
+</Project>

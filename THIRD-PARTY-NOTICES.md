@@ -4,6 +4,7 @@ The code in this repository is MIT licensed (see `LICENSE`). It contains no thir
 
 | Package | Used by | License |
 |---|---|---|
+| System.Reflection.MetadataLoadContext | catalog generator | MIT |
 | Microsoft.NET.Test.Sdk | tests | MIT |
 | xunit, xunit.runner.visualstudio | tests | Apache-2.0 |
 

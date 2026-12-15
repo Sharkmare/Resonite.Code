@@ -366,10 +366,10 @@
         }
       }
     },
-    "TextureSizeDriver": {
-      "encoded": "[FrooxEngine]FrooxEngine.TextureSizeDriver",
+    "AppVersion": {
+      "encoded": "[FrooxEngine]FrooxEngine.AppVersion",
       "members": {
-        "Size": {
+        "VersionNumber": {
           "kind": "computed"
         }
       }

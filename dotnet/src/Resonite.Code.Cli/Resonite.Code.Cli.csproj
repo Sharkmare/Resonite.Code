@@ -6,5 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Resonite.Code\Resonite.Code.csproj" />
+    <ProjectReference Include="..\Resonite.Code.CatalogGenerator\Resonite.Code.CatalogGenerator.csproj" />
   </ItemGroup>
 </Project>

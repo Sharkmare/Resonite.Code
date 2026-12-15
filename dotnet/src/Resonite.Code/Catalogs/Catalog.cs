@@ -28,8 +28,9 @@ public enum MemberKind
 
 public sealed record CatalogType(string Name, TypeKind Kind, string Encoded, IReadOnlyList<string> Values, bool Flags);
 
-// Type and Target are written with the component's type parameters, substituted by Bind.
-public sealed record CatalogMember(string Name, MemberKind Kind, string? Type, string? Target);
+// Type and Target are written with the component's type parameters, substituted by Bind. A drive has a Type when
+// it drives a field (FieldDrive<T>) and a Target when it drives another element (DriveRef<T>).
+public sealed record CatalogMember(string Name, MemberKind Kind, string? Type, string? Target, bool NonPersistent = false);
 
 public sealed record CatalogComponent(
     string Name,
@@ -37,12 +38,14 @@ public sealed record CatalogComponent(
     IReadOnlyList<string> TypeParameters,
     int Version,
     IReadOnlyList<string> Implements,
-    IReadOnlyDictionary<string, CatalogMember> Members);
+    IReadOnlyDictionary<string, CatalogMember> Members,
+    bool Complete = false);
 
 public sealed record RunnerBinding(string By, string Port);
 
 public sealed record CatalogNode(
     string Name,
+    string Encoded,
     IReadOnlyList<string> TypeParameters,
     IReadOnlyDictionary<string, string> Inputs,
     IReadOnlyDictionary<string, string> References,
@@ -118,7 +121,8 @@ public sealed class Catalog
                 members[memberName] = member;
             var parameters = Strings(entry, "typeParameters");
             CheckKey(key, parameters);
-            components[key] = new CatalogComponent(key, Text(entry, "encoded", key), parameters, entry["version"]?.GetValue<int>() ?? 0, Strings(entry, "implements"), members);
+            components[key] = new CatalogComponent(key, Text(entry, "encoded", key), parameters, entry["version"]?.GetValue<int>() ?? 0, Strings(entry, "implements"), members,
+                entry["complete"]?.GetValue<bool>() ?? false);
         }
 
         var nodes = new Dictionary<string, CatalogNode>(StringComparer.Ordinal);
@@ -129,7 +133,7 @@ public sealed class Catalog
             RunnerBinding? fires = null;
             if (entry["fires"] is JsonObject firesEntry)
                 fires = new RunnerBinding(Text(firesEntry, "by", key), Text(firesEntry, "runner", key));
-            nodes[key] = new CatalogNode(key, parameters, Ports(entry, "inputs"), Ports(entry, "references"), Ports(entry, "outputs"),
+            nodes[key] = new CatalogNode(key, entry["encoded"]?.GetValue<string>() ?? "", parameters, Ports(entry, "inputs"), Ports(entry, "references"), Ports(entry, "outputs"),
                 Strings(entry, "operations"), Strings(entry, "impulseOutputs"), fires, entry["variable"]?.GetValue<bool>() ?? false);
         }
 
@@ -196,11 +200,13 @@ public sealed class Catalog
             };
             var type = member["type"]?.GetValue<string>();
             var target = member["target"]?.GetValue<string>();
-            if (kind is MemberKind.Field or MemberKind.Drive or MemberKind.List or MemberKind.Array && type is null)
+            if (kind is MemberKind.Field or MemberKind.List or MemberKind.Array && type is null)
                 throw new CatalogException($"member {owner}.{name} of kind {kind} needs a type");
             if (kind is MemberKind.Reference or MemberKind.ReferenceList && target is null)
                 throw new CatalogException($"member {owner}.{name} of kind {kind} needs a target");
-            members[name] = new CatalogMember(name, kind, type, target);
+            if (kind is MemberKind.Drive && type is null && target is null)
+                throw new CatalogException($"member {owner}.{name} of kind {kind} needs a type or a target");
+            members[name] = new CatalogMember(name, kind, type, target, member["nonPersistent"]?.GetValue<bool>() ?? false);
         }
 
         return members;

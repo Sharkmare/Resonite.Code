@@ -1,6 +1,6 @@
 # Catalog format
 
-The checker reads a Resonite Code file against a catalog: the types, components and ProtoFlux nodes of one engine build. The catalog is JSON. This repository ships no catalog of the engine: it is generated from a Resonite install (planned, see [ROADMAP.md](../ROADMAP.md)), and [fixtures/catalog/test-catalog.json](../fixtures/catalog/test-catalog.json) is a small hand-written one for the tests.
+The checker reads a Resonite Code file against a catalog: the types, components and ProtoFlux nodes of one engine build. The catalog is JSON. This repository ships no catalog of the engine: `resonite-code catalog` generates one from a Resonite install (see [Generating a catalog](#generating-a-catalog)), and [fixtures/catalog/test-catalog.json](../fixtures/catalog/test-catalog.json) is a small hand-written one for the tests.
 
 ```json
 {
@@ -18,7 +18,7 @@ A reader refuses a file whose `format` is not `resonite-code-catalog` or whose `
 
 ## Names
 
-Every key is the name a text writes: the engine's type name without its namespace. A generic type is keyed by its name and its type parameters, `ValueField<T>`, and a text uses it with arguments, `ValueField<bool>`. A parameter stands for its argument wherever the entry names it, alone (`"type": "T"`) or inside another name (`"target": "IField<T>"`).
+Every key is the name a text writes: the engine's type name without its namespace. A nested type is named alone (`Mode`, not `TextureSizeDriver.Mode`). A generic type is keyed by its name and its type parameters, `ValueField<T>`, and a text uses it with arguments, `ValueField<bool>`. A parameter stands for its argument wherever the entry names it, alone (`"type": "T"`) or inside another name (`"target": "IField<T>"`).
 
 ## TYPE
 
@@ -39,8 +39,8 @@ A value type's literal shape follows from its name: `float3` takes `float3(x, y,
 | `typeParameters` | The parameter names of a generic component, in order. |
 | `version` | The component's `Worker.Version` when above 0. A saved record lists it under `TypeVersions`; a record that leaves it out is loaded as version 0 and migrated. |
 | `implements` | The interfaces and base types a reference may ask for: `IAssetProvider<Mesh>`, `IButton`. |
-| `members` | Every saved member, by the name the engine saves it under. |
-| `complete` | `true` when `members` lists every member. Informational. |
+| `members` | Every member, by the name the engine saves it under (the field name, or its `NameOverride`, with a trailing `_Field` dropped: `WorkerInitializer`). |
+| `complete` | `true` when `members` lists every member. A generated catalog marks every component complete. |
 
 `componentBase.members` are the members every component has (`persistent`, `UpdateOrder`, `Enabled`, from `ComponentBase<C>`). They are merged into each component's members.
 
@@ -48,17 +48,19 @@ A value type's literal shape follows from its name: `float3` takes `float3(x, y,
 
 | `kind` | Engine type | Other keys |
 |---|---|---|
-| `field` | `Sync<T>` | `type` |
-| `reference` | `SyncRef<T>`, `AssetRef<T>`, `RelayRef<T>` | `target`: what it points at |
-| `drive` | `FieldDrive<T>` | `type`: the driven field's value type |
+| `field` | `Sync<T>` and any other `SyncField<T>` | `type` |
+| `reference` | `SyncRef<T>` and what derives from it: `AssetRef<A>` (`target` `IAssetProvider<A>`), `RelayRef<T>`, the link references | `target`: what it points at |
+| `drive` | `FieldDrive<T>`, `DriveRef<T>` | `type`: the driven field's value type (`FieldDrive`); or `target`: the driven element (`DriveRef`) |
 | `list` | `SyncFieldList<T>` | `type`: the element type |
-| `referenceList` | `SyncRefList<T>`, `SyncAssetList<T>` | `target`: what each element points at |
-| `array` | `SyncArray<T>` | `type` |
-| `delegate` | `SyncDelegate<T>` | |
-| `dictionary` | `SyncDictionary<K, V>` | |
-| `struct` | a member that is a structure of its own (`UserRef`) | |
-| `type` | `SyncType` | |
-| `computed` | `RawOutput<T>` and other values the engine computes | |
+| `referenceList` | `SyncRefList<T>`, `SyncAssetList<A>`, `AutoSyncRefList<T>`, `SyncRelayList<T>` | `target`: what each element points at |
+| `array` | `SyncArray<T>`, `RawArray<T>` | `type` |
+| `delegate` | `SyncDelegate<T>`, `SyncDelegateList<T>` | |
+| `dictionary` | `SyncDictionary<K, V>`, `SyncBag<T>` | |
+| `struct` | a member that is a structure of its own: `UserRef` and other `SyncObject`s, a `SyncList<T>` of them, `SyncTime`, `SyncPlayback`, `SyncVar`, `LinkTarget` | |
+| `type` | `SyncType`, `SyncTypeList` | |
+| `computed` | `RawOutput<T>` | |
+
+A member the engine marks `[NonPersistent]` carries `"nonPersistent": true`: it is part of the component but a saved record leaves it out (`Worker.Save`).
 
 A reference `target` is checked when it is `Slot`, `User`, `IField<T>` or `IValue<T>`, or a name some component of the catalog has as its key or in `implements`. Any other target is taken on trust.
 
@@ -66,11 +68,27 @@ A reference `target` is checked when it is `Slot`, `User`, `IField<T>` or `IValu
 
 | Key | Value |
 |---|---|
+| `encoded` | The engine's name for the node's component, without type arguments: `[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.If`. |
 | `typeParameters` | As for a component. |
 | `inputs` | Data inputs, name to type. |
-| `references` | Ports that point at an element instead of reading a value (`GlobalRef<T>`), name to type. |
+| `references` | Ports that point at an element instead of reading a value (`GlobalRef<T>`, `Reference<T>`), name to type. |
 | `outputs` | Data outputs, name to type. `*` is the node's own value, for a node that is a function. |
 | `operations` | Impulse inputs. `*` is the node's own operation, used when a step names no `via`. |
 | `impulseOutputs` | Impulse outputs, in order. |
 | `fires` | For a node that fires by itself: `{ "by": "change" | "update", "runner": "<port>" }`, the port that names whose client runs it. |
-| `variable` | `true` for a node that holds a value a write can target (`StoredValue<T>`, `LocalValue<T>`). |
+| `variable` | `true` for a node that holds a value a write can target: it implements `IVariable<C, T>` (`StoredValue<T>`, `LocalValue<T>`, the data model stores). |
+| `members` | The node component's own members that are not ports, as for a component: `Value` of `ValueInput<T>`. |
+| `inputLists`, `outputLists` | Ports that take any number of connections (`InputList`, `OutputList`), name to element type. Version 1 of the language does not write them. |
+| `impulseLists`, `operationLists`, `referenceLists` | The same for impulse outputs, operations and global references, by name. |
+
+A node's ports are read from the runtime node the component wraps (`ProtoFlux.Runtimes.Execution.Nodes.If` for `FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.If`), the way `NodeMetadataHelper.GetMetadata` reads them: public fields from the base type down, then the node's own output (`IOutput<T>`) and operation (`ISyncOperation`, `IAsyncOperation`). A node fires by itself when it derives from `FireOnChange` (by change, runner `OnlyForUser`) or `UserUpdateBase` (by update, runner `UpdatingUser`).
+
+## Generating a catalog
+
+```powershell
+resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
+```
+
+The generator opens the install at `--resonite`, else at the `RESONITE_PATH` environment variable, else at Steam's default folder, and loads every assembly the engine treats as a data model assembly (`DataModelAssemblyAttribute`) as metadata: no engine code runs. Every concrete component goes into `components`, every ProtoFlux node component into `nodes`, and every type a member or port names into `types`. `engineVersion` is the install's `Build.version`.
+
+On standard error it reports what it could not place: a name two types share (the first, in order of full name, keeps it), a type the engine does not encode (written with an empty `encoded`), a member of no known kind and a node with no runtime type. For the build of 2026.12.15.39 that is 41 shared names and 9 unencoded types, out of 1640 components, 6387 nodes and 693 types.

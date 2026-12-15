@@ -49,7 +49,15 @@ dotnet run --project dotnet/src/Resonite.Code.Cli -- check examples/sliding_door
 
 ## Catalogs
 
-The checker needs a catalog of the engine build the object is for. This repository ships none: a catalog describes the engine, and is generated from a Resonite install (planned, see [ROADMAP.md](ROADMAP.md)). [fixtures/catalog/test-catalog.json](fixtures/catalog/test-catalog.json) is a small hand-written catalog for the tests, read from the decompiled engine of the build it names.
+The checker needs a catalog of the engine build the object is for. This repository ships none: a catalog describes the engine, so you generate it from your own Resonite install.
+
+```powershell
+dotnet run --project dotnet/src/Resonite.Code.Cli -- catalog --out resonite.catalog.json
+```
+
+`catalog` finds the install through `--resonite DIRECTORY`, else the `RESONITE_PATH` environment variable, else Steam's default folder. It reads the engine assemblies as metadata, the way the engine builds its own member tables, and runs none of their code. Every component, ProtoFlux node and the types they use go into the catalog; what it had to leave out (two types of one name, a type the engine does not encode) is reported on standard error.
+
+[fixtures/catalog/test-catalog.json](fixtures/catalog/test-catalog.json) is a small hand-written catalog for the tests. A test generates the catalog of the installed build and holds the test catalog to it entry by entry.
 
 ## Laying out graphs
 
@@ -78,7 +86,7 @@ The layout takes a graph of nodes and wires (`FluxGraph`). Turning a graph writt
 | Path | Contents |
 |---|---|
 | `spec/` | the language and catalog specifications |
-| `dotnet/` | the .NET reference: library `Resonite.Code`, command line `resonite-code`, tests |
+| `dotnet/` | the .NET reference: library `Resonite.Code`, the catalog generator `Resonite.Code.CatalogGenerator`, command line `resonite-code`, tests |
 | `fixtures/catalog/` | the test catalog |
 | `fixtures/check/` | conformance fixtures: a file and the findings the checker must report for it |
 | `examples/` | files that must check clean |
@@ -94,6 +102,7 @@ Syntax highlighting for VS Code, Visual Studio and Sublime Text, from one TextMa
 ## Requirements
 
 - .NET SDK 11
+- a Resonite install, for `catalog` and the tests that compare against the engine. Without one those tests check nothing and say so; `RESONITE_CODE_REQUIRE_INSTALL=1` makes them fail instead.
 
 ## Testing
 

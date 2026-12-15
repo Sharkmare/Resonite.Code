@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Resonite.Code\Resonite.Code.csproj" />
     <ProjectReference Include="..\..\src\Resonite.Code.Cli\Resonite.Code.Cli.csproj" />
+    <ProjectReference Include="..\..\src\Resonite.Code.CatalogGenerator\Resonite.Code.CatalogGenerator.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

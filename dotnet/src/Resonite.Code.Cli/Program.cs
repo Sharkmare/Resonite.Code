@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Resonite.Code.CatalogGenerator;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
 using Resonite.Code.Syntax;
@@ -17,11 +18,17 @@ public static class Program
         usage:
           resonite-code check FILE... [--catalog CATALOG.json] [--modules FILE]... [--json]
           resonite-code parse FILE
+          resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
 
         check  reads each file against the catalog and prints its findings. The catalog is --catalog,
                or the file the RESONITE_CODE_CATALOG environment variable names. --modules adds a file
                whose modules every checked file may use. Exit 0: no errors; 1: errors; 2: misuse.
         parse  reads a file and reports whether it parses. Exit 0: it parses; 1: it does not.
+        catalog
+               writes the catalog of a Resonite install: --resonite, else the RESONITE_PATH environment
+               variable, else Steam's default folder. It reads the engine assemblies as metadata and runs
+               none of them. The catalog goes to --out or standard output, the report of what it left
+               out to standard error. Exit 0: written; 2: no install or misuse.
         """;
 
     public static int Main(string[] arguments) => Run(arguments, Console.Out, Console.Error);
@@ -40,6 +47,7 @@ public static class Program
             {
                 "check" => RunCheck(arguments[1..], output),
                 "parse" => RunParse(arguments[1..], output),
+                "catalog" => RunCatalog(arguments[1..], output, errors),
                 _ => throw new UsageException($"unknown command {arguments[0]}"),
             };
         }
@@ -49,11 +57,47 @@ public static class Program
             errors.WriteLine(Usage);
             return Misuse;
         }
-        catch (Exception exception) when (exception is CatalogException or IOException or UnauthorizedAccessException or System.Text.DecoderFallbackException)
+        catch (Exception exception) when (exception is CatalogException or EngineInstallException or IOException or UnauthorizedAccessException or System.Text.DecoderFallbackException)
         {
             errors.WriteLine($"resonite-code: {exception.Message}");
             return Misuse;
         }
+    }
+
+    private static int RunCatalog(string[] arguments, TextWriter output, TextWriter errors)
+    {
+        string? requested = null;
+        string? outPath = null;
+        for (var index = 0; index < arguments.Length; index++)
+        {
+            switch (arguments[index])
+            {
+                case "--resonite":
+                    requested = Value(arguments, ref index);
+                    break;
+                case "--out":
+                    outPath = Value(arguments, ref index);
+                    break;
+                default:
+                    throw new UsageException($"unknown argument {arguments[index]}");
+            }
+        }
+
+        var directory = EngineInstall.FindDirectory(requested)
+            ?? throw new UsageException(requested is null
+                ? $"no Resonite install found: pass --resonite or set {EngineInstall.DirectoryVariable}"
+                : $"{requested} holds no FrooxEngine.dll");
+        using var install = EngineInstall.Open(directory);
+        var (catalog, report) = Resonite.Code.CatalogGenerator.CatalogGenerator.Generate(install);
+        var text = Resonite.Code.CatalogGenerator.CatalogGenerator.Serialize(catalog);
+        if (outPath is null)
+            output.Write(text);
+        else
+            File.WriteAllText(outPath, text, new System.Text.UTF8Encoding(false));
+        errors.WriteLine($"resonite-code catalog: {directory}, engine {install.EngineVersion}");
+        foreach (var line in report.Lines())
+            errors.WriteLine(line);
+        return Clean;
     }
 
     private static int RunParse(string[] arguments, TextWriter output)
