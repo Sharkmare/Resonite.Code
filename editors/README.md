@@ -45,4 +45,4 @@ A TextMate grammar reads one line at a time and has no catalog, so it highlights
 cd editors/test; npm install; node run_grammar_tests.mjs
 ```
 
-The runner tokenizes with `vscode-textmate`, the engine of VS Code. It runs the syntax tests on each of the three generated grammars and checks that every example and conformance fixture highlights without an `invalid` scope. The fixture whose expected findings hold a syntax error is skipped. Sublime Text runs the same syntax test file itself (open it and run the build command). A .NET test (`EditorGrammarTests`) holds the grammar's keywords to the lexer's.
+The runner tokenizes with `vscode-textmate`, the engine of VS Code. It runs the syntax tests on each of the three generated grammars and checks that every example and conformance fixture highlights without an `invalid` scope. The fixture whose expected findings hold a syntax error is skipped. Sublime Text runs the same syntax test file itself: open it and press Ctrl+B. Sublime counts each assertion line once (120), the runner counts each marked character (574). A .NET test (`EditorGrammarTests`) holds the grammar's keywords to the lexer's.
