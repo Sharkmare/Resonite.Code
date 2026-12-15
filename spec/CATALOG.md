@@ -18,7 +18,7 @@ A reader refuses a file whose `format` is not `resonite-code-catalog` or whose `
 
 ## Names
 
-Every key is the name a text writes: the engine's type name without its namespace. A nested type in `types` is named alone (`Mode`, not `TextureSizeDriver.Mode`); a nested component is named through its declaring types (`GaussianSplatTool.BoxInterface`, `FieldDriveBase.Proxy<T>`), because a dozen ProtoFlux nodes each declare their own `Proxy`. A nested generic component takes its declaring type's parameters. A generic type is keyed by its name and its type parameters, `ValueField<T>`, and a text uses it with arguments, `ValueField<bool>`. A parameter stands for its argument wherever the entry names it, alone (`"type": "T"`) or inside another name (`"target": "IField<T>"`).
+Every key is the name a text writes: the engine's type name without its namespace. A nested type, component or entry of `types`, is named through its declaring types (`InteractionElement.ColorMode`, `GaussianSplatTool.BoxInterface`, `FieldDriveBase.Proxy<T>`), because a dozen components each declare their own `Mode` and a dozen ProtoFlux nodes their own `Proxy`; the generator reports any name two types would still share. A nested generic type takes its declaring type's parameters, every one last (`AddRemoveListElement.Mode<T>`). A generic type is keyed by its name and its type parameters, `ValueField<T>`, and a text uses it with arguments, `ValueField<bool>`. A parameter stands for its argument wherever the entry names it, alone (`"type": "T"`) or inside another name (`"target": "IField<T>"`).
 
 ## TYPE
 

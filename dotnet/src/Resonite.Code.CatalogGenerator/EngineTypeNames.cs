@@ -68,8 +68,7 @@ internal sealed class EngineTypeNames
 
     public bool IsEnginePrimitive(Type type) => type.FullName is { } name && enginePrimitives.Contains(name);
 
-    // The name a text writes: the engine's nice name without its namespace (ReflectionExtensions.GetNiceName),
-    // with a nested type named alone.
+    // Named through declaring types, arguments last, because a dozen components declare their own Mode.
     public string Text(Type type)
     {
         if (type.IsGenericParameter)
@@ -83,8 +82,10 @@ internal sealed class EngineTypeNames
         if (type.FullName is { } full && Aliases.TryGetValue(full, out var alias))
             return alias;
         var name = BareName(type);
-        var own = type.IsGenericType ? OwnGenericArguments(type).ToList() : [];
-        return own.Count == 0 ? name : $"{name}<{string.Join(",", own.Select(Text))}>";
+        for (var declaring = type.DeclaringType; declaring is not null; declaring = declaring.DeclaringType)
+            name = BareName(declaring) + "." + name;
+        var arguments = type.IsGenericType ? type.GetGenericArguments() : [];
+        return arguments.Length == 0 ? name : $"{name}<{string.Join(",", arguments.Select(Text))}>";
     }
 
     /// <summary>The name TypeManager.EncodeType writes, or null for a type the engine refuses to encode.</summary>

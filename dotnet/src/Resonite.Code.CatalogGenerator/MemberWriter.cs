@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace Resonite.Code.CatalogGenerator;
 
 /// <summary>Writes member entries and collects the sync objects they name, each read like a component.</summary>
-internal sealed class MemberWriter(EngineTypeNames names, ComponentReader reader, Dictionary<string, Type> usedTypes)
+internal sealed class MemberWriter(EngineTypeNames names, ComponentReader reader, UsedTypes usedTypes)
 {
     private const string SyncMethodAttribute = "FrooxEngine.SyncMethod";
     private const BindingFlags InstanceMethods = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;

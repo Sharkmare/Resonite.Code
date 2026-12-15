@@ -98,7 +98,7 @@ The slot's name is the one on its `slot` or `object` line. These are the members
 
 ### Components
 
-The type is the engine's type name without its namespace, with its type arguments: `BoxCollider`, `ValueField<bool>`, `DynamicReferenceVariable<Slot>`. A nested component is named through its declaring types: `FieldDriveBase.Proxy<float3>`. A member is set with `<Member> = <value>`; members are separated by line breaks or `;`. A member left out keeps the value the component has when the engine creates it.
+The type is the engine's type name without its namespace, with its type arguments: `BoxCollider`, `ValueField<bool>`, `DynamicReferenceVariable<Slot>`. A nested component or type is named through its declaring types: `FieldDriveBase.Proxy<float3>`, `typeof(InteractionElement.ColorMode)`. An enum value is written by its name alone, whichever type it belongs to: `TintColorMode = Direct`. A member is set with `<Member> = <value>`; members are separated by line breaks or `;`. A member left out keeps the value the component has when the engine creates it.
 
 ### Values
 

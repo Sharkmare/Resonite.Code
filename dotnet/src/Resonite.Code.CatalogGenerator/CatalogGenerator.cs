@@ -11,6 +11,7 @@ public sealed class GenerationReport
     public int NodeCount { get; set; }
     public int TypeCount { get; set; }
     public List<string> Collisions { get; } = [];
+    public List<string> TypeCollisions { get; } = [];
     public List<string> UnclassifiedMembers { get; } = [];
     public List<string> UnencodedTypes { get; } = [];
     public List<string> UnreadVersions { get; } = [];
@@ -24,6 +25,7 @@ public sealed class GenerationReport
         foreach (var (title, items) in new[]
         {
             ("names taken by an earlier type (the later one is left out)", Collisions),
+            ("type names two types share (the later one is left out)", TypeCollisions),
             ("members of no known sync element kind (written as struct)", UnclassifiedMembers),
             ("types the engine does not encode (written with an empty encoded name)", UnencodedTypes),
             ("components whose Version is not a constant (written as 0)", UnreadVersions),
@@ -58,7 +60,7 @@ public static class CatalogGenerator
         using var il = new IlReader();
         var coder = CoderCapabilities.Read(install, il);
         report.CoderUnread = coder is null;
-        var usedTypes = new Dictionary<string, Type>(StringComparer.Ordinal);
+        var usedTypes = new UsedTypes();
         var writer = new MemberWriter(names, reader, usedTypes);
         var component = install.RequireType(ComponentType);
         var nodeBinding = install.RequireType(NodeBindingType);
@@ -74,7 +76,7 @@ public static class CatalogGenerator
         {
             if (!type.IsClass || type.IsAbstract || !DerivesFrom(type, component))
                 continue;
-            var key = ComponentKey(type, names);
+            var key = names.Text(type);
             if (DerivesFrom(type, nodeBinding))
             {
                 if (RuntimeNode(type, install) is not { } runtimeType)
@@ -99,6 +101,7 @@ public static class CatalogGenerator
         foreach (var (key, type) in usedTypes.OrderBy(pair => pair.Key, StringComparer.Ordinal))
             types[key] = TypeEntry(type, names, report);
 
+        report.TypeCollisions.AddRange(usedTypes.Collisions);
         report.UnclassifiedMembers.AddRange(reader.Unclassified);
         report.ComponentCount = components.Count;
         report.NodeCount = nodes.Count;
@@ -121,21 +124,8 @@ public static class CatalogGenerator
     public static string Serialize(JsonObject catalog) =>
         catalog.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n";
 
-    /// <summary>A nested component is keyed by its declaring types with every type parameter last, as a sync object is: a dozen nodes declare their own Proxy.</summary>
-    internal static string ComponentKey(Type type, EngineTypeNames names)
-    {
-        if (type.DeclaringType is null)
-            return names.Text(type);
-        var chain = new List<string>();
-        for (var current = type; current is not null; current = current.DeclaringType)
-            chain.Insert(0, EngineTypeNames.BareName(current));
-        var parameters = type.GetGenericArguments();
-        var name = string.Join(".", chain);
-        return parameters.Length == 0 ? name : $"{name}<{string.Join(",", parameters.Select(names.Text))}>";
-    }
-
     private static JsonObject ComponentEntry(Type type, ComponentReader reader, HashSet<string> baseNames, HashSet<string> shared,
-        EngineTypeNames names, Dictionary<string, Type> usedTypes, MemberWriter writer, IlReader il, CoderCapabilities? coder, GenerationReport report)
+        EngineTypeNames names, UsedTypes usedTypes, MemberWriter writer, IlReader il, CoderCapabilities? coder, GenerationReport report)
     {
         var entry = new JsonObject { ["encoded"] = names.Encoded(type, withArguments: false) ?? "" };
         AddTypeParameters(entry, type, inherited: type.DeclaringType is { IsGenericType: true });
@@ -182,7 +172,7 @@ public static class CatalogGenerator
     }
 
     private static JsonObject NodeEntry(Type binding, GeneratedNode node, ComponentReader reader, HashSet<string> bindingNames,
-        EngineTypeNames names, Dictionary<string, Type> usedTypes, MemberWriter writer, CoderCapabilities? coder, GenerationReport report)
+        EngineTypeNames names, UsedTypes usedTypes, MemberWriter writer, CoderCapabilities? coder, GenerationReport report)
     {
         var entry = new JsonObject { ["encoded"] = names.Encoded(binding, withArguments: false) ?? "" };
         AddTypeParameters(entry, binding);
@@ -282,13 +272,13 @@ public static class CatalogGenerator
     }
 
     /// <summary>Records every type a name uses, a generic one also by its definition, which companions and member types are encoded from.</summary>
-    internal static string Use(Type type, EngineTypeNames names, Dictionary<string, Type> usedTypes)
+    internal static string Use(Type type, EngineTypeNames names, UsedTypes usedTypes)
     {
         Collect(type, names, usedTypes);
         return names.Text(type);
     }
 
-    private static void Collect(Type type, EngineTypeNames names, Dictionary<string, Type> usedTypes)
+    private static void Collect(Type type, EngineTypeNames names, UsedTypes usedTypes)
     {
         if (type.IsGenericParameter)
             return;
@@ -314,7 +304,7 @@ public static class CatalogGenerator
         usedTypes.TryAdd(names.Text(type), type);
     }
 
-    private static void AddPorts(JsonObject entry, string key, List<(string Name, Type Type)> ports, EngineTypeNames names, Dictionary<string, Type> usedTypes)
+    private static void AddPorts(JsonObject entry, string key, List<(string Name, Type Type)> ports, EngineTypeNames names, UsedTypes usedTypes)
     {
         if (ports.Count == 0)
             return;
@@ -396,5 +386,22 @@ public static class CatalogGenerator
         foreach (var (key, value) in entries)
             result[key] = value;
         return result;
+    }
+}
+
+/// <summary>The types the catalog's names use, keyed by name, with every name two types would share.</summary>
+internal sealed class UsedTypes : Dictionary<string, Type>
+{
+    public UsedTypes() : base(StringComparer.Ordinal) { }
+
+    public SortedSet<string> Collisions { get; } = new(StringComparer.Ordinal);
+
+    public new bool TryAdd(string key, Type type)
+    {
+        if (base.TryAdd(key, type))
+            return true;
+        if (this[key] != type)
+            Collisions.Add($"{key}: {this[key].FullName} and {type.FullName}");
+        return false;
     }
 }

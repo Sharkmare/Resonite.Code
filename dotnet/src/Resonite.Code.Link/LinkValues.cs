@@ -15,6 +15,16 @@ public static partial class LinkValues
     private static readonly string[] Axes = ["x", "y", "z", "w"];
     private static readonly string[] Channels = ["r", "g", "b", "a"];
 
+    /// <summary>The enum's Type.Name as ResoniteLink reads it back, so InteractionElement.ColorMode is ColorMode.</summary>
+    private static string EngineEnumName(CatalogType enumType)
+    {
+        var name = string.IsNullOrEmpty(enumType.Encoded) ? enumType.Name : enumType.Encoded;
+        var generic = name.IndexOf('<');
+        if (generic >= 0)
+            name = name[..generic];
+        return name[(name.LastIndexOfAny(['.', '+', ']']) + 1)..];
+    }
+
     public static JsonObject Field(Expression value, string typeName, Catalog catalog)
     {
         var nullable = typeName.EndsWith('?');
@@ -25,7 +35,7 @@ public static partial class LinkValues
             {
                 ["$type"] = nullable ? "enum?" : "enum",
                 ["value"] = IsNull(value) ? null : EnumText(value),
-                ["enumType"] = enumType.Name,
+                ["enumType"] = EngineEnumName(enumType),
             };
         }
 

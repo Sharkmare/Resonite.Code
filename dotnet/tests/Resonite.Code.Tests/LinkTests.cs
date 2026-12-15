@@ -107,6 +107,9 @@ public sealed class LinkTests(ITestOutputHelper output)
         var profile = Component("RCode_test_mesh")["members"]!["Profile"]!;
         Assert.Equal("enum", profile["$type"]!.GetValue<string>());
         Assert.Equal("ColorProfile", profile["enumType"]!.GetValue<string>());
+        var tint = Component("RCode_test_tab")["members"]!["ColorDrivers"]!["elements"]![0]!["members"]!["TintColorMode"]!;
+        Assert.Equal("Direct", tint["value"]!.GetValue<string>());
+        Assert.Equal("ColorMode", tint["enumType"]!.GetValue<string>());
         var albedo = Component("RCode_test_material")["members"]!["AlbedoColor"]!;
         Assert.Equal("sRGB", albedo["value"]!["profile"]!.GetValue<string>());
 

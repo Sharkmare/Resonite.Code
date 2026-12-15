@@ -33,7 +33,7 @@ object "Link Round Trip" as kit {
     AudioClipPlayer { playback = { Play = false; Loop = true; Position = 0; Speed = 2 } }
     FieldDriveBase.Proxy<float3>
     RectTransform
-    Button as tab { ColorDrivers = [{ NormalColor = colorX(1, 1, 1, 1, sRGB) }] }
+    Button as tab { ColorDrivers = [{ NormalColor = colorX(1, 1, 1, 1, sRGB); TintColorMode = Direct }] }
     BooleanValueDriver<colorX> { TrueValue = colorX(1, 0.5, 0, 1, sRGB); TargetField = @tab.ColorDrivers[0].HighlightColor }
   }
 }

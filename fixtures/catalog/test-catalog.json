@@ -236,7 +236,25 @@
         "T"
       ]
     },
-    "ColorMode": {
+    "StripePoint": {
+      "kind": "value",
+      "encoded": "[FrooxEngine]FrooxEngine.StripePoint"
+    },
+    "TubePoint": {
+      "kind": "value",
+      "encoded": "[FrooxEngine]FrooxEngine.TubePoint"
+    },
+    "InteractionElement.ColorMode": {
+      "kind": "enum",
+      "encoded": "[FrooxEngine]FrooxEngine.UIX.InteractionElement+ColorMode",
+      "values": [
+        "Explicit",
+        "Multiply",
+        "Additive",
+        "Direct"
+      ]
+    },
+    "PointClusterMesh.ColorMode": {
       "kind": "enum",
       "encoded": "[FrooxEngine]FrooxEngine.PointClusterMesh+ColorMode",
       "values": [
@@ -245,13 +263,18 @@
         "SimplexNoise"
       ]
     },
-    "StripePoint": {
-      "kind": "value",
-      "encoded": "[FrooxEngine]FrooxEngine.StripePoint"
-    },
-    "TubePoint": {
-      "kind": "value",
-      "encoded": "[FrooxEngine]FrooxEngine.TubePoint"
+    "PointClusterMesh.DistributionType": {
+      "kind": "enum",
+      "encoded": "[FrooxEngine]FrooxEngine.PointClusterMesh+DistributionType",
+      "values": [
+        "Cube",
+        "CubeShell",
+        "Sphere",
+        "SphereShell",
+        "Ring",
+        "Circle",
+        "Cluster"
+      ]
     }
   },
   "componentBase": {
@@ -1091,7 +1114,7 @@
         },
         "__legacy_TintColorMode": {
           "kind": "field",
-          "type": "ColorMode",
+          "type": "InteractionElement.ColorMode",
           "nonPersistent": true
         },
         "__legacy_ColorDrive": {
@@ -1292,6 +1315,149 @@
         "SegmentPoints": {
           "kind": "field",
           "type": "int"
+        }
+      },
+      "complete": true,
+      "methods": {
+        "BakeMesh": [
+          "()"
+        ],
+        "OnBakeMesh": [
+          "(IButton,ButtonEventData)"
+        ],
+        "OnSetupRenderer": [
+          "(IButton,ButtonEventData)"
+        ]
+      }
+    },
+    "PointClusterMesh": {
+      "encoded": "[FrooxEngine]FrooxEngine.PointClusterMesh",
+      "version": 1,
+      "implements": [
+        "AssetProvider<Mesh>",
+        "DynamicAssetProvider<Mesh>",
+        "IAssetProvider",
+        "IAssetProvider<Mesh>",
+        "ICustomInspector",
+        "ProceduralAssetProvider<Mesh>",
+        "ProceduralMesh"
+      ],
+      "members": {
+        "HighPriorityIntegration": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "OverrideBoundingBox": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "OverridenBoundingBox": {
+          "kind": "field",
+          "type": "BoundingBox"
+        },
+        "Profile": {
+          "kind": "field",
+          "type": "ColorProfile"
+        },
+        "Distribution": {
+          "kind": "field",
+          "type": "PointClusterMesh.DistributionType"
+        },
+        "Colors": {
+          "kind": "field",
+          "type": "PointClusterMesh.ColorMode"
+        },
+        "TextureColorSource": {
+          "kind": "reference",
+          "target": "IAssetProvider<ITexture>"
+        },
+        "HeightScaleSource": {
+          "kind": "reference",
+          "target": "IAssetProvider<Texture2D>"
+        },
+        "TextureIntensityClip": {
+          "kind": "field",
+          "type": "float"
+        },
+        "TextureAlphaClip": {
+          "kind": "field",
+          "type": "float"
+        },
+        "MaxClipAttempts": {
+          "kind": "field",
+          "type": "int"
+        },
+        "HeightmapExp": {
+          "kind": "field",
+          "type": "float"
+        },
+        "Seed": {
+          "kind": "field",
+          "type": "int"
+        },
+        "Points": {
+          "kind": "field",
+          "type": "int"
+        },
+        "Atlas": {
+          "kind": "reference",
+          "target": "AtlasInfo"
+        },
+        "Scale": {
+          "kind": "field",
+          "type": "float3"
+        },
+        "RangeExp": {
+          "kind": "field",
+          "type": "float"
+        },
+        "JitterRange": {
+          "kind": "field",
+          "type": "float3"
+        },
+        "Color0": {
+          "kind": "field",
+          "type": "colorX"
+        },
+        "Color1": {
+          "kind": "field",
+          "type": "colorX"
+        },
+        "ColorLerpScale": {
+          "kind": "field",
+          "type": "float"
+        },
+        "ColorGap": {
+          "kind": "field",
+          "type": "float"
+        },
+        "SimplexNoiseScale": {
+          "kind": "field",
+          "type": "float3"
+        },
+        "SimplexNoiseOffset": {
+          "kind": "field",
+          "type": "float3"
+        },
+        "UniformSize": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "MinSize": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "MaxSize": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "MinRotation": {
+          "kind": "field",
+          "type": "float"
+        },
+        "MaxRotation": {
+          "kind": "field",
+          "type": "float"
         }
       },
       "complete": true,
@@ -2228,7 +2394,7 @@
         },
         "TintColorMode": {
           "kind": "field",
-          "type": "ColorMode"
+          "type": "InteractionElement.ColorMode"
         },
         "NormalColor": {
           "kind": "field",

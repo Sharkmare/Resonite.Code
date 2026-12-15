@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "code": "value-shape",
+      "line": 4
+    },
+    {
+      "code": "value-shape",
+      "line": 5
+    }
+  ]
+}

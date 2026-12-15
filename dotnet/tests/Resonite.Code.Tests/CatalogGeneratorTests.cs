@@ -86,6 +86,31 @@ public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITe
     }
 
     [Fact]
+    public void NestedTypesAreNamedThroughTheirDeclaringTypesSoNoTwoShareAName()
+    {
+        if (generated.Missing(output))
+            return;
+        var catalog = generated.Catalog!;
+        Assert.True(generated.Report!.TypeCollisions.Count == 0, string.Join("\n", generated.Report.TypeCollisions));
+        Assert.Contains("Direct", catalog.Types["InteractionElement.ColorMode"].Values!);
+        Assert.Contains("PerParticle", catalog.Types["PointClusterMesh.ColorMode"].Values!);
+        Assert.False(catalog.Types.ContainsKey("ColorMode"));
+        Assert.Equal("InteractionElement.ColorMode", catalog.SyncObjects["InteractionElement.ColorDriver"].Members["TintColorMode"].Type);
+    }
+
+    [Fact]
+    public void ANameTwoTypesWouldShareIsReportedAndTheFirstKept()
+    {
+        var used = new CatalogGenerator.UsedTypes();
+        Assert.True(used.TryAdd("Mode", typeof(DayOfWeek)));
+        Assert.False(used.TryAdd("Mode", typeof(DayOfWeek)));
+        Assert.Empty(used.Collisions);
+        Assert.False(used.TryAdd("Mode", typeof(DateTimeKind)));
+        Assert.Equal(typeof(DayOfWeek), used["Mode"]);
+        Assert.Equal(["Mode: System.DayOfWeek and System.DateTimeKind"], used.Collisions);
+    }
+
+    [Fact]
     public void TheExamplesCheckCleanAgainstTheGeneratedCatalog()
     {
         if (generated.Missing(output))

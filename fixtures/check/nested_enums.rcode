@@ -1,0 +1,6 @@
+object Panel as panel {
+  Button { ColorDrivers = [{ TintColorMode = Direct }] }
+  PointClusterMesh { Colors = PerParticle }
+  Button { ColorDrivers = [{ TintColorMode = PerParticle }] }
+  PointClusterMesh { Colors = Direct }
+}
