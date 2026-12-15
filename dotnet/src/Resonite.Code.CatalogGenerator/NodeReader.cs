@@ -18,6 +18,15 @@ internal sealed class GeneratedNode
     public List<string> ReferenceLists { get; } = [];
     public RunnerPort? Fires { get; set; }
     public bool IsVariable { get; set; }
+
+    // NodeOverloadAttribute: the group the editor's overload search picks this node from.
+    public string? Overload { get; set; }
+
+    // The Coder<T> capability IsValidGenericType reads (SupportsAddSub), or Unreadable when it reads more.
+    public string? ValidWhen { get; set; }
+
+    // Per type parameter: unmanaged, struct or class, as OverloadSearchContext.CanAccomodate tests them.
+    public List<(int Position, string Constraint)> Constraints { get; } = [];
 }
 
 // Reads a ProtoFlux node's ports from its runtime type the way NodeMetadataHelper.GetMetadata does: every
@@ -35,9 +44,12 @@ internal static class NodeReader
         ["ProtoFlux.Runtimes.Execution.Nodes.Actions.UserUpdateBase"] = new("update", "UpdatingUser"),
     };
 
-    public static GeneratedNode Read(Type nodeType)
+    public const string Unreadable = "unreadable";
+
+    public static GeneratedNode Read(Type nodeType, IlReader il)
     {
         var node = new GeneratedNode();
+        ReadOverload(nodeType, il, node);
         foreach (var field in AllInstanceFields(nodeType))
         {
             var fieldType = field.FieldType;
@@ -94,6 +106,38 @@ internal static class NodeReader
         }
 
         return node;
+    }
+
+    private static void ReadOverload(Type nodeType, IlReader il, GeneratedNode node)
+    {
+        var definition = nodeType.IsGenericType ? nodeType.GetGenericTypeDefinition() : nodeType;
+        node.Overload = definition.GetCustomAttributesData()
+            .FirstOrDefault(attribute => attribute.AttributeType.FullName == Core + "NodeOverloadAttribute")?
+            .ConstructorArguments.FirstOrDefault().Value as string;
+        if (!definition.IsGenericTypeDefinition)
+            return;
+
+        foreach (var parameter in definition.GetGenericArguments())
+        {
+            var attributes = parameter.GenericParameterAttributes;
+            var unmanaged = parameter.GetCustomAttributesData().Any(attribute => attribute.AttributeType.Name == "IsUnmanagedAttribute");
+            var constraint = unmanaged ? "unmanaged"
+                : attributes.HasFlag(GenericParameterAttributes.NotNullableValueTypeConstraint) ? "struct"
+                : attributes.HasFlag(GenericParameterAttributes.ReferenceTypeConstraint) ? "class"
+                : null;
+            if (constraint is not null)
+                node.Constraints.Add((parameter.GenericParameterPosition, constraint));
+        }
+
+        // OverloadSearchContext.InstanceType asks this property; the engine's operators answer with one Coder<T>
+        // capability (ValueAdd<T>: Coder<T>.SupportsAddSub), read here from the getter's IL.
+        var property = definition.GetProperty("IsValidGenericType", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
+        if (property?.GetMethod is not { } getter)
+            return;
+        var calls = (il.Read(getter) ?? []).Where(instruction => instruction.Code.FlowControl == System.Reflection.Emit.FlowControl.Call).ToList();
+        node.ValidWhen = calls.Count == 1 && calls[0].Name is { } call && call.StartsWith("get_Supports", StringComparison.Ordinal)
+            ? call["get_".Length..]
+            : Unreadable;
     }
 
     // ReflectionHelper.EnumerateAllInstanceFields with the public instance flags GetMetadata passes.

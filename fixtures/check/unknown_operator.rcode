@@ -1,0 +1,17 @@
+object Gate as gate {
+  var Gate/Open: bool = false
+  var Gate/Count: int = 0
+  var Gate/Label: string = ""
+  graph Logic {
+    runs HostUser()
+    let both = $Gate/Open + $Gate/Open
+    let text = $Gate/Label - $Gate/Label
+    let sum = $Gate/Count + 1
+    let joined = $Gate/Label + $Gate/Label
+    let scaled = float3(1, 2, 3) * 2
+    let mixed = $Gate/Count + 2.5
+    when ButtonEvents().Pressed {
+      $Gate/Count := sum
+    }
+  }
+}

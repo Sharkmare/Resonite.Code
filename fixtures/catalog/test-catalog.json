@@ -469,6 +469,31 @@
       },
       "outputs": {
         "*": "T"
+      },
+      "overload": "Engine.Math.SmoothLerp",
+      "validTypes": [
+        "float",
+        "double",
+        "float2",
+        "double2",
+        "float3",
+        "double3",
+        "float4",
+        "double4",
+        "float2x2",
+        "double2x2",
+        "float3x3",
+        "double3x3",
+        "float4x4",
+        "double4x4",
+        "floatQ",
+        "doubleQ",
+        "color",
+        "colorX",
+        "color32"
+      ],
+      "typeConstraints": {
+        "T": "unmanaged"
       }
     },
     "HostUser": {
@@ -487,7 +512,8 @@
       },
       "outputs": {
         "*": "float"
-      }
+      },
+      "overload": "Core.Math.Round"
     },
     "StoredValue<T>": {
       "typeParameters": [
@@ -496,7 +522,427 @@
       "outputs": {
         "*": "T"
       },
-      "variable": true
+      "variable": true,
+      "overload": "Core.Store",
+      "typeConstraints": {
+        "T": "unmanaged"
+      }
+    },
+    "NOT_Bool": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.NOT_Bool",
+      "overload": "Core.Operators.NOT",
+      "inputs": {
+        "A": "bool"
+      },
+      "outputs": {
+        "*": "bool"
+      }
+    },
+    "ValueConditional<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ValueConditional",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Core.Conditional",
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "inputs": {
+        "OnTrue": "T",
+        "OnFalse": "T",
+        "Condition": "bool"
+      },
+      "outputs": {
+        "*": "T"
+      }
+    },
+    "ValueAdd<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.ValueAdd",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Core.Operators.Add",
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "validTypes": [
+        "byte",
+        "ushort",
+        "uint",
+        "ulong",
+        "sbyte",
+        "short",
+        "int",
+        "long",
+        "float",
+        "double",
+        "decimal",
+        "uint2",
+        "ulong2",
+        "int2",
+        "long2",
+        "float2",
+        "double2",
+        "uint3",
+        "ulong3",
+        "int3",
+        "long3",
+        "float3",
+        "double3",
+        "uint4",
+        "ulong4",
+        "int4",
+        "long4",
+        "float4",
+        "double4",
+        "float2x2",
+        "double2x2",
+        "float3x3",
+        "double3x3",
+        "float4x4",
+        "double4x4",
+        "floatQ",
+        "doubleQ",
+        "TimeSpan",
+        "color",
+        "colorX",
+        "color32"
+      ],
+      "inputs": {
+        "A": "T",
+        "B": "T"
+      },
+      "outputs": {
+        "*": "T"
+      }
+    },
+    "ValueSub<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.ValueSub",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Core.Operators.Sub",
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "validTypes": [
+        "byte",
+        "ushort",
+        "uint",
+        "ulong",
+        "sbyte",
+        "short",
+        "int",
+        "long",
+        "float",
+        "double",
+        "decimal",
+        "uint2",
+        "ulong2",
+        "int2",
+        "long2",
+        "float2",
+        "double2",
+        "uint3",
+        "ulong3",
+        "int3",
+        "long3",
+        "float3",
+        "double3",
+        "uint4",
+        "ulong4",
+        "int4",
+        "long4",
+        "float4",
+        "double4",
+        "float2x2",
+        "double2x2",
+        "float3x3",
+        "double3x3",
+        "float4x4",
+        "double4x4",
+        "floatQ",
+        "doubleQ",
+        "TimeSpan",
+        "color",
+        "colorX",
+        "color32"
+      ],
+      "inputs": {
+        "A": "T",
+        "B": "T"
+      },
+      "outputs": {
+        "*": "T"
+      }
+    },
+    "ValueMul<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.ValueMul",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Core.Operators.Mul",
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "validTypes": [
+        "byte",
+        "ushort",
+        "uint",
+        "ulong",
+        "sbyte",
+        "short",
+        "int",
+        "long",
+        "float",
+        "double",
+        "decimal",
+        "uint2",
+        "ulong2",
+        "int2",
+        "long2",
+        "float2",
+        "double2",
+        "uint3",
+        "ulong3",
+        "int3",
+        "long3",
+        "float3",
+        "double3",
+        "uint4",
+        "ulong4",
+        "int4",
+        "long4",
+        "float4",
+        "double4",
+        "float2x2",
+        "double2x2",
+        "float3x3",
+        "double3x3",
+        "float4x4",
+        "double4x4",
+        "floatQ",
+        "doubleQ",
+        "color",
+        "colorX",
+        "color32"
+      ],
+      "inputs": {
+        "A": "T",
+        "B": "T"
+      },
+      "outputs": {
+        "*": "T"
+      }
+    },
+    "ValueDiv<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.ValueDiv",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Core.Operators.Div",
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "validTypes": [
+        "byte",
+        "ushort",
+        "uint",
+        "ulong",
+        "sbyte",
+        "short",
+        "int",
+        "long",
+        "float",
+        "double",
+        "decimal",
+        "uint2",
+        "ulong2",
+        "int2",
+        "long2",
+        "float2",
+        "double2",
+        "uint3",
+        "ulong3",
+        "int3",
+        "long3",
+        "float3",
+        "double3",
+        "uint4",
+        "ulong4",
+        "int4",
+        "long4",
+        "float4",
+        "double4",
+        "color",
+        "colorX",
+        "color32"
+      ],
+      "inputs": {
+        "A": "T",
+        "B": "T"
+      },
+      "outputs": {
+        "*": "T"
+      }
+    },
+    "ValueNegate<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.ValueNegate",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Core.Operators.Negate",
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "validTypes": [
+        "sbyte",
+        "short",
+        "int",
+        "long",
+        "float",
+        "double",
+        "decimal",
+        "int2",
+        "long2",
+        "float2",
+        "double2",
+        "int3",
+        "long3",
+        "float3",
+        "double3",
+        "int4",
+        "long4",
+        "float4",
+        "double4",
+        "float2x2",
+        "double2x2",
+        "float3x3",
+        "double3x3",
+        "float4x4",
+        "double4x4",
+        "floatQ",
+        "doubleQ",
+        "TimeSpan",
+        "color",
+        "colorX",
+        "color32"
+      ],
+      "inputs": {
+        "N": "T"
+      },
+      "outputs": {
+        "*": "T"
+      }
+    },
+    "Mul_Float3_Float": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.Mul_Float3_Float",
+      "overload": "Core.Operators.Mul",
+      "inputs": {
+        "A": "float3",
+        "B": "float"
+      },
+      "outputs": {
+        "*": "float3"
+      }
+    },
+    "ConcatenateString": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Strings.ConcatenateString",
+      "overload": "Core.Operators.Add",
+      "inputs": {
+        "A": "string",
+        "B": "string"
+      },
+      "outputs": {
+        "*": "string"
+      }
+    },
+    "ValueEquals<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ValueEquals",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Core.Equals",
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "inputs": {
+        "A": "T",
+        "B": "T"
+      },
+      "outputs": {
+        "*": "bool"
+      }
+    },
+    "ObjectEquals<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ObjectEquals",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Core.Equals",
+      "inputs": {
+        "A": "T",
+        "B": "T"
+      },
+      "outputs": {
+        "*": "bool"
+      }
+    },
+    "ValueLessThan<T>": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.ValueLessThan",
+      "typeParameters": [
+        "T"
+      ],
+      "overload": "Core.Operators.LessThan",
+      "typeConstraints": {
+        "T": "unmanaged"
+      },
+      "validTypes": [
+        "bool",
+        "byte",
+        "ushort",
+        "uint",
+        "ulong",
+        "sbyte",
+        "short",
+        "int",
+        "long",
+        "float",
+        "double",
+        "decimal",
+        "char",
+        "DateTime",
+        "TimeSpan"
+      ],
+      "inputs": {
+        "A": "T",
+        "B": "T"
+      },
+      "outputs": {
+        "*": "bool"
+      }
+    },
+    "AND_Bool": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.AND_Bool",
+      "overload": "Core.Operators.AND",
+      "inputs": {
+        "A": "bool",
+        "B": "bool"
+      },
+      "outputs": {
+        "*": "bool"
+      }
+    },
+    "OR_Bool": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Operators.OR_Bool",
+      "overload": "Core.Operators.OR",
+      "inputs": {
+        "A": "bool",
+        "B": "bool"
+      },
+      "outputs": {
+        "*": "bool"
+      }
     }
   }
 }

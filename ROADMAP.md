@@ -2,11 +2,9 @@
 
 Work that is planned but not done. Each section says what is finished when it lands.
 
-## Expression types
+## Graphs as node sets
 
-Give every expression in a graph its type, and resolve each operator to the engine node for its operands (`ValueAdd<float>`, `Mul_Float3_Float`, `ConcatenateString`). Finished when the checker refuses a port given a value of another type, a write of the wrong type, and an operator with no node for its operands, each with a fixture.
-
-With every node known, a graph's statements become a `FluxGraph` (each node's panel size from its catalog ports, each wire's kind from the port it serves), which `GraphLayout` lays out.
+With every node known (operators resolve to their nodes when a file is checked), a graph's statements become a `FluxGraph` (each node's panel size from its catalog ports, each wire's kind from the port it serves), which `GraphLayout` lays out and the ResoniteLink push builds.
 
 ## Remaining member kinds
 

@@ -43,6 +43,8 @@ public static class FindingCodes
     public const string WriteTarget = "write-target";
     public const string UnusedInput = "unused-input";
     public const string EmitOutsideModule = "emit-outside-module";
+    public const string TypeMismatch = "type-mismatch";
+    public const string UnknownOperator = "unknown-operator";
 }
 
 // A slot property, with the value type the engine's Slot holds it as (FrooxEngine.Slot).
@@ -121,7 +123,8 @@ public sealed class ObjectModel(ObjectDeclaration declaration, ObjectSlot root)
     public Dictionary<string, string> Variables { get; } = new(StringComparer.Ordinal);
 }
 
-public sealed record CheckResult(CodeFile? File, IReadOnlyList<Finding> Findings, IReadOnlyList<ObjectModel> Objects)
+// Operators maps each operator expression of the file's graphs to the engine node it stands for.
+public sealed record CheckResult(CodeFile? File, IReadOnlyList<Finding> Findings, IReadOnlyList<ObjectModel> Objects, IReadOnlyDictionary<Expression, ResolvedOperator>? Operators = null)
 {
     public bool HasErrors => Findings.Any(finding => finding.Severity == Severity.Error);
 }

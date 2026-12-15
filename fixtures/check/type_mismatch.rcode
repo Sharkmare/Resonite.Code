@@ -1,0 +1,13 @@
+object Lamp as lamp {
+  var Lamp/On: bool = false
+  var Lamp/Level: float = 0
+  graph Logic {
+    runs HostUser()
+    let smooth = ValueSmoothLerp<float3>(Input = $Lamp/On, Speed = $Lamp/Level)
+    let rounded = Round_Float(N = $Lamp/On)
+    let fine = Round_Float(N = $Lamp/Level)
+    when ButtonEvents().Pressed {
+      If(Condition = rounded) { OnTrue { $Lamp/Level := fine } }
+    }
+  }
+}

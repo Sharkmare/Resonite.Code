@@ -187,7 +187,26 @@ A graph is a set of ProtoFlux nodes. A graph block inside a slot is placed on th
 | `c ? a : b` | Conditional. |
 | `(a)` | Grouping. |
 
-Precedence runs from the bottom of this table (lowest) to the top; binary operators of one row group from the left. An operator stands for the engine's node for its operands' types (`ValueAdd<float>`, `Mul_Float3_Float`). Every expression is a node, or a node's output, and an expression read in two places is two nodes unless it is named with `let`.
+Precedence runs from the bottom of this table (lowest) to the top; binary operators of one row group from the left. Every expression is a node, or a node's output, and an expression read in two places is two nodes unless it is named with `let`.
+
+### Types and operators
+
+Every expression has the type the engine would give it: a literal its own (`3` is an `int`, `0.5` a `float`), a node its output's, `$Path` the variable's declared type, `@id.Member` the member's, `@id` the element itself.
+
+An operator stands for one engine node, chosen the way the editor's overload search chooses (`NodeOverloadHelper.RankOverload` in `ProtoFlux.Core`). The operator names an overload group, and of the group's nodes whose inputs take the operands, the one whose input types rank lowest wins:
+
+| Operator | Overload group | Inputs |
+|---|---|---|
+| `+` `-` `*` `/` `%` | `Core.Operators.Add`, `Sub`, `Mul`, `Div`, `Mod` | `A`, `B` |
+| `-a`, `!a` | `Core.Operators.Negate`, `NOT` | the node's one input |
+| `<` `<=` `>` `>=` | `Core.Operators.LessThan`, `LessOrEqual`, `GreaterThan`, `GreaterOrEqual` | `A`, `B` |
+| `==`, `!=` | `Core.Equals`, `Core.NotEquals` | `A`, `B` |
+| `&&`, `\|\|` | `Core.Operators.AND`, `OR` | `A`, `B` |
+| `c ? a : b` | `Core.Conditional` | `Condition`, `OnTrue`, `OnFalse` |
+
+An input takes a value of its own type, or a primitive it widens without loss in the engine's ranking (an `int` into a `float`, a `uint` into a `long`). A generic input binds its type argument to the operand and must meet the node's constraint (`unmanaged`, `struct`, `class`) and the types its `IsValidGenericType` allows. So `float3(1, 2, 3) * 2` is `Mul_Float3_Float`, `$Count + 2.5` is `ValueAdd<float>`, `"a" + "b"` is `ConcatenateString`, `@a == @b` is `ObjectEquals<Slot>`, and `true + true` is refused: `ValueAdd<T>` does not take `bool`. A literal beside a typed operand takes that operand's type when it fits it, as the constant node the engine puts on a port takes the port's type.
+
+A value given to a node input, a write or a drive must have the type of what it goes into, by the same rule.
 
 ### Impulse chains
 
@@ -306,6 +325,8 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 | `write-target` | error | A write to something that cannot be written. |
 | `unused-input` | warning | A graph or module input nothing reads. |
 | `emit-outside-module` | error | `emit` in a graph that is not a module, or of an output the module does not declare. |
+| `type-mismatch` | error | A node input, a write or a drive given a value of a type it does not take. |
+| `unknown-operator` | error | An operator whose overload group has no node that takes its operands' types. |
 
 ## Grammar
 
@@ -360,6 +381,5 @@ A positional argument is allowed only in a value constructor (`float3(1, 2, 3)`)
 These are planned and refused by the checker until they land (code `unsupported-member` or `syntax`):
 
 - delegates, dictionaries, structured list items and `SyncArray` members of components;
-- the operator-to-node resolution and the type of every expression, which the checker of version 1 does not compute: it checks names, ports and outputs, not that a `float` port is given a `float`;
 - saving graphs into a record (Resonite.Objects saves slots and components only in its first version);
 - reading a live object or a saved record back as text.

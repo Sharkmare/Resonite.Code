@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "code": "type-mismatch",
+      "line": 10
+    },
+    {
+      "code": "type-mismatch",
+      "line": 12
+    },
+    {
+      "code": "type-mismatch",
+      "line": 13
+    },
+    {
+      "code": "type-mismatch",
+      "line": 15
+    }
+  ]
+}

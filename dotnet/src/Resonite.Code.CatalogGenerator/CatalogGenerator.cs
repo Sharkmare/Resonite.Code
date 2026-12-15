@@ -15,6 +15,8 @@ public sealed class GenerationReport
     public List<string> UnencodedTypes { get; } = [];
     public List<string> UnreadVersions { get; } = [];
     public List<string> NodesWithoutRuntimeType { get; } = [];
+    public List<string> UnreadValidity { get; } = [];
+    public bool CoderUnread { get; set; }
 
     public IEnumerable<string> Lines()
     {
@@ -26,12 +28,16 @@ public sealed class GenerationReport
             ("types the engine does not encode (written with an empty encoded name)", UnencodedTypes),
             ("components whose Version is not a constant (written as 0)", UnreadVersions),
             ("node bindings with no runtime node type (left out)", NodesWithoutRuntimeType),
+            ("generic nodes whose IsValidGenericType is not one Coder<T> capability (written without validTypes)", UnreadValidity),
         })
         {
             yield return $"{items.Count} {title}";
             foreach (var item in items)
                 yield return "  " + item;
         }
+
+        if (CoderUnread)
+            yield return "Elements.Core Coder<T> was not read: no node has validTypes";
     }
 }
 
@@ -49,6 +55,9 @@ public static class CatalogGenerator
         var names = new EngineTypeNames(install.DataModelAssemblies);
         var reader = new ComponentReader(names);
         var report = new GenerationReport();
+        using var il = new IlReader();
+        var coder = CoderCapabilities.Read(install, il);
+        report.CoderUnread = coder is null;
         var usedTypes = new Dictionary<string, Type>(StringComparer.Ordinal);
         var component = install.RequireType(ComponentType);
         var nodeBinding = install.RequireType(NodeBindingType);
@@ -73,7 +82,7 @@ public static class CatalogGenerator
                     continue;
                 }
 
-                AddUnique(nodes, key, type, () => NodeEntry(type, NodeReader.Read(runtimeType), reader, bindingNames, names, usedTypes), report);
+                AddUnique(nodes, key, type, () => NodeEntry(type, NodeReader.Read(runtimeType, il), reader, bindingNames, names, usedTypes, coder, report), report);
                 continue;
             }
 
@@ -150,10 +159,11 @@ public static class CatalogGenerator
     }
 
     private static JsonObject NodeEntry(Type binding, GeneratedNode node, ComponentReader reader, HashSet<string> bindingNames,
-        EngineTypeNames names, Dictionary<string, Type> usedTypes)
+        EngineTypeNames names, Dictionary<string, Type> usedTypes, CoderCapabilities? coder, GenerationReport report)
     {
         var entry = new JsonObject { ["encoded"] = names.Encoded(binding, withArguments: false) ?? "" };
         AddTypeParameters(entry, binding);
+        AddOverload(entry, binding, node, coder, report);
         AddPorts(entry, "inputs", node.Inputs, names, usedTypes);
         AddPorts(entry, "references", node.References, names, usedTypes);
         AddPorts(entry, "outputs", node.Outputs, names, usedTypes);
@@ -179,6 +189,31 @@ public static class CatalogGenerator
         if (members.Count > 0)
             entry["members"] = members;
         return entry;
+    }
+
+    private static void AddOverload(JsonObject entry, Type binding, GeneratedNode node, CoderCapabilities? coder, GenerationReport report)
+    {
+        if (node.Overload is { } overload)
+            entry["overload"] = overload;
+        var parameters = binding.IsGenericTypeDefinition ? binding.GetGenericArguments() : [];
+        var constraints = new JsonObject();
+        foreach (var (position, constraint) in node.Constraints.Where(pair => pair.Position < parameters.Length))
+            constraints[parameters[position].Name] = constraint;
+        if (constraints.Count > 0)
+            entry["typeConstraints"] = constraints;
+
+        if (node.ValidWhen is null || parameters.Length == 0)
+            return;
+        var valid = node.ValidWhen == NodeReader.Unreadable ? null : coder?.TypesWith(node.ValidWhen);
+        if (valid is null)
+        {
+            report.UnreadValidity.Add($"{binding.FullName}: {node.ValidWhen}");
+            return;
+        }
+
+        // Coder<string> exists, but string is no type argument for an unmanaged parameter.
+        var unmanaged = node.Constraints.Any(pair => pair.Position == 0 && pair.Constraint is "unmanaged" or "struct");
+        entry["validTypes"] = new JsonArray(valid.Where(type => !unmanaged || type != "string").Select(type => (JsonNode)type).ToArray());
     }
 
     private static JsonObject MemberEntry(GeneratedMember member, EngineTypeNames names, Dictionary<string, Type> usedTypes)

@@ -1,0 +1,17 @@
+object Counter as counter {
+  var Counter/Count: int = 0
+  var Counter/Ratio: float = 0
+  var Counter/Name: string = ""
+  slot Display as display {}
+  graph Logic {
+    runs HostUser()
+    let stored = StoredValue<bool>()
+    when ButtonEvents().Pressed {
+      $Counter/Count := $Counter/Ratio
+      $Counter/Ratio := $Counter/Count
+      stored := $Counter/Name
+      @display.Active := $Counter/Count
+    }
+    drive @display.Position = $Counter/Ratio
+  }
+}

@@ -69,6 +69,10 @@ public static class CatalogComparison
             Same(differences, $"node {key} impulseOutputs", string.Join(",", node.ImpulseOutputs), string.Join(",", other.ImpulseOutputs));
             Same(differences, $"node {key} fires", node.Fires?.ToString() ?? "", other.Fires?.ToString() ?? "");
             Same(differences, $"node {key} variable", node.IsVariable, other.IsVariable);
+            Same(differences, $"node {key} overload", node.Overload ?? "", other.Overload ?? "");
+            Same(differences, $"node {key} validTypes", string.Join(",", node.ValidTypes ?? []), string.Join(",", other.ValidTypes ?? []));
+            Same(differences, $"node {key} typeConstraints", string.Join(",", (node.TypeConstraints ?? new Dictionary<string, string>()).Select(pair => $"{pair.Key}:{pair.Value}")),
+                string.Join(",", (other.TypeConstraints ?? new Dictionary<string, string>()).Select(pair => $"{pair.Key}:{pair.Value}")));
         }
 
         return differences;

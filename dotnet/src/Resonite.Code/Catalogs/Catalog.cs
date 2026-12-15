@@ -53,7 +53,10 @@ public sealed record CatalogNode(
     IReadOnlyList<string> Operations,
     IReadOnlyList<string> ImpulseOutputs,
     RunnerBinding? Fires,
-    bool IsVariable);
+    bool IsVariable,
+    string? Overload = null,
+    IReadOnlyList<string>? ValidTypes = null,
+    IReadOnlyDictionary<string, string>? TypeConstraints = null);
 
 public sealed class CatalogException(string message) : Exception(message);
 
@@ -134,7 +137,9 @@ public sealed class Catalog
             if (entry["fires"] is JsonObject firesEntry)
                 fires = new RunnerBinding(Text(firesEntry, "by", key), Text(firesEntry, "runner", key));
             nodes[key] = new CatalogNode(key, entry["encoded"]?.GetValue<string>() ?? "", parameters, Ports(entry, "inputs"), Ports(entry, "references"), Ports(entry, "outputs"),
-                Strings(entry, "operations"), Strings(entry, "impulseOutputs"), fires, entry["variable"]?.GetValue<bool>() ?? false);
+                Strings(entry, "operations"), Strings(entry, "impulseOutputs"), fires, entry["variable"]?.GetValue<bool>() ?? false,
+                entry["overload"]?.GetValue<string>(), entry["validTypes"] is null ? null : Strings(entry, "validTypes"),
+                entry["typeConstraints"] is null ? null : Ports(entry, "typeConstraints"));
         }
 
         return new Catalog(root["engineVersion"]?.GetValue<string>() ?? "", types, components, nodes);
@@ -149,6 +154,12 @@ public sealed class Catalog
     public CatalogComponent? FindComponent(string name, int argumentCount) => FindGeneric(Components, name, argumentCount, component => component.TypeParameters.Count);
 
     public CatalogNode? FindNode(string name, int argumentCount) => FindGeneric(Nodes, name, argumentCount, node => node.TypeParameters.Count);
+
+    private ILookup<string, CatalogNode>? _overloads;
+
+    // The nodes of one overload group (NodeOverloadAttribute), which an operator is resolved among.
+    public IEnumerable<CatalogNode> NodesInOverload(string group) =>
+        (_overloads ??= Nodes.Values.Where(node => node.Overload is not null).ToLookup(node => node.Overload!, StringComparer.Ordinal))[group];
 
     public CatalogType? FindType(string name) => Types.GetValueOrDefault(name);
 

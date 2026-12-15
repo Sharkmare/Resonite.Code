@@ -89,6 +89,7 @@ public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITe
     [InlineData("\"OnTrue\",\n        \"OnFalse\"", "\"OnFalse\",\n        \"OnTrue\"", "node If impulseOutputs")]
     [InlineData("\"Trigger\",\n        \"StaticTrigger\",", "\"StaticTrigger\",\n        \"Trigger\",", "type ColliderType values")]
     [InlineData("\"runner\": \"UpdatingUser\"", "\"runner\": \"OnlyForUser\"", "node SecondsTimer fires")]
+    [InlineData("\"overload\": \"Engine.Math.SmoothLerp\",\n      \"validTypes\": [\n        \"float\",", "\"overload\": \"Engine.Math.SmoothLerp\",\n      \"validTypes\": [\n        \"bool\",", "node ValueSmoothLerp<T> validTypes")]
     public void ADisagreementIsReported(string original, string changed, string expected)
     {
         var text = File.ReadAllText(RepositoryPaths.TestCatalogPath).ReplaceLineEndings("\n");

@@ -43,6 +43,10 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
         foreach (var item in items)
             Collect(item);
 
+        // Lets first, so an expression that reads a let finds its type whatever the order of the text.
+        foreach (var let in items.OfType<LetItem>())
+            CheckExpression(let.Value);
+
         foreach (var item in items)
         {
             switch (item)
@@ -53,9 +57,6 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
                     break;
                 case InputItem { Default: { } value }:
                     CheckExpression(value);
-                    break;
-                case LetItem let:
-                    CheckExpression(let.Value);
                     break;
                 case OutputItem { Value: { } value }:
                     CheckExpression(value);
@@ -93,6 +94,7 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
                 Define(let.Name, new NameEntry(NameKind.Let, let.Position, let.Value, null));
                 break;
             case InputItem input when !_isModule:
+                RecordInputType(input);
                 if (input.IsImpulse)
                     findings.Error(FindingCodes.UnknownPort, input.Position, "an impulse input belongs to a module; a graph is fired by its entry nodes");
                 else if (!_graphInputs.TryAdd(input.Name, input))
@@ -103,6 +105,7 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
                     findings.Error(FindingCodes.NameTwice, input.Position, $"the name {input.Name} is defined twice");
                 break;
             case InputItem input:
+                RecordInputType(input);
                 Define(input.Name, new NameEntry(NameKind.ModuleInput, input.Position, null, null));
                 break;
             case OutputItem output:
@@ -227,20 +230,26 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
 
     private void CheckWrite(WriteStep write)
     {
+        string? targetType = null;
         switch (write.Target)
         {
             case VariableExpression variable:
                 CheckExpression(variable);
+                targetType = TypeOf(variable);
                 break;
             case ReferenceExpression { Members.Count: > 0 } field:
                 if (ResolveReference(field) is { IsMember: false })
                     findings.Error(FindingCodes.WriteTarget, write.Position, $"{field} is not a field");
+                else
+                    targetType = TypeOf(field);
                 break;
             case NameExpression name when _names.TryGetValue(name.Name, out var entry):
                 _usedNames.Add(name.Name);
                 var callable = entry.Value is not null ? ResolveCallable(entry.Value) : null;
                 if (callable?.Node is not { IsVariable: true })
                     findings.Error(FindingCodes.WriteTarget, write.Position, $"{name.Name} is not a store: a write takes a variable ($Path), a field (@id.Member) or a named StoredValue, LocalValue or other variable node");
+                else
+                    targetType = TypeOf(name);
                 break;
             case NameExpression name:
                 findings.Error(FindingCodes.UndefinedName, name.Position, $"{name.Name} is not defined in this graph");
@@ -251,7 +260,16 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
         }
 
         CheckExpression(write.Value);
+        CheckAssignable(write.Value, targetType, write.Value.Position, $"the write to {Describe(write.Target)}");
     }
+
+    private static string Describe(Expression target) => target switch
+    {
+        VariableExpression variable => "$" + variable.Path,
+        ReferenceExpression reference => reference.ToString(),
+        NameExpression name => name.Name,
+        _ => "the target",
+    };
 
     private void CheckFire(FireStep fire)
     {
@@ -278,6 +296,8 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
         else if (ResolveReference(drive.Target) is not null)
             owner?.RecordDrive(drive.Target, drive.Position);
         CheckExpression(drive.Value);
+        if (drive.Target.Members.Count > 0)
+            CheckAssignable(drive.Value, TypeOf(drive.Target), drive.Value.Position, $"the drive of {drive.Target}");
     }
 
     private void CheckExpression(Expression expression)
@@ -309,15 +329,18 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
                 return;
             case UnaryExpression unary:
                 CheckExpression(unary.Operand);
+                ResolveOperator(unary);
                 return;
             case BinaryExpression binary:
                 CheckExpression(binary.Left);
                 CheckExpression(binary.Right);
+                ResolveOperator(binary);
                 return;
             case ConditionalExpression conditional:
                 CheckExpression(conditional.Condition);
                 CheckExpression(conditional.WhenTrue);
                 CheckExpression(conditional.WhenFalse);
+                ResolveOperator(conditional);
                 return;
             case ListExpression list:
                 foreach (var item in list.Items)
@@ -425,6 +448,8 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
             }
 
             CheckExpression(argument.Value);
+            if (node.Inputs.ContainsKey(argument.Name))
+                CheckAssignable(argument.Value, portType, argument.Position, $"{TypeText.Format(typeName)}.{argument.Name}");
         }
 
         if (node.Fires is { } fires && call.Arguments.All(argument => argument.Name != fires.Port))
@@ -457,6 +482,13 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
     }
 
     private ResolvedReference? ResolveReference(ReferenceExpression reference)
+    {
+        if (_references.TryGetValue(reference, out var known))
+            return known;
+        return _references[reference] = ResolveReferenceOnce(reference);
+    }
+
+    private ResolvedReference? ResolveReferenceOnce(ReferenceExpression reference)
     {
         if (_graphInputs.ContainsKey(reference.Id))
         {

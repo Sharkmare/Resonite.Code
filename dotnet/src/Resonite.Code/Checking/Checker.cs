@@ -43,7 +43,7 @@ public static class Checker
             new GraphChecker(catalog, findings, modules, null).CheckModule(module);
 
         var ordered = findings.Items.OrderBy(finding => finding.Position.Line).ThenBy(finding => finding.Position.Column).ToList();
-        return new CheckResult(file, ordered, objects);
+        return new CheckResult(file, ordered, objects, findings.Operators);
     }
 
     public static bool IsValidVariableName(string name)
@@ -111,9 +111,12 @@ public static class Checker
     }
 }
 
+// What checking one file produces, shared by every checker of it: the findings, and each operator resolved to its node.
 internal sealed class FindingList
 {
     public List<Finding> Items { get; } = [];
+
+    public Dictionary<Expression, ResolvedOperator> Operators { get; } = new(ReferenceEqualityComparer.Instance);
 
     public void Error(string code, SourcePosition position, string message) => Items.Add(new Finding(code, Severity.Error, position, message));
 

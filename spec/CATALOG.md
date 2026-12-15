@@ -77,6 +77,9 @@ A reference `target` is checked when it is `Slot`, `User`, `IField<T>` or `IValu
 | `impulseOutputs` | Impulse outputs, in order. |
 | `fires` | For a node that fires by itself: `{ "by": "change" | "update", "runner": "<port>" }`, the port that names whose client runs it. |
 | `variable` | `true` for a node that holds a value a write can target: it implements `IVariable<C, T>` (`StoredValue<T>`, `LocalValue<T>`, the data model stores). |
+| `overload` | The overload group of the runtime node's `NodeOverloadAttribute` (`Core.Operators.Add`), which an operator is resolved among. |
+| `typeConstraints` | Type parameter to `unmanaged`, `struct` or `class`, the constraints the overload search tests. |
+| `validTypes` | For a generic node whose `IsValidGenericType` is one `Coder<T>` capability (`ValueAdd<T>`: `Coder<T>.SupportsAddSub`), the type arguments that have it, read from the `Coder<T>` static constructor in `Elements.Core`. |
 | `members` | The node component's own members that are not ports, as for a component: `Value` of `ValueInput<T>`. |
 | `inputLists`, `outputLists` | Ports that take any number of connections (`InputList`, `OutputList`), name to element type. Version 1 of the language does not write them. |
 | `impulseLists`, `operationLists`, `referenceLists` | The same for impulse outputs, operations and global references, by name. |
@@ -91,4 +94,6 @@ resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
 
 The generator opens the install at `--resonite`, else at the `RESONITE_PATH` environment variable, else at Steam's default folder, and loads every assembly the engine treats as a data model assembly (`DataModelAssemblyAttribute`) as metadata: no engine code runs. Every concrete component goes into `components`, every ProtoFlux node component into `nodes`, and every type a member or port names into `types`. `engineVersion` is the install's `Build.version`.
 
-On standard error it reports what it could not place: a name two types share (the first, in order of full name, keeps it), a type the engine does not encode (written with an empty `encoded`), a member of no known kind and a node with no runtime type. For the build of 2026.12.15.39 that is 41 shared names and 9 unencoded types, out of 1640 components, 6387 nodes and 693 types.
+On standard error it reports what it could not place: a name two types share (the first, in order of full name, keeps it), a type the engine does not encode (written with an empty `encoded`), a member of no known kind, a node with no runtime type, and a generic node whose `IsValidGenericType` is more than one `Coder<T>` capability (written without `validTypes`). For the build of 2026.12.15.39 that is 41 shared names, 9 unencoded types and 61 validity rules not read, out of 1640 components, 6387 nodes and 693 types; 1943 nodes carry an `overload`.
+
+`validTypes` is read from IL: the `Coder<T>` static constructor is a switch on `typeof(T).Name`, each case setting the delegates (`_add`, `_sub`) a capability getter tests (`SupportsAddSub` is `_add != null && _sub != null`).
