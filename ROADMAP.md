@@ -13,6 +13,8 @@ Generate a catalog from a Resonite install, so the checker can be used on any bu
 
 Give every expression in a graph its type, and resolve each operator to the engine node for its operands (`ValueAdd<float>`, `Mul_Float3_Float`, `ConcatenateString`). Finished when the checker refuses a port given a value of another type, a write of the wrong type, and an operator with no node for its operands, each with a fixture.
 
+With every node known, a graph's statements become a `FluxGraph` (each node's panel size from its catalog ports, each wire's kind from the port it serves), which `GraphLayout` lays out.
+
 ## Remaining member kinds
 
 Write delegates, dictionaries, structured list items, `SyncArray` members and type members, which version 1 refuses as `unsupported-member`.

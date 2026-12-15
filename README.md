@@ -49,6 +49,28 @@ dotnet run --project dotnet/src/Resonite.Code.Cli -- check examples/sliding_door
 
 The checker needs a catalog of the engine build the object is for. This repository ships none: a catalog describes the engine, and is generated from a Resonite install (planned, see [ROADMAP.md](ROADMAP.md)). [fixtures/catalog/test-catalog.json](fixtures/catalog/test-catalog.json) is a small hand-written catalog for the tests, read from the decompiled engine of the build it names.
 
+## Laying out graphs
+
+A graph built from text has no positions, and a graph nobody can follow in the world is unfinished. `Resonite.Code.Layout` places the nodes of a ProtoFlux graph to be read, with a column layout ported from our internal EX0Link mod:
+
+- a statement is a band, the bands follow each other downwards, and the node an impulse fires stands one column right of the node that fires it
+- what a node reads stands one column left, stacked in port order; a source read from several places stands behind the plane beside its first reader
+- a value read far from the action that makes it comes in front of the plane; a fan of such readers sends the action behind it instead
+- a graph taller than wide wraps into blocks of columns side by side, a roughly square page
+- every node is sized as the engine draws its panel, and stands flush with its column's right edge
+
+Two options decide what the layout may add to the graph:
+
+- `Relays` (on by default): a wire that would still pass through a node in the reading plane gets a relay in front of the plane, halfway along it, typed from the port it serves (`ValueRelay<T>`, `ObjectRelay<T>`, `CallRelay`, `AsyncCallRelay`, `ContinuationRelay`). A wire no relay fits keeps its wire and is listed.
+- `Inputs`: `Split` (the default) copies a constant, a field source or a small tree of function nodes over them once per further reader, so each reader has its own and no wire fans across the graph; `Shared` keeps one source for every reader, for the smaller node count. A copy is never made of a node with state, a node in an impulse chain or a node a drive targets.
+
+```csharp
+var result = GraphLayout.LayOut(graph, new LayoutOptions { Relays = true, Inputs = InputSources.Shared });
+// result.Positions: node id to (x, y, z) in metres; result.Graph: the graph with its copies and relays
+```
+
+The layout takes a graph of nodes and wires (`FluxGraph`). Turning a graph written in Resonite Code into engine nodes is planned (see [ROADMAP.md](ROADMAP.md)).
+
 ## Layout
 
 | Path | Contents |

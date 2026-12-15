@@ -6,7 +6,7 @@
 |---|---|
 | `spec/LANGUAGE.md` | The language: what a file may say and what each construct means in the engine. |
 | `spec/CATALOG.md` | The catalog format: the engine's types, components and nodes, as the checker reads them. |
-| `dotnet/src/Resonite.Code` | The .NET reference library: syntax, catalogs, checking. |
+| `dotnet/src/Resonite.Code` | The .NET reference library: syntax, catalogs, checking, graph layout. |
 | `dotnet/src/Resonite.Code.Cli` | The `resonite-code` command line. |
 | `dotnet/tests/Resonite.Code.Tests` | Unit tests, the conformance fixture runner and the command line tests. |
 | `fixtures/check/` | One `.rcode` file per case and the findings (`code`, `line`) the checker must give for it. Every language implementation runs these. |
@@ -22,7 +22,8 @@ Code in one layer only calls the layers below it.
 1. **Syntax** (`Syntax/`): the lexer, the syntax tree and the parser. It knows nothing of the engine. A file that does not parse stops here with one `syntax` finding.
 2. **Catalogs** (`Catalogs/`): reads a catalog file and binds a component's type parameters to a text's type arguments. It knows nothing of the syntax beyond type names.
 3. **Checking** (`Checking/`): holds a parsed file to a catalog. `ObjectChecker` collects each object's slots, components and ids, then checks members and references once every id is known; `GraphChecker` checks a graph or module against the nodes and the object around it. The result is the findings and, for each object, an `ObjectModel`: the slot tree with every component bound to its catalog entry and every member value checked, which is what a writer such as Resonite.Objects consumes.
-4. **Command line** (`Resonite.Code.Cli`).
+4. **Graph layout** (`Layout/`): places the nodes of a ProtoFlux graph to be read. It takes a `FluxGraph` of nodes, panel sizes and wires and knows nothing of the syntax. `SourceCopies` splits a source read by several ports, `ColumnLayout` places the nodes, and `GraphLayout` puts relays on the wires that still pass through a node and lays the graph out again with them. It is ported from our internal EX0Link mod.
+5. **Command line** (`Resonite.Code.Cli`).
 
 ## Sources
 
