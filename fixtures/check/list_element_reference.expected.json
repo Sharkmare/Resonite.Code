@@ -2,10 +2,6 @@
   "findings": [
     {
       "code": "undefined-reference",
-      "line": 4
-    },
-    {
-      "code": "undefined-reference",
       "line": 5
     },
     {
@@ -17,12 +13,16 @@
       "line": 7
     },
     {
-      "code": "reference-type",
+      "code": "undefined-reference",
       "line": 8
     },
     {
-      "code": "drive-conflict",
+      "code": "reference-type",
       "line": 9
+    },
+    {
+      "code": "drive-conflict",
+      "line": 10
     }
   ]
 }

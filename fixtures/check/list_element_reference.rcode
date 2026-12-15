@@ -1,4 +1,5 @@
 object Tabs {
+  RectTransform
   Button as tab { ColorDrivers = [{ NormalColor = colorX(1, 1, 1, 1, sRGB) }] }
   BooleanValueDriver<colorX> { TargetField = @tab.ColorDrivers[0].NormalColor }
   BooleanValueDriver<colorX> { TargetField = @tab.ColorDrivers[1].NormalColor }

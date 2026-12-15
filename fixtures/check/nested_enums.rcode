@@ -1,4 +1,5 @@
 object Panel as panel {
+  RectTransform
   Button { ColorDrivers = [{ TintColorMode = Direct }] }
   PointClusterMesh { Colors = PerParticle }
   Button { ColorDrivers = [{ TintColorMode = PerParticle }] }

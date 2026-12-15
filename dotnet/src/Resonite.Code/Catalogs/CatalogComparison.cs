@@ -36,6 +36,7 @@ public static class CatalogComparison
             Same(differences, $"component {key} typeConstraints", Constraints(component.TypeConstraints), Constraints(other.TypeConstraints));
             Same(differences, $"component {key} validTypes", string.Join(",", component.ValidTypes ?? []), string.Join(",", other.ValidTypes ?? []));
             Same(differences, $"component {key} validWhen", component.ValidWhen ?? "", other.ValidWhen ?? "");
+            Same(differences, $"component {key} attaches", Attaches(component), Attaches(other));
             foreach (var implemented in component.Implements.Where(implemented => !other.Implements.Contains(implemented)))
                 differences.Add($"component {key} implements {implemented}: the engine's does not");
             foreach (var (name, member) in component.Members)
@@ -121,4 +122,7 @@ public static class CatalogComparison
         if (!EqualityComparer<T>.Default.Equals(partial, full))
             differences.Add($"{label}: {partial} against the engine's {full}");
     }
+
+    private static string Attaches(CatalogComponent component) =>
+        string.Join(", ", (component.Attaches ?? []).Select(attached => $"{attached.Component} {attached.When}"));
 }

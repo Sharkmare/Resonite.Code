@@ -44,6 +44,7 @@ A value type's literal shape follows from its name: `float3` takes `float3(x, y,
 | `implements` | The interfaces and base types a reference may ask for: `IAssetProvider<Mesh>`, `IButton`. |
 | `members` | Every member, by the name the engine saves it under (the field name, or its `NameOverride`, with a trailing `_Field` dropped: `WorkerInitializer`). |
 | `complete` | `true` when `members` lists every member. A generated catalog marks every component complete. |
+| `attaches` | The components the engine adds to the component's own slot when it attaches it, each `{ "component": name, "when": ... }`: `missing` (added unless the slot has one, `GetComponentOrAttach`), `always` (`AttachComponent`) or `conditional` (behind a condition, a filter, or a lambda that may run later). The generator reads it from the IL of `OnAttach`, `OnAwake` and `OnStart`, following `base` calls and the component's own methods; a lifecycle override that does not call `base` drops what its base would add. |
 
 `componentBase.members` are the members every component has (`persistent`, `UpdateOrder`, `Enabled`, from `ComponentBase<C>`). They are merged into each component's members.
 

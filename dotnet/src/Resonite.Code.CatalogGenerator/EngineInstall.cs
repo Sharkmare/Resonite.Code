@@ -86,6 +86,9 @@ public sealed class EngineInstall : IDisposable
         return null;
     }
 
+    /// <summary>FindType, then the runtime's own core library, for the primitives a signature names.</summary>
+    public Type? ResolveType(string fullName) => FindType(fullName) ?? context.CoreAssembly?.GetType(fullName);
+
     public Type RequireType(string fullName) => FindType(fullName) ?? throw new EngineInstallException($"the install has no type {fullName}");
 
     public void Dispose() => context.Dispose();

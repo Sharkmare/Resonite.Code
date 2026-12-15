@@ -99,6 +99,25 @@ public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITe
     }
 
     [Fact]
+    public void WhatALifecycleMethodAddsToItsOwnSlotIsReadWithWhen()
+    {
+        if (generated.Missing(output))
+            return;
+        var catalog = generated.Catalog!;
+        string Attaches(string component) =>
+            string.Join(", ", (catalog.Components[component].Attaches ?? []).Select(attached => $"{attached.Component} {attached.When}"));
+        Assert.Equal("RectTransform missing", Attaches("Button"));
+        Assert.Contains("BoxCollider always", Attaches("Canvas"));
+        Assert.Contains("Image conditional", Attaches("Mask"));
+        Assert.Equal("Skybox conditional, GradientSkyMaterial conditional", Attaches("ColorSky"));
+        Assert.Contains("AtlasInfo conditional", Attaches("BillboardBrushTool"));
+        Assert.Contains("Grabbable missing", Attaches("BillboardBrushTool"));
+        Assert.Equal("", Attaches("UserspacePointer"));
+        Assert.Equal("", Attaches("RectTransform"));
+        output.WriteLine($"{catalog.Components.Values.Count(component => component.Attaches is { Count: > 0 })} components add to their own slot");
+    }
+
+    [Fact]
     public void ANameTwoTypesWouldShareIsReportedAndTheFirstKept()
     {
         var used = new CatalogGenerator.UsedTypes();
@@ -134,6 +153,7 @@ public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITe
     [InlineData("\"AcceptPhysicalTouch\": {\n          \"kind\": \"field\",\n          \"type\": \"bool\"\n        },\n        \"Pressed\": {\n          \"kind\": \"delegate\",\n          \"type\": \"ButtonEventHandler\",\n          \"signature\": \"(IButton,ButtonEventData)\"", "\"AcceptPhysicalTouch\": {\n          \"kind\": \"field\",\n          \"type\": \"bool\"\n        },\n        \"Pressed\": {\n          \"kind\": \"delegate\",\n          \"type\": \"ButtonEventHandler\",\n          \"signature\": \"(IButton)\"", "component TouchButton member Pressed")]
     [InlineData("\"keyType\": \"BodyNode\"", "\"keyType\": \"Slot\"", "component BipedRig member Bones")]
     [InlineData("\"Position\": {\n          \"kind\": \"field\",\n          \"type\": \"float\"\n        },\n        \"Value\": {\n          \"kind\": \"field\",\n          \"type\": \"T\"", "\"Position\": {\n          \"kind\": \"field\",\n          \"type\": \"double\"\n        },\n        \"Value\": {\n          \"kind\": \"field\",\n          \"type\": \"T\"", "syncObject ValueGradientDriver.Point<T> member Position")]
+    [InlineData("\"component\": \"BoxCollider\",\n          \"when\": \"always\"", "\"component\": \"BoxCollider\",\n          \"when\": \"missing\"", "component Canvas attaches")]
     public void ADisagreementIsReported(string original, string changed, string expected)
     {
         var text = File.ReadAllText(RepositoryPaths.TestCatalogPath).ReplaceLineEndings("\n");

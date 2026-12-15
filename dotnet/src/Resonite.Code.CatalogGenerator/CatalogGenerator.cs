@@ -59,6 +59,7 @@ public static class CatalogGenerator
         var report = new GenerationReport();
         using var il = new IlReader();
         var coder = CoderCapabilities.Read(install, il);
+        var attaches = new AttachReader(il, install.ResolveType);
         report.CoderUnread = coder is null;
         var usedTypes = new UsedTypes();
         var writer = new MemberWriter(names, reader, usedTypes);
@@ -89,7 +90,7 @@ public static class CatalogGenerator
                 continue;
             }
 
-            AddUnique(components, key, type, () => ComponentEntry(type, reader, baseNames, shared, names, usedTypes, writer, il, coder, report), report);
+            AddUnique(components, key, type, () => ComponentEntry(type, reader, baseNames, shared, names, usedTypes, writer, il, attaches, coder, report), report);
         }
 
         var baseEntry = new JsonObject();
@@ -125,7 +126,7 @@ public static class CatalogGenerator
         catalog.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n";
 
     private static JsonObject ComponentEntry(Type type, ComponentReader reader, HashSet<string> baseNames, HashSet<string> shared,
-        EngineTypeNames names, UsedTypes usedTypes, MemberWriter writer, IlReader il, CoderCapabilities? coder, GenerationReport report)
+        EngineTypeNames names, UsedTypes usedTypes, MemberWriter writer, IlReader il, AttachReader attaches, CoderCapabilities? coder, GenerationReport report)
     {
         var entry = new JsonObject { ["encoded"] = names.Encoded(type, withArguments: false) ?? "" };
         AddTypeParameters(entry, type, inherited: type.DeclaringType is { IsGenericType: true });
@@ -151,6 +152,11 @@ public static class CatalogGenerator
         entry["complete"] = true;
         if (writer.Methods(type) is { Count: > 0 } methods)
             entry["methods"] = methods;
+        var added = attaches.Read(type);
+        if (added.Count > 0)
+            entry["attaches"] = new JsonArray(added
+                .Select(attached => (JsonNode)new JsonObject { ["component"] = names.Text(attached.Component), ["when"] = attached.When })
+                .ToArray());
         return entry;
     }
 

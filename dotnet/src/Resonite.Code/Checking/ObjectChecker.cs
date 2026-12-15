@@ -29,6 +29,7 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
             CheckMember(component, assignment);
         foreach (var graph in _graphs)
             new GraphChecker(catalog, findings, modules, this).CheckGraph(graph);
+        CheckEngineAdditions(root);
 
         foreach (var element in _model.Elements.Values.OfType<ExternalElement>())
             if (!_usedIds.Contains(element.Id))
@@ -245,6 +246,51 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
             }
         }
     }
+
+    /// <summary>Warns of components the engine adds on attach, which the slot holds though the text omits them.</summary>
+    private void CheckEngineAdditions(ObjectSlot slot)
+    {
+        for (var index = 0; index < slot.Components.Count; index++)
+        {
+            var component = slot.Components[index];
+            if (component.Binding is not { Definition.Attaches: { } attaches } binding)
+                continue;
+            var name = binding.DisplayName;
+            foreach (var attach in attaches)
+            {
+                var added = binding.Substitute(attach.Component)!;
+                var before = slot.Components.Take(index).Any(other => Provides(other, added));
+                var after = slot.Components.Skip(index + 1).Any(other => Provides(other, added));
+                switch (attach.When)
+                {
+                    case "missing" when !before && after:
+                        findings.Warning(FindingCodes.EngineAdds, component.Position,
+                            $"the engine adds {Article(added)} when it attaches {name}, so the {added} written after it is a second one; write it before {name}");
+                        break;
+                    case "missing" when !before:
+                        findings.Warning(FindingCodes.EngineAdds, component.Position,
+                            $"the engine adds {Article(added)} to this slot when it attaches {name}; write {added} before {name} so the text holds what the slot will");
+                        break;
+                    case "always":
+                        findings.Warning(FindingCodes.EngineAdds, component.Position,
+                            $"the engine adds {Article(added)} of its own to this slot when it attaches {name}, so the slot holds one {added} more than the text writes");
+                        break;
+                    case "conditional" when !before && !after:
+                        findings.Warning(FindingCodes.EngineAdds, component.Position,
+                            $"the engine may add {Article(added)} to this slot when it attaches {name}, on a condition it checks then");
+                        break;
+                }
+            }
+        }
+
+        foreach (var child in slot.Children)
+            CheckEngineAdditions(child);
+    }
+
+    private static string Article(string name) => ("AEIOU".Contains(name[0]) ? "an " : "a ") + name;
+
+    private static bool Provides(ObjectComponent component, string type) =>
+        component.Binding is { } binding && binding.Implements(type);
 
     private void CheckProperty(PropertyItem property)
     {

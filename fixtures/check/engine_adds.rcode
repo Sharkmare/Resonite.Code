@@ -1,0 +1,21 @@
+object Panels {
+  slot Written {
+    RectTransform
+    Button
+  }
+  slot Missing {
+    Button
+  }
+  slot After {
+    Button
+    RectTransform
+  }
+  slot Always {
+    RectTransform
+    Canvas
+  }
+  slot Maybe {
+    RectTransform
+    Mask
+  }
+}

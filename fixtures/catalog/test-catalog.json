@@ -1197,7 +1197,13 @@
           "signature": "(IButton,ButtonEventData)"
         }
       },
-      "complete": true
+      "complete": true,
+      "attaches": [
+        {
+          "component": "RectTransform",
+          "when": "missing"
+        }
+      ]
     },
     "BooleanValueDriver<T>": {
       "encoded": "[FrooxEngine]FrooxEngine.BooleanValueDriver",
@@ -1472,6 +1478,162 @@
           "(IButton,ButtonEventData)"
         ]
       }
+    },
+    "RectTransform": {
+      "encoded": "[FrooxEngine]FrooxEngine.UIX.RectTransform",
+      "version": 1,
+      "implements": [
+        "ICustomInspector"
+      ],
+      "members": {
+        "AnchorMin": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "AnchorMax": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "OffsetMin": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "OffsetMax": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "Pivot": {
+          "kind": "field",
+          "type": "float2"
+        }
+      },
+      "complete": true
+    },
+    "Canvas": {
+      "encoded": "[FrooxEngine]FrooxEngine.UIX.Canvas",
+      "version": 2,
+      "implements": [
+        "IAxisActionReceiver",
+        "IBounded",
+        "IContextMenuActionReceiver",
+        "IInteractionTarget",
+        "ILaserInteractionModifier",
+        "IRenderable",
+        "ISecondaryActionReceiver",
+        "ITouchGrabbable",
+        "ITouchable",
+        "IUIInterface"
+      ],
+      "members": {
+        "Size": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "EditModeOnly": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "AcceptRemoteTouch": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "AcceptPhysicalTouch": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "AcceptExistingTouch": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "HighPriorityIntegration": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "IgnoreTouchesFromBehind": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "BlockAllInteractions": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "LaserPassThrough": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "PixelScale": {
+          "kind": "field",
+          "type": "float"
+        },
+        "UnitScale": {
+          "kind": "field",
+          "type": "float"
+        },
+        "_rootRect": {
+          "kind": "reference",
+          "target": "RectTransform"
+        },
+        "Collider": {
+          "kind": "reference",
+          "target": "BoxCollider"
+        },
+        "DefaultCulling": {
+          "kind": "field",
+          "type": "Culling"
+        },
+        "_colliderSize": {
+          "kind": "drive",
+          "type": "float3"
+        },
+        "_colliderOffset": {
+          "kind": "drive",
+          "type": "float3"
+        },
+        "StartingOffset": {
+          "kind": "field",
+          "type": "int"
+        },
+        "StartingMaskDepth": {
+          "kind": "field",
+          "type": "int"
+        }
+      },
+      "complete": true,
+      "attaches": [
+        {
+          "component": "RectTransform",
+          "when": "missing"
+        },
+        {
+          "component": "BoxCollider",
+          "when": "always"
+        }
+      ]
+    },
+    "Mask": {
+      "encoded": "[FrooxEngine]FrooxEngine.UIX.Mask",
+      "implements": [
+        "IUIComputeComponent",
+        "UIComponent",
+        "UIComputeComponent"
+      ],
+      "members": {
+        "ShowMaskGraphic": {
+          "kind": "field",
+          "type": "bool"
+        }
+      },
+      "complete": true,
+      "attaches": [
+        {
+          "component": "RectTransform",
+          "when": "missing"
+        },
+        {
+          "component": "Image",
+          "when": "conditional"
+        }
+      ]
     }
   },
   "nodes": {

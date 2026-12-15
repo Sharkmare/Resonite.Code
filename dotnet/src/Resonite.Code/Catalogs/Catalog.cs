@@ -50,6 +50,9 @@ public sealed record CatalogMember(string Name, MemberKind Kind, string? Type, s
 /// <summary>A structure of members inside a component (SyncObject): a UserRef, a gradient point, a blendshape entry.</summary>
 public sealed record CatalogSyncObject(string Name, IReadOnlyList<string> TypeParameters, IReadOnlyDictionary<string, CatalogMember> Members);
 
+/// <summary>A component the engine adds to the slot of a component it attaches, as When says.</summary>
+public sealed record CatalogAttach(string Component, string When);
+
 public sealed record CatalogComponent(
     string Name,
     string Encoded,
@@ -61,7 +64,8 @@ public sealed record CatalogComponent(
     IReadOnlyDictionary<string, IReadOnlyList<string>>? Methods = null,
     IReadOnlyDictionary<string, string>? TypeConstraints = null,
     IReadOnlyList<string>? ValidTypes = null,
-    string? ValidWhen = null);
+    string? ValidWhen = null,
+    IReadOnlyList<CatalogAttach>? Attaches = null);
 
 public sealed record RunnerBinding(string By, string Port);
 
@@ -191,7 +195,7 @@ public sealed class Catalog
             CheckKey(key, parameters);
             components[key] = new CatalogComponent(key, Text(entry, "encoded", key), parameters, entry["version"]?.GetValue<int>() ?? 0, Strings(entry, "implements"), members,
                 entry["complete"]?.GetValue<bool>() ?? false, Methods(entry), entry["typeConstraints"] is null ? null : Ports(entry, "typeConstraints"),
-                entry["validTypes"] is null ? null : Strings(entry, "validTypes"), entry["validWhen"]?.GetValue<string>());
+                entry["validTypes"] is null ? null : Strings(entry, "validTypes"), entry["validWhen"]?.GetValue<string>(), Attaches(entry));
         }
 
         var nodes = new Dictionary<string, CatalogNode>(StringComparer.Ordinal);
@@ -336,6 +340,11 @@ public sealed class Catalog
 
     private static string Text(JsonObject entry, string key, string owner) =>
         entry[key]?.GetValue<string>() ?? throw new CatalogException($"{owner} has no {key}");
+
+    private static IReadOnlyList<CatalogAttach>? Attaches(JsonObject entry) =>
+        entry["attaches"] is JsonArray array
+            ? array.OfType<JsonObject>().Select(item => new CatalogAttach(item["component"]!.GetValue<string>(), item["when"]!.GetValue<string>())).ToList()
+            : null;
 
     private static IReadOnlyList<string> Strings(JsonObject entry, string key) =>
         entry[key] is JsonArray array ? array.Select(item => item!.GetValue<string>()).ToList() : [];

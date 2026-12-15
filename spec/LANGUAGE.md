@@ -346,6 +346,7 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 | `delegate-target` | error | A delegate given a method the component does not have, one whose parameters are not the delegate's, or something other than a component. |
 | `unknown-operator` | error | An operator whose overload group has no node that takes its operands' types. |
 | `type-argument` | error, warning | A component or node given a type argument its constraint (`ValueEquals<Slot>`: `unmanaged`) or its `validWhen` (`ValueField<Slot>`) refuses: an error. An object generic given a value type its value twin takes (`ObjectEquals<int>`): a warning. Each names the twin that takes the argument as `close:`. |
+| `engine-adds` | warning | A slot will hold a component the text leaves out, because the engine adds it when it attaches another (the component's `attaches` in the catalog). For one added when missing (`Button` adds a `RectTransform`): written before the component, no finding; left out, or written after it (then a second one), a warning. For one always added (`Canvas` adds its own `BoxCollider`), and one added on a condition the engine checks then (`Mask` adds an `Image` when the slot has no graphic), a warning naming it. |
 
 ## Grammar
 
