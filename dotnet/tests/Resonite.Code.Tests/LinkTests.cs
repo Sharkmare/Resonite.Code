@@ -1,0 +1,263 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.Json.Nodes;
+using Resonite.Code.Catalogs;
+using Resonite.Code.Checking;
+using Resonite.Code.Cli;
+using Resonite.Code.Link;
+using Xunit.Abstractions;
+
+namespace Resonite.Code.Tests;
+
+// The UDP announce port is one per machine, so the tests that listen on it do not run beside each other.
+[CollectionDefinition(nameof(AnnouncePort), DisableParallelization = true)]
+public sealed class AnnouncePort;
+
+[Collection(nameof(AnnouncePort))]
+public sealed class LinkTests(ITestOutputHelper output)
+{
+    private static readonly string RoundTripPath = Path.Combine(RepositoryPaths.Root, "fixtures", "link", "round_trip.rcode");
+
+    private static Catalog TestCatalog => Catalog.Load(RepositoryPaths.TestCatalogPath);
+
+    private static ObjectModel Checked(string text, Catalog catalog)
+    {
+        var result = Checker.Check(text, catalog);
+        Assert.False(result.HasErrors, string.Join("\n", result.Findings));
+        return Assert.Single(result.Objects);
+    }
+
+    [Fact]
+    public async Task AnnouncedSessionIsHeardWithItsPort()
+    {
+        using var announcer = new Announcer("Link Test World", "link-test-session", 43210);
+        var sessions = await SessionFinder.Listen(TimeSpan.FromSeconds(5), "Link Test World", TimeSpan.FromMilliseconds(200), CancellationToken.None);
+        var heard = Assert.Single(sessions, session => session.Name == "Link Test World");
+        Assert.Equal(43210, heard.Port);
+        Assert.Equal("link-test-session", heard.Id);
+    }
+
+    [Fact]
+    public async Task ClosedSessionIsForgotten()
+    {
+        using (new Announcer("Closing World", "closing-session", 43211))
+            Assert.Contains(await SessionFinder.Listen(TimeSpan.FromSeconds(5), "Closing World", TimeSpan.FromMilliseconds(200), CancellationToken.None), session => session.Id == "closing-session");
+
+        // linkPort < 0 is the engine's "this session closed" (LinkSessionListener.Decode).
+        using var closing = new Announcer("Closing World", "closing-session", -1);
+        var sessions = await SessionFinder.Listen(TimeSpan.FromSeconds(1), "Closing World", TimeSpan.FromMilliseconds(200), CancellationToken.None);
+        Assert.DoesNotContain(sessions, session => session.Id == "closing-session");
+    }
+
+    [Fact]
+    public void OneSessionConnectsAloneAndSeveralNeedAName()
+    {
+        FoundSession first = new("Alpha", "a", 1), second = new("Beta", "b", 2);
+        Assert.Equal(first, SessionFinder.Choose([first], null).Session);
+        Assert.Null(SessionFinder.Choose([], null).Session);
+        Assert.Contains("--session", SessionFinder.Choose([first, second], null).Problem);
+        Assert.Equal(second, SessionFinder.Choose([first, second], "beta").Session);
+        Assert.Contains("'Alpha'", SessionFinder.Choose([first, second], "Gamma").Problem);
+    }
+
+    [Fact]
+    public void EulerMatchesTheEngineQuaternion()
+    {
+        // Elements.Core floatQ.Euler(0, 90, 0) is a quarter turn about Y; (90, 0, 0) about X.
+        var yaw = LinkValues.EulerQuaternion(0, 90, 0);
+        Assert.Equal([0, Math.Sqrt(0.5), 0, Math.Sqrt(0.5)], yaw, new ToleranceComparer());
+        var pitch = LinkValues.EulerQuaternion(90, 0, 0);
+        Assert.Equal([Math.Sqrt(0.5), 0, 0, Math.Sqrt(0.5)], pitch, new ToleranceComparer());
+        var both = LinkValues.EulerQuaternion(30, 60, 0);
+        Assert.Equal([0.2241438680420134, 0.4829629131445341, -0.12940952255126037, 0.8365163037378079], both, new ToleranceComparer());
+    }
+
+    [Fact]
+    public void PlanAddsParentsFirstAndWritesValuesInTheLinkShapes()
+    {
+        var catalog = TestCatalog;
+        var plan = ObjectPush.Build(Checked(File.ReadAllText(RoundTripPath), catalog), catalog, "Root", "RCode_test");
+        var operations = plan.Operations.Select(operation => operation!.AsObject()).ToList();
+
+        var added = new HashSet<string> { "Root" };
+        foreach (var operation in operations)
+        {
+            if (operation["$type"]!.GetValue<string>() == "addSlot")
+            {
+                Assert.Contains(operation["data"]!["parent"]!["targetId"]!.GetValue<string>(), added);
+                added.Add(operation["data"]!["id"]!.GetValue<string>());
+            }
+            else
+            {
+                Assert.Contains(operation["containerSlotId"]!.GetValue<string>(), added);
+            }
+        }
+
+        Assert.Equal("RCode_test_kit", plan.RootId);
+        var root = operations[0]["data"]!;
+        Assert.Equal(2.0, root["scale"]!["value"]!["y"]!.GetValue<double>());
+        Assert.Equal("link \"test\"", root["tag"]!["value"]!.GetValue<string>());
+
+        JsonObject Component(string id) => operations.Single(operation => operation["data"]?["id"]?.GetValue<string>() == id)["data"]!.AsObject();
+        Assert.Equal("[FrooxEngine]FrooxEngine.BoxMesh", Component("RCode_test_mesh")["componentType"]!.GetValue<string>());
+        Assert.Equal("[FrooxEngine]FrooxEngine.DynamicValueVariable<int>", Component("RCode_test_count")["componentType"]!.GetValue<string>());
+        var profile = Component("RCode_test_mesh")["members"]!["Profile"]!;
+        Assert.Equal("enum", profile["$type"]!.GetValue<string>());
+        Assert.Equal("ColorProfile", profile["enumType"]!.GetValue<string>());
+        var albedo = Component("RCode_test_material")["members"]!["AlbedoColor"]!;
+        Assert.Equal("sRGB", albedo["value"]!["profile"]!.GetValue<string>());
+
+        // A drive of a slot field names the field's own ID, which the slot is added with.
+        var panel = operations.Single(operation => operation["data"]?["id"]?.GetValue<string>() == "RCode_test_panel")["data"]!;
+        Assert.Equal("RCode_test_panel.Position", panel["position"]!["id"]!.GetValue<string>());
+
+        // References to fields the text leaves alone (unset.Value, material.Smoothness) wait for the second batch;
+        // those to fields it sets (source.Value) are in the first.
+        Assert.Equal(
+            ["Source -> RCode_test_unset.Value", "Target -> RCode_test_material.Smoothness"],
+            plan.Deferred.Select(member => $"{member.MemberName} -> {Assert.Single(member.Targets).Placeholder}").Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task PushThenReadBackIsEqual()
+    {
+        var catalog = TestCatalog;
+        using var host = new FakeLinkHost(catalog);
+        var source = Checked(File.ReadAllText(RoundTripPath), catalog);
+        var prefix = ObjectPush.NewPrefix();
+
+        using var client = await LinkClient.Connect(host.Port, CancellationToken.None);
+        Assert.Equal("fake-session", client.Session.UniqueSessionId);
+        var pushed = await client.Push(ObjectPush.Build(source, catalog, "Root", prefix));
+        Assert.Equal(2, pushed.DeferredMembers);
+
+        var text = ObjectReader.Read(await client.ReadSlotJson(pushed.RootId), catalog, prefix);
+        output.WriteLine(text);
+        var readBack = Checked(text, catalog);
+        Assert.Empty(PushVerification.Differences(source, readBack, catalog));
+    }
+
+    [Fact]
+    public void VerificationSeesAChangedValue()
+    {
+        var catalog = TestCatalog;
+        var text = File.ReadAllText(RoundTripPath);
+        var source = Checked(text, catalog);
+        Assert.Empty(PushVerification.Differences(source, Checked(text, catalog), catalog));
+
+        var changed = Checked(text.Replace("Metallic = 0.25", "Metallic = 0.5", StringComparison.Ordinal), catalog);
+        Assert.Contains(PushVerification.Differences(source, changed, catalog), difference => difference.Contains("Metallic", StringComparison.Ordinal));
+        var rotated = Checked(text.Replace("euler(0, 90, 0)", "euler(0, 91, 0)", StringComparison.Ordinal), catalog);
+        Assert.Contains(PushVerification.Differences(source, rotated, catalog), difference => difference.Contains("Rotation", StringComparison.Ordinal));
+        var rewired = Checked(text.Replace("Materials = [@material, @material]", "Materials = [@material]", StringComparison.Ordinal), catalog);
+        Assert.Contains(PushVerification.Differences(source, rewired, catalog), difference => difference.Contains("Materials", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task AFailedPushIsRemovedAgain()
+    {
+        var catalog = TestCatalog;
+        using var host = new FakeLinkHost(catalog) { RefusedComponentType = "[FrooxEngine]FrooxEngine.BoxCollider" };
+        using var client = await LinkClient.Connect(host.Port, CancellationToken.None);
+        var plan = ObjectPush.Build(Checked(File.ReadAllText(RoundTripPath), catalog), catalog, "Root", "RCode_refused");
+
+        var failure = await Assert.ThrowsAsync<LinkException>(() => client.Push(plan));
+        Assert.Contains("Failed to resolve type", failure.Message);
+        Assert.False(host.HasSlot(plan.RootId));
+    }
+
+    [Fact]
+    public void CommandLinePushesAndReads()
+    {
+        using var host = new FakeLinkHost(TestCatalog);
+        var port = host.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(Program.Clean, Run(["link", "push", RoundTripPath, "--port", port, "--catalog", RepositoryPaths.TestCatalogPath], out var pushed));
+        var line = Assert.Single(pushed.Split('\n'), text => text.StartsWith("pushed object", StringComparison.Ordinal));
+        var slot = line.Split("slot ")[1].Split(',')[0];
+        var prefix = line.Split("prefix ")[1].Split(',')[0];
+
+        Assert.Equal(Program.Clean, Run(["link", "read", slot, "--port", port, "--prefix", prefix, "--catalog", RepositoryPaths.TestCatalogPath], out var read));
+        Assert.StartsWith("object \"Link Round Trip\" as kit {", read, StringComparison.Ordinal);
+        Assert.Equal(Program.Misuse, Run(["link", "push", RoundTripPath, "--port", port, "--session", "x"], out _));
+    }
+
+    // Runs only against a session named in RESONITE_CODE_LINK_SESSION, so a test run never builds into a world
+    // nobody chose. Point it at a throwaway world on a test machine with ResoniteLink on.
+    [Fact]
+    public async Task LiveSessionPushThenReadBackIsEqual()
+    {
+        var sessionName = Environment.GetEnvironmentVariable("RESONITE_CODE_LINK_SESSION");
+        var catalogPath = Environment.GetEnvironmentVariable(Program.CatalogVariable);
+        if (string.IsNullOrEmpty(sessionName))
+        {
+            output.WriteLine("RESONITE_CODE_LINK_SESSION is not set: this test checked nothing");
+            return;
+        }
+
+        Assert.False(string.IsNullOrEmpty(catalogPath), $"{Program.CatalogVariable} names the catalog of the running engine");
+        var catalog = Catalog.Load(catalogPath!);
+        var sessions = await SessionFinder.Listen(SessionFinder.DefaultWait, sessionName, TimeSpan.FromMilliseconds(300), CancellationToken.None);
+        var (session, problem) = SessionFinder.Choose(sessions, sessionName);
+        Assert.True(session is not null, problem);
+
+        var source = Checked(File.ReadAllText(RoundTripPath), catalog);
+        var prefix = ObjectPush.NewPrefix();
+        using var client = await LinkClient.Connect(session!.Port, CancellationToken.None);
+        var pushed = await client.Push(ObjectPush.Build(source, catalog, "Root", prefix));
+        try
+        {
+            var text = ObjectReader.Read(await client.ReadSlotJson(pushed.RootId), catalog, prefix);
+            output.WriteLine(text);
+            Assert.Empty(PushVerification.Differences(source, Checked(text, catalog), catalog));
+        }
+        finally
+        {
+            await client.RemoveSlot(pushed.RootId);
+        }
+    }
+
+    private static int Run(string[] arguments, out string standardOutput)
+    {
+        var outputWriter = new StringWriter();
+        var errorWriter = new StringWriter();
+        var code = Program.Run(arguments, outputWriter, errorWriter);
+        standardOutput = outputWriter.ToString() + errorWriter;
+        return code;
+    }
+
+    private sealed class ToleranceComparer : IEqualityComparer<double>
+    {
+        public bool Equals(double left, double right) => Math.Abs(left - right) < 1e-9;
+
+        public int GetHashCode(double value) => 0;
+    }
+
+    // Sends the engine's announcement datagram ({sessionName, sessionID, linkPort}) to the announce port on
+    // loopback every 100 ms, as FrooxEngine's LAN announcer does every 10 s.
+    private sealed class Announcer : IDisposable
+    {
+        private readonly CancellationTokenSource _stop = new();
+        private readonly Task _loop;
+
+        public Announcer(string name, string id, int port)
+        {
+            var datagram = Encoding.UTF8.GetBytes(new JsonObject { ["sessionName"] = name, ["sessionID"] = id, ["linkPort"] = port }.ToJsonString());
+            _loop = Task.Run(async () =>
+            {
+                using var sender = new UdpClient();
+                while (!_stop.IsCancellationRequested)
+                {
+                    await sender.SendAsync(datagram, new IPEndPoint(IPAddress.Loopback, ResoniteLink.LinkSessionListener.ANNOUNCE_PORT));
+                    await Task.Delay(100);
+                }
+            });
+        }
+
+        public void Dispose()
+        {
+            _stop.Cancel();
+            _loop.Wait();
+        }
+    }
+}

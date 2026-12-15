@@ -8,5 +8,6 @@
     <ProjectReference Include="..\Resonite.Code\Resonite.Code.csproj" />
     <ProjectReference Include="..\Resonite.Code.CatalogGenerator\Resonite.Code.CatalogGenerator.csproj" />
     <ProjectReference Include="..\Resonite.Code.LanguageServer\Resonite.Code.LanguageServer.csproj" />
+    <ProjectReference Include="..\Resonite.Code.Link\Resonite.Code.Link.csproj" />
   </ItemGroup>
 </Project>

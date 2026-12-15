@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Resonite.Code.Link</PackageId>
+    <Description>Pushes checked Resonite Code objects into a running Resonite session over ResoniteLink, and reads them back as text.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Resonite.Code\Resonite.Code.csproj" />
+    <PackageReference Include="YellowDogMan.ResoniteLink" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Resonite.Code.Tests" />
+  </ItemGroup>
+</Project>

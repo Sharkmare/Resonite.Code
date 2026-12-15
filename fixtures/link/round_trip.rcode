@@ -1,0 +1,25 @@
+// Pushed over ResoniteLink and read back by the link tests: every member kind a push writes, a reference
+// to a member the text sets, and one to a member it leaves alone (which needs the second batch).
+object "Link Round Trip" as kit {
+  space Kit
+  var Kit/Count: int = 3 as count
+  Position = float3(1, 2, -3.5)
+  Rotation = euler(0, 90, 0)
+  Scale = 2
+  Tag = "link \"test\""
+
+  slot Panel as panel {
+    Active = false
+    BoxMesh as mesh { Size = float3(1, 2, 0.05); Profile = sRGB }
+    PBS_Metallic as material { AlbedoColor = colorX(0.2, 0.5, 0.8, 1, sRGB); Metallic = 0.25 }
+    MeshRenderer { Mesh = @mesh; Materials = [@material, @material]; ShadowCastMode = Off }
+    BoxCollider { Type = Trigger; Mass = 4 }
+  }
+
+  slot Copies {
+    ValueField<float3> as source { Value = float3(4, 5, 6) }
+    ValueField<float> as unset
+    ValueCopy<float3> { Source = @source.Value; Target = @panel.Position }
+    ValueCopy<float> { Source = @unset.Value; Target = @material.Smoothness }
+  }
+}

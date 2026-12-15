@@ -5,6 +5,7 @@ The code in this repository is MIT licensed (see `LICENSE`). It contains no thir
 | Package | Used by | License |
 |---|---|---|
 | System.Reflection.MetadataLoadContext | catalog generator | MIT |
+| YellowDogMan.ResoniteLink (Copyright (c) 2026 Yellow Dog Man Studios S.R.O) | ResoniteLink connection | MIT |
 | Microsoft.NET.Test.Sdk | tests | MIT |
 | xunit, xunit.runner.visualstudio | tests | Apache-2.0 |
 

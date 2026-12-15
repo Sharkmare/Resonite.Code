@@ -7,7 +7,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Cli;
 
-public static class Program
+public static partial class Program
 {
     public const int Clean = 0;
     public const int FoundErrors = 1;
@@ -20,6 +20,9 @@ public static class Program
           resonite-code parse FILE
           resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
           resonite-code lsp [--catalog CATALOG.json] [--resonite DIRECTORY]
+          resonite-code link sessions [--wait SECONDS]
+          resonite-code link push FILE [--parent SLOT] [--session NAME | --port PORT] [--catalog CATALOG.json] [--modules FILE]...
+          resonite-code link read SLOT [--prefix PREFIX] [--session NAME | --port PORT] [--catalog CATALOG.json]
 
         check  reads each file against the catalog and prints its findings. The catalog is --catalog,
                or the file the RESONITE_CODE_CATALOG environment variable names. --modules adds a file
@@ -33,6 +36,12 @@ public static class Program
         lsp    serves the Language Server Protocol on standard input and output. The catalog is the client's
                initializationOptions.catalog, else --catalog, else RESONITE_CODE_CATALOG, else one generated
                from the install as catalog finds it; with none, only syntax is checked.
+        link   talks to a running Resonite session over ResoniteLink. sessions lists the sessions that announce
+               themselves on this machine. push checks FILE and builds each object under --parent (default the
+               world root); read prints the slot SLOT as an object in text, --prefix being the one push printed.
+               The session is the only one announcing, else --session NAME; --port skips listening. The
+               catalog is --catalog, else RESONITE_CODE_CATALOG, else one generated from the install.
+               Exit 0: done; 1: the check or the session refused it; 2: misuse or no session.
         """;
 
     public static int Main(string[] arguments) => Run(arguments, Console.Out, Console.Error);
@@ -53,6 +62,7 @@ public static class Program
                 "parse" => RunParse(arguments[1..], output),
                 "catalog" => RunCatalog(arguments[1..], output, errors),
                 "lsp" => RunLanguageServer(arguments[1..], errors),
+                "link" => RunLink(arguments[1..], output, errors),
                 _ => throw new UsageException($"unknown command {arguments[0]}"),
             };
         }
@@ -255,5 +265,5 @@ public static class Program
         return arguments[++index];
     }
 
-    private sealed class UsageException(string message) : Exception(message);
+    internal sealed class UsageException(string message) : Exception(message);
 }

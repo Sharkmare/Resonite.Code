@@ -105,10 +105,23 @@ Syntax highlighting for VS Code, Visual Studio and Sublime Text, from one TextMa
 
 The VS Code and Sublime Text packages start it (`install.py` publishes the server into the package). Any other editor with an LSP client runs `resonite-code lsp` for files ending in `.rcode`.
 
+## Running in a session (ResoniteLink)
+
+`resonite-code link` talks to a running Resonite session over ResoniteLink, the engine's own WebSocket protocol, using the official [ResoniteLink](https://github.com/Yellow-Dog-Man/ResoniteLink) package. Turn ResoniteLink on in a world's session settings; no port needs to be given, because the engine announces each such session on the local network and the client listens for it, as the Unity SDK does.
+
+```powershell
+resonite-code link sessions
+resonite-code link push examples/sliding_door.rcode
+resonite-code link read RCode_1a2b3c4d_door --prefix RCode_1a2b3c4d
+```
+
+`push` checks the file and refuses one with errors, then builds each object under `--parent` (the world root by default) in one batch, every slot, component and referenced member under an ID it chooses; references to a member the text leaves alone follow in a second batch once the engine has named that member. A push that fails is removed again. `read` prints a slot as an object in text, every persistent member the catalog knows; given the prefix a push printed, the read text keeps the original ids. One running session connects alone; with several, `--session NAME` picks one, and `--port` skips listening. A push does not create graphs yet: they are named on standard error and left out.
+
 ## Requirements
 
 - .NET SDK 11
 - a Resonite install, for `catalog` and the tests that compare against the engine. Without one those tests check nothing and say so; `RESONITE_CODE_REQUIRE_INSTALL=1` makes them fail instead.
+- for the live ResoniteLink test, a world with ResoniteLink on: set `RESONITE_CODE_LINK_SESSION` to its session name and `RESONITE_CODE_CATALOG` to the catalog of that build. The test builds `fixtures/link/round_trip.rcode` there, reads it back, compares and removes it; unset, it checks nothing and says so. The other link tests run against a stand-in host in the test project.
 
 ## Testing
 
