@@ -13,4 +13,6 @@ object Rig as rig {
   ValueGradientDriver<float> { Points = { Position = 0 } }
   BoxArrayMesh { Points = [float3(0, 0, 0), 4] }
   AlphaOverLifetimeLinearGradient { AlphaOverLifetime = [key(0, 1), key(1)] }
+  AudioClipPlayer { playback = { Play = 1; Rate = 2 } }
+  AudioClipPlayer { playback = true }
 }

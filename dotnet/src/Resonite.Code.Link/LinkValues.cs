@@ -51,6 +51,11 @@ public static partial class LinkValues
 
     public static JsonObject SyncObject(JsonObject members) => new() { ["$type"] = "syncObject", ["members"] = members };
 
+    // ResoniteLink.SyncPlayback: "playback" with play, loop, position and speed, each optional.
+    public const string PlaybackType = "playback";
+
+    public static string PlaybackKey(string member) => char.ToLowerInvariant(member[0]) + member[1..];
+
     // SyncDictionary_T for a key of value type T ("dictionary<int>"), SyncDictionary_Enum for an enum key, which
     // WriteEnumDictionary checks against the encoded enum type.
     public static JsonObject Dictionary(string keyType, Catalog catalog, IEnumerable<(string Key, JsonObject Value)> elements)

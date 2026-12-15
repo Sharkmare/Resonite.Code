@@ -87,9 +87,11 @@ public static class PushVerification
             case MemberKind.StructList when written is ListExpression writtenStructures && read is ListExpression readStructures:
                 return writtenStructures.Items.Count == readStructures.Items.Count
                     && writtenStructures.Items.Zip(readStructures.Items).All(pair => Same(member.Value!, pair.First, pair.Second, catalog));
-            case MemberKind.Struct when written is BlockExpression writtenBlock && read is BlockExpression readBlock:
+            case MemberKind.Struct or MemberKind.Playback when written is BlockExpression writtenBlock && read is BlockExpression readBlock:
                 var members = catalog.SyncObjectMembers(member.Type!)!;
-                return writtenBlock.Entries.All(entry =>
+                // a playing playback's position moves with world time (SyncPlayback.ComputeRawPosition)
+                var playing = member.Kind is MemberKind.Playback && writtenBlock.Entries.Any(entry => KeyOf(entry) == "Play" && Describe(entry.Value) == Describe(TrueLiteral));
+                return writtenBlock.Entries.Where(entry => !(playing && KeyOf(entry) == "Position")).All(entry =>
                     readBlock.Entries.FirstOrDefault(candidate => KeyOf(candidate) == KeyOf(entry)) is { } readEntry
                     && Same(members[KeyOf(entry)], entry.Value, readEntry.Value, catalog));
             case MemberKind.Dictionary when written is BlockExpression writtenDictionary && read is BlockExpression readDictionary:
@@ -103,6 +105,8 @@ public static class PushVerification
     }
 
     private static string KeyOf(BlockEntry entry) => Describe(entry.Key);
+
+    private static readonly LiteralExpression TrueLiteral = new(LiteralKind.Boolean, true, default);
 
     private static string Describe(Expression value) => value switch
     {

@@ -7,6 +7,9 @@
     { "code": "unknown-member", "line": 10 },
     { "code": "member-kind", "line": 13 },
     { "code": "value-shape", "line": 14 },
-    { "code": "value-shape", "line": 15 }
+    { "code": "value-shape", "line": 15 },
+    { "code": "value-shape", "line": 16 },
+    { "code": "unknown-member", "line": 16 },
+    { "code": "member-kind", "line": 17 }
   ]
 }

@@ -1,4 +1,4 @@
 object Thing {
-  AudioClipPlayer { playback = null }
+  ValueUserOverride<float> { _overrides = null }
   TouchButton { Pressed = null }
 }

@@ -38,7 +38,7 @@ internal sealed partial class ObjectChecker
                 return Items(value, owner, position, "a list of types and takes [typeof(A), typeof(B), ...]") is { } types && types.All(item => CheckTypeValue(item, owner));
             case MemberKind.Array:
                 return CheckArray(member, value, owner, position);
-            case MemberKind.Struct:
+            case MemberKind.Struct or MemberKind.Playback:
                 return CheckStruct(member, value, owner, position);
             case MemberKind.StructList:
                 return Items(value, owner, position, "a list of structures and takes [{ ... }, { ... }]") is { } structures
@@ -58,7 +58,7 @@ internal sealed partial class ObjectChecker
     private static string Unsupported(CatalogMember member) => member.Kind switch
     {
         MemberKind.Bag => "a bag (SyncBag, keyed by the engine's own ids)",
-        MemberKind.Struct => "a synchronized element of its own kind (SyncPlayback, SyncTime, SyncVar or a link target)",
+        MemberKind.Struct => "a synchronized element of its own kind (SyncTime, SyncVar or a link target)",
         _ => $"a {member.Kind.ToString().ToLowerInvariant()} member",
     };
 

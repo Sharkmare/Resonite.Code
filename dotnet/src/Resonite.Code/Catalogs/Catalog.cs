@@ -28,6 +28,7 @@ public enum MemberKind
     Bag,
     DelegateList,
     TypeList,
+    Playback,
 }
 
 public sealed record CatalogType(string Name, TypeKind Kind, string Encoded, IReadOnlyList<string> Values, bool Flags, IReadOnlyList<string>? TypeParameters = null);
@@ -106,8 +107,22 @@ public sealed class Catalog
     public IReadOnlyDictionary<string, CatalogSyncObject> SyncObjects { get; }
 
     // The members of the sync object a struct member's Type names, with its type arguments bound.
+    // SyncPlayback.InternalSave writes Play, Loop, RawPosition and Speed (and MaxError, left at the engine's
+    // DEFAULT_MAX_ERROR); a text writes the position as Position, the name ResoniteLink and the engine's property use.
+    public const string PlaybackType = "SyncPlayback";
+
+    public static IReadOnlyDictionary<string, CatalogMember> PlaybackMembers { get; } = new Dictionary<string, CatalogMember>(StringComparer.Ordinal)
+    {
+        ["Play"] = new("Play", MemberKind.Field, "bool", null),
+        ["Loop"] = new("Loop", MemberKind.Field, "bool", null),
+        ["Position"] = new("Position", MemberKind.Field, "float", null),
+        ["Speed"] = new("Speed", MemberKind.Field, "float", null),
+    };
+
     public IReadOnlyDictionary<string, CatalogMember>? SyncObjectMembers(string type)
     {
+        if (type == PlaybackType)
+            return PlaybackMembers;
         var (name, arguments) = TypeText.Split(type);
         if (FindGeneric(SyncObjects, name, arguments.Count, entry => entry.TypeParameters.Count) is not { } syncObject)
             return null;
@@ -287,9 +302,10 @@ public sealed class Catalog
                 "bag" => MemberKind.Bag,
                 "delegateList" => MemberKind.DelegateList,
                 "typeList" => MemberKind.TypeList,
+                "playback" => MemberKind.Playback,
                 var other => throw new CatalogException($"member {owner}.{name} has the unknown kind {other}"),
             };
-            var type = member["type"]?.GetValue<string>();
+            var type = member["type"]?.GetValue<string>() ?? (kind is MemberKind.Playback ? PlaybackType : null);
             var target = member["target"]?.GetValue<string>();
             if (kind is MemberKind.Field or MemberKind.List or MemberKind.Array && type is null)
                 throw new CatalogException($"member {owner}.{name} of kind {kind} needs a type");

@@ -58,7 +58,8 @@ A value type's literal shape follows from its name: `float3` takes `float3(x, y,
 | `delegate`, `delegateList` | `SyncDelegate<T>`, `SyncDelegateList<T>` | `type`: the delegate type; `signature`: its parameters, `(A,B)`, with `->R` for a return value |
 | `dictionary` | `SyncDictionary<K, V>` | `keyType`; `value`: each element, as a member entry with no name |
 | `bag` | `SyncBag<T>` and other `SyncBagBase` | `value` |
-| `struct` | a member that is a structure of its own (`UserRef` and other `SyncObject`s), or a `SyncTime`, `SyncPlayback`, `SyncVar` or `LinkTarget` | `type`: the `syncObjects` key of a `SyncObject`; none for the others |
+| `struct` | a member that is a structure of its own (`UserRef` and other `SyncObject`s), or a `SyncTime`, `SyncVar` or `LinkTarget` | `type`: the `syncObjects` key of a `SyncObject`; none for the others |
+| `playback` | a `SyncPlayback` (`Animator._playback`, `AudioClipPlayer.playback`) | none: its members are fixed, `Play` and `Loop` (`bool`), `Position` and `Speed` (`float`), from `SyncPlayback.InternalSave` |
 | `structList` | `SyncList<T>` | `value`: each element |
 | `type`, `typeList` | `SyncType`, `SyncTypeList` | |
 | `computed` | `RawOutput<T>` | |

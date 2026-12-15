@@ -41,7 +41,7 @@ internal sealed class ComponentReader(EngineTypeNames names)
         ("FrooxEngine.SyncList`1", "structList"),
         ("FrooxEngine.SyncObject", "struct"),
         ("FrooxEngine.SyncTime", "struct"),
-        ("FrooxEngine.SyncPlayback", "struct"),
+        ("FrooxEngine.SyncPlayback", "playback"),
         ("FrooxEngine.SyncVar", "struct"),
         ("FrooxEngine.LinkTarget", "struct"),
     ];

@@ -786,7 +786,7 @@
       ],
       "members": {
         "playback": {
-          "kind": "struct"
+          "kind": "playback"
         },
         "Clip": {
           "kind": "reference",
@@ -842,6 +842,45 @@
       "members": {
         "Value": {
           "kind": "field",
+          "type": "T"
+        }
+      },
+      "complete": true
+    },
+    "ValueUserOverride<T>": {
+      "encoded": "[FrooxEngine]FrooxEngine.ValueUserOverride",
+      "typeParameters": [
+        "T"
+      ],
+      "implements": [
+        "ValueOverrideBase<T>"
+      ],
+      "members": {
+        "Default": {
+          "kind": "field",
+          "type": "T"
+        },
+        "CreateOverrideOnWrite": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "PersistentOverrides": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "ClearOnUserLeave": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "_overrides": {
+          "kind": "bag",
+          "value": {
+            "kind": "struct",
+            "type": "ValueOverrideBase.Override<T>"
+          }
+        },
+        "Target": {
+          "kind": "drive",
           "type": "T"
         }
       },

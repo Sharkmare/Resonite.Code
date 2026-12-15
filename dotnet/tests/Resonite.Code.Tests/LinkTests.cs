@@ -108,6 +108,10 @@ public sealed class LinkTests(ITestOutputHelper output)
         var albedo = Component("RCode_test_material")["members"]!["AlbedoColor"]!;
         Assert.Equal("sRGB", albedo["value"]!["profile"]!.GetValue<string>());
 
+        // SyncPlayback goes as ResoniteLink's "playback" member, which WritePlayback applies field by field.
+        var player = operations.Single(operation => operation["data"]?["componentType"]?.GetValue<string>() == "[FrooxEngine]FrooxEngine.AudioClipPlayer")["data"]!;
+        Assert.Equal("""{"$type":"playback","play":false,"loop":true,"position":0.5,"speed":2}""", player["members"]!["playback"]!.ToJsonString());
+
         // A drive of a slot field names the field's own ID, which the slot is added with.
         var panel = operations.Single(operation => operation["data"]?["id"]?.GetValue<string>() == "RCode_test_panel")["data"]!;
         Assert.Equal("RCode_test_panel.Position", panel["position"]!["id"]!.GetValue<string>());

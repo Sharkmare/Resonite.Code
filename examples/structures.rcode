@@ -14,4 +14,5 @@ object Rig as rig {
   TouchButton as button {}
   ArrowMesh as arrow {}
   TouchButton { Pressed = @arrow.OnBakeMesh }
+  AudioClipPlayer { playback = { Play = true; Loop = true; Speed = 1.5 } }
 }

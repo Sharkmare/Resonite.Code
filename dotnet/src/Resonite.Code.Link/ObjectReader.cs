@@ -149,7 +149,7 @@ public sealed class ObjectReader
             var text = member.Kind switch
             {
                 MemberKind.Field or MemberKind.List or MemberKind.Reference or MemberKind.ReferenceList or MemberKind.Drive
-                    or MemberKind.Type or MemberKind.TypeList or MemberKind.Array or MemberKind.Struct or MemberKind.StructList or MemberKind.Dictionary => Value(data),
+                    or MemberKind.Type or MemberKind.TypeList or MemberKind.Array or MemberKind.Struct or MemberKind.StructList or MemberKind.Dictionary or MemberKind.Playback => Value(data),
                 _ => null,
             };
             if (text is null)
@@ -232,6 +232,10 @@ public sealed class ObjectReader
 
         if (type == "type")
             return member["type"]?.GetValue<string>() is { } encodedType ? $"typeof({DecodeType(encodedType)})" : "null";
+        if (type == LinkValues.PlaybackType)
+            return Block(Catalog.PlaybackMembers.Where(pair => member[LinkValues.PlaybackKey(pair.Key)] is not null)
+                .Select(pair => (pair.Key, (JsonObject?)new JsonObject { ["$type"] = pair.Value.Type, ["value"] = member[LinkValues.PlaybackKey(pair.Key)]!.DeepClone() })),
+                " = ", key => key);
         if (type == "syncObject")
             return Block((member["members"] as JsonObject ?? []).Select(pair => (pair.Key, pair.Value as JsonObject)), " = ", key => key);
         if (type.StartsWith("dictionary<", StringComparison.Ordinal))

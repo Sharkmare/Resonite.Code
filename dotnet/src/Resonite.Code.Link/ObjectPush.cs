@@ -205,6 +205,16 @@ public sealed partial class ObjectPush
                 return LinkValues.List(((ListExpression)value).Items.Select(TypeMember).ToList());
             case MemberKind.Array when ValueShapes.IsValueTypeName(definition.Type!, _catalog):
                 return LinkValues.Array(definition.Type!, ((ListExpression)value).Items, _catalog);
+            case MemberKind.Playback:
+                // ResoniteLinkTranslator.WritePlayback sets loop, speed and position, then plays or pauses
+                var playback = new JsonObject { ["$type"] = LinkValues.PlaybackType };
+                foreach (var entry in ((BlockExpression)value).Entries)
+                {
+                    var name = ((NameExpression)entry.Key).Name;
+                    playback[LinkValues.PlaybackKey(name)] = LinkValues.Field(entry.Value, Catalog.PlaybackMembers[name].Type!, _catalog)["value"]!.DeepClone();
+                }
+
+                return playback;
             case MemberKind.Struct:
                 var structMembers = _catalog.SyncObjectMembers(definition.Type!)!;
                 var written = new JsonObject();

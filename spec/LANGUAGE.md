@@ -116,6 +116,7 @@ The type is the engine's type name without its namespace, with its type argument
 | keyframes | an array of `LinearKey<T>` takes `[key(time, value), ...]`, of `CurveKey<T>` `[key(time, value, leftTangent, rightTangent), ...]`, the parts `SyncLinear` and `SyncCurve` save |
 | type | `typeof(float3)`, `typeof(ValueField<int>)`, or `null` |
 | structure | `{ Member = value; Other = value }`: the members of a structure the component holds (`ValueGradientDriver<float>.Points` holds `{ Position = 0; Value = 1 }`). A list of structures is `[{ ... }, { ... }]`. A member left out keeps its default. |
+| playback | `{ Play = true; Loop = true; Position = 0; Speed = 1 }`: a `SyncPlayback` (`Animator._playback`). `Position` is in seconds. A playing playback's position moves on with world time, so it is the position at the moment the value is written. A member left out keeps its default (stopped, no loop, 0, speed 1). |
 | dictionary | `{ key: value, key: value }`: a key of the dictionary's key type (an enum name, a number, a string), each value as the dictionary's elements take it: `Bones = { Hips: @hips, Spine: @spine }` |
 | delegate | `@id.Method`: a `[SyncMethod]` of a component of the object whose parameters are the delegate's (`Pressed = @arrow.OnBakeMesh`), or `null`. A list of delegates is `[@a.M, @b.N]`. |
 | reference | see below |
@@ -312,7 +313,7 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 | `member-kind` | error | A value given to a reference member, a reference to a value member, a single value to a list. |
 | `computed-member` | error | A member the engine computes, which a text cannot set. |
 | `value-shape` | error | A literal of the wrong kind or shape for the member's type: text for a number, a `float2` for a `float3`, an enum name the enum does not have. |
-| `unsupported-member` | error | A member of a kind the language does not write: a bag (`SyncBag`, keyed by the engine's own ids), a `SyncPlayback`, `SyncTime`, `SyncVar` or link target, an array of a structure type other than keyframes. |
+| `unsupported-member` | error | A member of a kind the language does not write: a bag (`SyncBag`, keyed by the engine's own ids), a `SyncTime`, `SyncVar` or link target, an array of a structure type other than keyframes. |
 | `slot-property` | error | A slot property that does not exist, or a value of the wrong shape for it. |
 | `duplicate-id` | error | An id given twice in one object, or a member set twice on one component. |
 | `undefined-reference` | error | `@id` names nothing in the object, or `@id.Member` names no member. |
@@ -391,5 +392,4 @@ A positional argument is allowed only in a value constructor (`float3(1, 2, 3)`)
 
 These are planned and refused by the checker until they land (code `unsupported-member` or `syntax`):
 
-- saving graphs into a record (Resonite.Objects saves slots and components only in its first version);
-- reading a live object or a saved record back as text.
+- reading a graph back as text, from a live session or a saved record (slots and components read back already).
