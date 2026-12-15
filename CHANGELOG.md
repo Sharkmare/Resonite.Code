@@ -5,6 +5,9 @@ Do not edit it by hand: [CONTRIBUTING.md](CONTRIBUTING.md#changelog) says how a 
 
 ## Unreleased
 
+- Write CHANGELOG.md from the commit history, and check it on main (d687a1f)
+- Issue forms in plain words, and a question form (55807cf)
+- Issue forms: report a file we handle wrong, bug report, feature request (6ec881a)
 - Member kinds: structures, dictionaries, arrays, keyframes, types and delegates (296cc9d)
 - Expression types: resolve operators to engine nodes, refuse values of the wrong type (bb0154f)
 - ResoniteLink: find a session, push an object, read it back as text (eb82e22)
