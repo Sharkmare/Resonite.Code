@@ -4,6 +4,13 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- Comments: one sentence that says why, no headers, no stacks, no wrapped prose (36cb120)
+- Catalog and checker: the components the engine adds to a slot when it attaches one (3efa057)
+- Catalog: nested types named through their declaring types, so no two share a key (a910c13)
+- Test runner in the repository: changed_tests.py needs no outside path (7de2aab)
+- Arrays of StripePoint and TubePoint, and why four member kinds stay unwritten (b7351ce)
+- References reach a member of a list element: @id.List[N].Member (25e66f5)
+- Upstream reports: SyncArray.SetFrom writes past the end instead of appending (3dc58ff)
 - Checker: a type argument the generic refuses names its value or object twin (26a5546)
 - link push and verify refuse an array with values before sending anything (25d0a00)
 - Comments: one-line doc summaries, no wrapped stacks (ff575a7)
