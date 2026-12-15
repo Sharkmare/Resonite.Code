@@ -48,7 +48,7 @@ public static class Checker
 
     public static bool IsValidVariableName(string name)
     {
-        // FrooxEngine.DynamicVariableHelper.IsValidName: an empty name is valid; space, '-', '.' and '_' are the only symbols allowed.
+        // FrooxEngine.DynamicVariableHelper.IsValidName allows only space, '-', '.' and '_' among symbols.
         if (string.IsNullOrWhiteSpace(name))
             return true;
         foreach (var character in name)
@@ -62,7 +62,7 @@ public static class Checker
         return true;
     }
 
-    // FrooxEngine.DynamicVariableHelper.ParsePath splits at the first '/', so a second one makes the name invalid.
+    // `DynamicVariableHelper.ParsePath` splits at the first '/', so a second one makes the name invalid.
     public static string? VariablePathProblem(string path)
     {
         var slash = path.IndexOf('/');
@@ -111,7 +111,7 @@ public static class Checker
     }
 }
 
-// What checking one file produces, shared by every checker of it: the findings, and each operator resolved to its node.
+// Shared by every checker of one file, so findings and resolved operators collect in one place.
 internal sealed class FindingList
 {
     public List<Finding> Items { get; } = [];

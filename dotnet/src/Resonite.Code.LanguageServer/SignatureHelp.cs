@@ -5,7 +5,7 @@ namespace Resonite.Code.LanguageServer;
 
 public sealed record SignatureParameter(string Name, string Type);
 
-/// <summary>A call's label and ports; Active is the index of the port being written.</summary>
+/// <summary>A call's label and ports, with Active the index of the port being written.</summary>
 public sealed record Signature(string Label, IReadOnlyList<SignatureParameter> Parameters, int Active)
 {
     /// <summary>Each parameter's place in the label, as LSP's half-open offsets.</summary>

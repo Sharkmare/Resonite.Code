@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace Resonite.Code.CatalogGenerator;
 
-/// <summary>One member; ValueType is a field's value, a delegate's type, a struct's sync object or a collection's element, KeyType a dictionary's key.</summary>
+/// <summary>ValueType is the value, delegate, sync object or element type, KeyType a dictionary's key.</summary>
 internal sealed record GeneratedMember(string Name, string Kind, Type? ValueType, Type? Target, bool NonPersistent, Type? KeyType = null);
 
 /// <summary>Reads a component's members the way WorkerInitializer.GatherWorkerFields builds its member table.</summary>
@@ -66,7 +66,7 @@ internal sealed class ComponentReader(EngineTypeNames names)
         return members;
     }
 
-    /// <summary>Worker.Version: a component that overrides it returns a constant. Null when the getter is not one.</summary>
+    /// <summary>Worker.Version, read as the constant an override returns, or null when the getter is not one.</summary>
     public static int? Version(Type workerType)
     {
         for (var type = workerType; type is not null && type.FullName != WorkerType; type = type.BaseType)
@@ -107,7 +107,7 @@ internal sealed class ComponentReader(EngineTypeNames names)
     private static bool HasAttribute(MemberInfo member, string fullName) =>
         member.GetCustomAttributesData().Any(attribute => attribute.AttributeType.FullName == fullName);
 
-    /// <summary>A member type classified by the sync element it is, nameless. Kind is empty for a type of no known kind.</summary>
+    /// <summary>A member type classified by the sync element it is, nameless, with an empty Kind when none fits.</summary>
     public GeneratedMember Element(Type memberType)
     {
         foreach (var (definition, kind) in Kinds)
@@ -145,7 +145,7 @@ internal sealed class ComponentReader(EngineTypeNames names)
         return null;
     }
 
-    /// <summary>SyncAssetList&lt;A&gt; holds AssetRef&lt;A&gt;, which points at an IAssetProvider&lt;A&gt;.</summary>
+    /// <summary><c>SyncAssetList{A}</c> holds <c>AssetRef{A}</c>, which points at an <c>IAssetProvider{A}</c>.</summary>
     private static Type AssetProvider(Type memberType, Type asset)
     {
         var provider = memberType.Assembly.GetType("FrooxEngine.IAssetProvider`1")

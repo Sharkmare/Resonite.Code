@@ -2,7 +2,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.LanguageServer;
 
-/// <summary>A span on one line; line and column count from 1, as the lexer's do.</summary>
+/// <summary>A span on one line, whose line and column count from 1 as the lexer's do.</summary>
 public readonly record struct SourceSpan(int Line, int Column, int Length)
 {
     public int EndColumn => Column + Length;
@@ -30,7 +30,7 @@ public sealed class SourceText
 
     public int LineCount => lineStarts.Length;
 
-    /// <summary>Every token but End; a line the lexer refuses is dropped and lexing goes on after it, so one bad line costs only that line.</summary>
+    /// <summary>Every token but End, with a line the lexer refuses dropped so it costs only that line.</summary>
     public IReadOnlyList<Token> Tokens { get; }
 
     public string Line(int line)
@@ -57,7 +57,7 @@ public sealed class SourceText
         return new SourceSpan(token.Position.Line, token.Position.Column, Math.Min(Text.Length, at + 1) - start);
     }
 
-    /// <summary>The line comments; a // inside a string is not one.</summary>
+    /// <summary>The line comments, leaving out a // inside a string.</summary>
     public IEnumerable<SourceSpan> Comments()
     {
         for (var line = 1; line <= LineCount; line++)

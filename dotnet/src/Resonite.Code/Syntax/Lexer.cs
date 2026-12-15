@@ -64,8 +64,7 @@ public static class Lexer
             throw new SyntaxException(new SourcePosition(1, 1), "the file starts with a byte order mark");
         var tokens = new List<Token>();
         var scanner = new Scanner(source);
-        // Open brackets, innermost last. Inside ( or [ a line end or ';' is not a statement end; inside { it is again,
-        // so a value block in a list ([ { A = 1; B = 2 } ]) separates its entries the way a body does.
+        // Inside ( or [ a line end or `;` ends nothing, until a { inside makes it an end again.
         var open = new Stack<char>();
         var pathNext = false;
         while (true)

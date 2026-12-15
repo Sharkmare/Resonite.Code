@@ -39,7 +39,7 @@ public abstract record GraphItem(SourcePosition Position);
 
 public sealed record RunsItem(Expression User, SourcePosition Position) : GraphItem(Position);
 
-// Type is null for an impulse input. DefaultUnwired is the "= unwired" form.
+// Type is null for an impulse input, and DefaultUnwired is the "= unwired" form.
 public sealed record InputItem(string Name, TypeName? Type, Expression? Default, bool DefaultUnwired, SourcePosition Position) : GraphItem(Position)
 {
     public bool IsImpulse => Type is null;
@@ -81,7 +81,7 @@ public enum LiteralKind
     Null,
 }
 
-// An Integer holds a decimal so every integer type's range can be checked; a Number holds a double.
+// An Integer holds a decimal so every integer type's range can be checked.
 public sealed record LiteralExpression(LiteralKind Kind, object? Value, SourcePosition Position) : Expression(Position);
 
 public sealed record NameExpression(string Name, SourcePosition Position) : Expression(Position);
@@ -112,8 +112,8 @@ public sealed record ListExpression(IReadOnlyList<Expression> Items, SourcePosit
 // typeof(float3): a type, the value of a type member.
 public sealed record TypeOfExpression(TypeName Type, SourcePosition Position) : Expression(Position);
 
-// { A = 1; B = @x } sets the members of a structure; { Hips: @hips, Spine: @spine } gives a dictionary's entries.
+// `{ A = 1; B = @x }` sets structure members, and `{ Hips: @hips }` sets dictionary entries.
 public sealed record BlockExpression(IReadOnlyList<BlockEntry> Entries, SourcePosition Position) : Expression(Position);
 
-// Key is a NameExpression for a member (IsAssignment, written with '='), any key value for a dictionary (':').
+// Key is a NameExpression for a member (written '='), any key value for a dictionary (':').
 public sealed record BlockEntry(Expression Key, bool IsAssignment, Expression Value, SourcePosition Position);

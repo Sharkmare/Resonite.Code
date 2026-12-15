@@ -64,7 +64,7 @@ public static class SlotProperties
         ["OrderOffset"] = "long",
     };
 
-    // Readable through @slot.Member; Name is set on the slot line, not as a property.
+    // Name reads through @slot.Member too, though the slot line sets it rather than a property.
     public static string? ReadableType(string member) => member == "Name" ? "string" : Types.GetValueOrDefault(member);
 }
 
@@ -87,7 +87,7 @@ public sealed class ObjectSlot(string name, string? id, SourcePosition position)
 
 public sealed record ObjectMemberValue(CatalogMember Member, Expression Value, SourcePosition Position);
 
-// Binding is null when the catalog does not know the type; such a component has an unknown-component finding.
+// Binding is null for a type the catalog does not know, which gets an unknown-component finding.
 public sealed class ObjectComponent(TypeName type, BoundComponent? binding, string? id, SourcePosition position)
 {
     public TypeName Type { get; } = type;

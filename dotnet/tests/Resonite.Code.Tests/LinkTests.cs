@@ -10,7 +10,7 @@ using Xunit.Abstractions;
 
 namespace Resonite.Code.Tests;
 
-/// <summary>The UDP announce port is one per machine, so the tests that listen on it do not run beside each other.</summary>
+/// <summary>The UDP announce port is one per machine, so tests that listen on it never run side by side.</summary>
 [CollectionDefinition(nameof(AnnouncePort), DisableParallelization = true)]
 public sealed class AnnouncePort;
 
@@ -66,7 +66,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     [Fact]
     public void EulerMatchesTheEngineQuaternion()
     {
-        // Elements.Core floatQ.Euler(0, 90, 0) is a quarter turn about Y; (90, 0, 0) about X.
+        // Elements.Core floatQ.Euler(0, 90, 0) is a quarter turn about Y, and (90, 0, 0) one about X.
         var yaw = LinkValues.EulerQuaternion(0, 90, 0);
         Assert.Equal([0, Math.Sqrt(0.5), 0, Math.Sqrt(0.5)], yaw, new ToleranceComparer());
         var pitch = LinkValues.EulerQuaternion(90, 0, 0);
@@ -269,7 +269,7 @@ public sealed class LinkTests(ITestOutputHelper output)
         Assert.Equal(Program.Misuse, Run(["link", "push", RoundTripPath, "--port", port, "--session", "x"], out _));
     }
 
-    /// <summary>Only against the session named in RESONITE_CODE_LINK_SESSION, so a test run never builds into a world nobody chose</summary>
+    /// <summary>Runs only against RESONITE_CODE_LINK_SESSION, so a test never builds into a world nobody chose.</summary>
     [Fact]
     public async Task LiveSessionPushThenReadBackIsEqual()
     {

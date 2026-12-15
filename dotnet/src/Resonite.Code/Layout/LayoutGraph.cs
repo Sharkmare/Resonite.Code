@@ -47,7 +47,7 @@ public sealed class LayoutGraph
 
     public double Height(string id) => _sizes[id].Height;
 
-    /// <summary>A data wire into target. Add a target's reads in its port order: its inputs stack in that order.</summary>
+    /// <summary>Add a target's reads in its port order, because its inputs stack in that order.</summary>
     public void AddRead(string target, string source)
     {
         var sources = ListOf(_sources, target);
@@ -57,7 +57,7 @@ public sealed class LayoutGraph
         _wires.Add((source, target));
     }
 
-    /// <summary>An impulse wire. Add a node's impulses in its output order.</summary>
+    /// <summary>An impulse wire, added in the source node's output order.</summary>
     public void AddFire(string source, string target)
     {
         ListOf(_fires, source).Add(target);

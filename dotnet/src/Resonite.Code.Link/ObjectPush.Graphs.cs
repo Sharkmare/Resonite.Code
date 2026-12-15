@@ -7,7 +7,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Link;
 
-/// <summary>Pushes a laid out graph in the shape Slot.SaveObject writes for one the editor built (Resonite.Objects ProtoFluxShapeProbe): a node component per slot, ports as members, global ports through a companion, a drive's target on its proxy.</summary>
+/// <summary>Pushes a graph in the shape Slot.SaveObject writes for one the editor built (README.md).</summary>
 public sealed partial class ObjectPush
 {
     private const string FieldDriveProxy = "FieldDriveBase.Proxy";
@@ -171,7 +171,7 @@ public sealed partial class ObjectPush
         }
     }
 
-    /// <summary>An output or operation member has an ID only once its component exists, so it is read back and written in the second batch</summary>
+    /// <summary>An output or operation gets its ID with its component, so the reference waits for the second batch.</summary>
     private JsonObject PortReference(string componentId, string? member)
     {
         if (member is null)

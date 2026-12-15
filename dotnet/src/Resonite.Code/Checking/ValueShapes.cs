@@ -4,7 +4,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Checking;
 
-// What literal a value type takes. The element types and their ranges are the engine primitives of Coder<T>.
+// The element types and their ranges are the engine primitives of `Coder<T>`.
 public static partial class ValueShapes
 {
     public static readonly IReadOnlyList<string> ColorProfiles = ["Linear", "sRGB", "sRGBAlpha"];
@@ -46,7 +46,7 @@ public static partial class ValueShapes
         return catalog.FindType(bare) is not null || IsValueTypeName(bare, catalog) || catalog.FindComponent(Catalog.KeyBaseName(bare), ArgumentCount(bare)) is not null;
     }
 
-    // Null when the value fits; otherwise what is wrong, in words.
+    // Null when the value fits, otherwise what is wrong in words.
     public static string? Check(Expression value, string typeName, Catalog catalog)
     {
         var nullable = typeName.EndsWith('?');

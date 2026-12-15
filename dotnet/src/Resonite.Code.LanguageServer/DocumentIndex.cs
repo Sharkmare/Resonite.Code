@@ -15,14 +15,14 @@ public sealed record NameSymbol(NameKind Kind, string Scope, string Name)
 {
     public const string ModuleScopePrefix = "module:";
 
-    /// <summary>A module and its ports are one name in every open document; anything else belongs to one document.</summary>
+    /// <summary>A module and its ports are one name in every open document, unlike anything else.</summary>
     public bool SharedAcrossDocuments => Kind == NameKind.Module || Scope.StartsWith(ModuleScopePrefix, StringComparison.Ordinal);
 }
 
-/// <summary>One place a name is written; when Quoted, Span covers only the characters inside the quotes.</summary>
+/// <summary>One place a name is written, where a Quoted Span covers only the characters inside the quotes.</summary>
 public sealed record NameOccurrence(NameSymbol Symbol, SourceSpan Span, bool IsDeclaration, bool Quoted = false);
 
-/// <summary>A place that may name a module or its port, left to the server because modules come from every open document.</summary>
+/// <summary>A possible module or port name, left to the server since modules come from every open document.</summary>
 public sealed record ModuleUse(string Module, string? Port, SourceSpan Span);
 
 public sealed record ModulePort(string Name, string? Type, bool HasDefault);
@@ -94,7 +94,7 @@ public enum SemanticKind
 
 public sealed record SemanticToken(SourceSpan Span, SemanticKind Kind, bool Declaration);
 
-/// <summary>A document's structure read from keywords and braces instead of the parser, so every answer holds while the text does not parse.</summary>
+/// <summary>A document's structure from keywords and braces, so answers hold while the text does not parse.</summary>
 public sealed class DocumentIndex
 {
     private static readonly HashSet<string> ContinuingSymbols =
@@ -140,7 +140,7 @@ public sealed class DocumentIndex
         public bool InGraph => Kind is BlockKind.Graph or BlockKind.Module or BlockKind.Steps;
     }
 
-    // Resolved once every declaration is known; an @id looks in the graph's inputs before the object's ids.
+    // An @id resolves to the graph's inputs before the object's ids, once every declaration is known.
     private sealed record PendingName(string Name, SourceSpan Span, bool At, string? ObjectScope, string? GraphScope, int SemanticIndex);
 
     private sealed record Group(string? Call, bool ValueConstructor, string? ElementType);
@@ -220,7 +220,7 @@ public sealed class DocumentIndex
             Close(blocks.Pop(), lastLine + 1, end);
     }
 
-    /// <summary>A line break after an operator, `=` or `,` continues the statement, but not after a `&gt;` that closes type arguments.</summary>
+    /// <summary>A break after an operator, `=` or `,` continues a statement, unless it closes type arguments.</summary>
     private static bool Continues(List<Token> statement)
     {
         if (statement.Count == 0)
@@ -233,7 +233,7 @@ public sealed class DocumentIndex
         return ContinuingSymbols.Contains(last.Text);
     }
 
-    // A keyword that only begins a statement ends a line left hanging on `=`, so a line mid-edit cannot swallow the next item.
+    // A statement-only keyword ends a line hanging on `=`, so a half-typed line keeps off the next item.
     private static bool StartsStatement(IReadOnlyList<Token> tokens, int from)
     {
         var next = tokens.Skip(from).FirstOrDefault(token => token.Kind != TokenKind.LineEnd);
@@ -711,7 +711,7 @@ public sealed class DocumentIndex
         return open;
     }
 
-    // Given a `<` after a name, the index of the `(` that follows its matching `>`, or -1 when it is no call.
+    // Index of the `(` after the `>` matching a `<` after a name, or -1 when it is no call.
     private static int GenericCallEnd(List<Token> statement, int open, int end)
     {
         var depth = 0;

@@ -7,7 +7,7 @@ public sealed class LanguageServerFeatureTests
 {
     private static readonly string Door = File.ReadAllText(Path.Combine(RepositoryPaths.Root, "examples", "sliding_door.rcode")).Replace("\r\n", "\n");
 
-    // Breaks the parser three ways (an unclosed string, a refused statement, an open graph) with items on both sides of each break.
+    // Breaks the parser three ways, with items on both sides of each break.
     private const string Broken = """
         object Broken {
           slot First {
@@ -108,7 +108,7 @@ public sealed class LanguageServerFeatureTests
         return line[range["start"]!["character"]!.GetValue<int>()..range["end"]!["character"]!.GetValue<int>()];
     }
 
-    // Ordinal: xUnit's string Contains compares by culture, and an ICU culture comparison does not match "\n".
+    // Ordinal, since an ICU culture comparison in xUnit's string Contains does not match "\n".
     private static void HasText(string text, string expected) =>
         Assert.True(text.Contains(expected, StringComparison.Ordinal), $"'{expected}' is not in:\n{text}");
 

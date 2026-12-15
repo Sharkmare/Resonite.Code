@@ -5,10 +5,10 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Link;
 
-/// <summary>Compares an object as written with its read-back, each value reduced to the JSON a push writes, so euler(0, 90, 0) equals the quaternion it became.</summary>
+/// <summary>Compares values as the JSON a push writes, so euler(0, 90, 0) equals the quaternion it became.</summary>
 public static class PushVerification
 {
-    /// <summary>Float fields travel as 32-bit floats; a value printed and parsed again may move in its last digit.</summary>
+    /// <summary>Floats travel as 32-bit, so a value printed and parsed again may move in its last digit.</summary>
     private const double Tolerance = 1e-5;
 
     public static IReadOnlyList<string> Differences(ObjectModel source, ObjectModel readBack, Catalog catalog)
@@ -18,7 +18,7 @@ public static class PushVerification
         return differences;
     }
 
-    /// <summary>The differences between a graph as pushed and its slot read back: every node slot, node component and drive proxy.</summary>
+    /// <summary>A pushed graph against its read-back: every node slot, node component and drive proxy.</summary>
     public static IReadOnlyList<string> GraphDifferences(PushedGraph graph, JsonObject graphSlot)
     {
         var differences = new List<string>();
@@ -45,7 +45,7 @@ public static class PushVerification
         return differences;
     }
 
-    /// <summary>A copy of a slot read back with the named descendant slots taken out, so an object compares without its graph slots.</summary>
+    /// <summary>A read-back slot without the named descendants, so an object compares without its graph slots.</summary>
     public static JsonObject WithoutSlots(JsonObject slot, IReadOnlySet<string> slotIds)
     {
         var copy = (JsonObject)slot.DeepClone();
@@ -116,7 +116,7 @@ public static class PushVerification
         }
     }
 
-    /// <summary>A read-back structure holds every member, so only the members the text set are compared; a dictionary or list must match whole</summary>
+    /// <summary>A read-back structure holds every member, so only the members the text set are compared.</summary>
     private static bool Same(CatalogMember member, Expression written, Expression read, Catalog catalog)
     {
         switch (member.Kind)

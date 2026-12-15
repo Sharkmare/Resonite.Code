@@ -288,7 +288,7 @@ public sealed partial class Server
         return new JsonObject { ["data"] = data };
     }
 
-    // Each colour is lifted to read on the editor's background; the engine's own colour goes alongside it.
+    // Each colour is lifted to read on the editor's background, with the engine's own colour alongside.
     private JsonObject TypeColorSpans(JsonObject parameters)
     {
         var index = IndexOf(Uri(parameters, "textDocument"));
@@ -316,7 +316,7 @@ public sealed partial class Server
         ["alpha"] = engine.A,
     };
 
-    // The engine's Type.Name carries the generic arity mark (`ValueField`1`) that the catalog's name leaves out.
+    // The engine's Type.Name carries the arity mark (`ValueField`1`) the catalog's name leaves out.
     private string ClrName(string name, int argumentCount)
     {
         var encoded = catalog?.FindType(name)?.Encoded ?? catalog?.FindComponent(name, argumentCount)?.Encoded;

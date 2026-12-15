@@ -19,7 +19,7 @@ public sealed class LinkClient : IDisposable
 
     public SessionData Session { get; }
 
-    // LinkInterface leaves a request waiting forever when its connection drops, so every answer has a deadline.
+    // LinkInterface waits forever on a request whose connection drops, so every answer has a deadline.
     public static TimeSpan AnswerTimeout { get; set; } = TimeSpan.FromSeconds(30);
 
     public static async Task<LinkClient> Connect(int port, CancellationToken cancellation)
@@ -40,7 +40,7 @@ public sealed class LinkClient : IDisposable
         }
     }
 
-    // Runs the plan; on any failed operation the root slot is removed again, so a push lands whole or not at all.
+    // A failed operation removes the root slot again, so a push lands whole or not at all.
     public async Task<PushResult> Push(PushPlan plan)
     {
         var first = await RunBatch(plan.Operations).ConfigureAwait(false);
@@ -93,8 +93,7 @@ public sealed class LinkClient : IDisposable
         }
     }
 
-    // The operations are built as JSON and read into the package's own message types, so the wire format is the
-    // package's and the plan stays plain data a test can read.
+    // The plan stays plain JSON a test can read, read into the package's own types only to send.
     public static List<DataModelOperation> ToMessages(JsonArray operations) =>
         operations.Select(operation => (DataModelOperation)JsonSerializer.Deserialize<Message>(operation!.ToJsonString(), LinkInterface.SerializationOptions)!).ToList();
 

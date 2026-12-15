@@ -63,7 +63,7 @@ internal sealed class MemberWriter(EngineTypeNames names, ComponentReader reader
         return entries;
     }
 
-    // [SyncMethod] methods by name, each with the signatures its overloads have: what a delegate member can name.
+    // [SyncMethod] methods by name with their overload signatures: what a delegate member can name.
     public JsonObject Methods(Type componentType)
     {
         var methods = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
@@ -87,7 +87,7 @@ internal sealed class MemberWriter(EngineTypeNames names, ComponentReader reader
         return entry;
     }
 
-    // "(A,B)" for a method returning nothing, "(A)->R" otherwise. Null when a parameter type cannot be loaded.
+    // "(A,B)" when returning nothing, else "(A)->R", or null when a parameter type cannot load.
     private string? Signature(MethodInfo? method)
     {
         if (method is null)
@@ -110,8 +110,7 @@ internal sealed class MemberWriter(EngineTypeNames names, ComponentReader reader
 
     private static Type Definition(Type type) => type.IsGenericType && !type.IsGenericTypeDefinition ? type.GetGenericTypeDefinition() : type;
 
-    // A sync object by its declaring types and its own name, with every generic argument at the end
-    // (ValueGradientDriver.Point<T>): nested structures of different components share short names.
+    // Declaring types in the name, since nested structures of different components share short names.
     private string SyncObjectName(Type type)
     {
         var chain = new List<string>();

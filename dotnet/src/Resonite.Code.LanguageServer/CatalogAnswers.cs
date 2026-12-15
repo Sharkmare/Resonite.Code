@@ -48,7 +48,7 @@ public sealed class CatalogAnswers(Catalog catalog)
         _ => [],
     };
 
-    // Markdown for the word at a place, read in the context the place is in. Null when the catalog has nothing.
+    // Markdown for the word, read in the place's context, or null when the catalog has nothing.
     public string? Hover(CursorContext? context, string word)
     {
         if (context is not null)
@@ -128,7 +128,7 @@ public sealed class CatalogAnswers(Catalog catalog)
         return [];
     }
 
-    // A generic component's type arguments are unknown at a place, so its members keep their parameter names.
+    // Type arguments are unknown at a place, so a generic component's members keep their parameter names.
     private BoundComponent? Component(CursorContext context)
     {
         if (context.Owner is null || catalog.FindComponent(context.Owner, context.OwnerArgumentCount) is not { } definition)

@@ -7,7 +7,7 @@ public static class SourceCopies
     private const string WholeOutput = "*";
     // past this many nodes a fanned wire costs less than the repeated tree
     private const int MaxCopiedTree = 8;
-    // every pass leaves a source with one reader, so the passes end; this only stops a defect
+    // Every pass leaves a source with one reader, so this limit only stops a defect.
     private const int MaxPasses = 100_000;
 
     private static readonly string[] PureInputFamilies =
@@ -65,7 +65,7 @@ public static class SourceCopies
         bool Movable(string id) => !inChain.Contains(id) && !graph.Driven.Contains(id) && !partlyRead.Contains(id);
         bool IsComputed(FluxNode node) => isComputedNode is not null && isComputedNode(node);
 
-        // the nodes of id's input tree, id included, or null when one of them cannot be repeated or the tree is too big
+        // The nodes of id's input tree, or null when one cannot be repeated or the tree is too big.
         HashSet<string>? CopyableTree(string id)
         {
             var tree = new HashSet<string>(StringComparer.Ordinal);
@@ -87,8 +87,7 @@ public static class SourceCopies
             return tree;
         }
 
-        // A copied source that reads nothing adds no reader to any node, so every node after it is judged as the next
-        // pass would judge it and the pass goes on; a copied computed node adds readers, so a new pass starts.
+        // Only a copied computed node adds readers, so only it needs a new pass.
         bool copiedAny = false;
         foreach (var original in graph.Nodes.ToList())
         {

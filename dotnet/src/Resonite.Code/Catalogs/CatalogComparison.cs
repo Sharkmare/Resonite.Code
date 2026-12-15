@@ -1,6 +1,6 @@
 namespace Resonite.Code.Catalogs;
 
-/// <summary>Holds a partial catalog, such as the test catalog, to one generated from the same engine build, entry by entry.</summary>
+/// <summary>Holds a partial catalog, such as the test one, to a full catalog of the same engine build.</summary>
 public static class CatalogComparison
 {
     public static IReadOnlyList<string> Differences(Catalog partial, Catalog full)

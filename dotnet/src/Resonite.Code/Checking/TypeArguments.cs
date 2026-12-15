@@ -3,10 +3,10 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Checking;
 
-/// <summary>What a generic asks of its type arguments, the twin that takes them when it refuses them, and the finding that says so.</summary>
+/// <summary>What a generic asks of its type arguments, and the twin to suggest when it refuses them.</summary>
 internal static class TypeArguments
 {
-    // A value generic and its object generic differ in one word: ValueField and ReferenceField, ValueEquals and ObjectEquals.
+    // A value generic and its object twin differ in one word, as ValueField and ReferenceField do.
     private static readonly (string Value, string Other)[] TwinWords = [("Value", "Object"), ("Value", "Reference")];
 
     /// <summary>The constraints and validity of one generic, from a component or a node of the catalog.</summary>
@@ -16,7 +16,7 @@ internal static class TypeArguments
 
     public static Requirements Of(CatalogNode node) => new(node.TypeParameters, node.TypeConstraints, node.ValidWhen);
 
-    /// <summary>Adds an error when an argument breaks what the engine asks, a warning when a value type goes through an object generic, each naming the twin.</summary>
+    /// <summary>Errors on an argument the engine refuses, and warns on a value type in an object generic.</summary>
     public static void Check(string name, IReadOnlyList<string> arguments, Requirements requirements, Func<string, int, Requirements?> find,
         Catalog catalog, SourcePosition position, FindingList findings)
     {
@@ -46,7 +46,7 @@ internal static class TypeArguments
                 return $"{parameter} takes a reference type (class), and {argument} is a value type";
         }
 
-        // ReflectionExtensions.IsValidGenericType asks the generic's IsValidGenericType; LoadControl drops a type that fails it
+        // LoadControl drops a type failing `ReflectionExtensions.IsValidGenericType`, so it is an error.
         if (requirements.ValidWhen == "IsEnginePrimitive" && arguments.Count == 1 && !ValueShapes.IsValueTypeName(arguments[0], catalog))
             return $"{requirements.Parameters[0]} takes a type a field can hold (Coder<{requirements.Parameters[0]}>.IsEnginePrimitive), and {arguments[0]} is not one";
         return null;
@@ -82,7 +82,7 @@ internal static class TypeArguments
 
     private static string Close(string? twin) => twin is null ? "" : $"; close: {twin}";
 
-    /// <summary>A value type: what the catalog calls a value or an enum, nullable included, apart from string and Uri, which are classes.</summary>
+    /// <summary>A catalog value or enum, nullable included, apart from string and Uri, which are classes.</summary>
     private static bool IsStruct(string argument, Catalog catalog) =>
         ValueShapes.IsValueTypeName(argument, catalog) && argument.TrimEnd('?') is not ("string" or "Uri");
 }

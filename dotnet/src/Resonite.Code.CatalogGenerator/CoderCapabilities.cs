@@ -3,7 +3,7 @@ using System.Reflection.Emit;
 
 namespace Resonite.Code.CatalogGenerator;
 
-/// <summary>Which operations Coder&lt;T&gt; supports per type, read from the delegate fields its IL sets.</summary>
+/// <summary>Which operations <c>Coder{T}</c> supports per type, read from the delegate fields its IL sets.</summary>
 internal sealed class CoderCapabilities
 {
     public const string CoderType = "Elements.Core.Coder`1";
@@ -29,8 +29,7 @@ internal sealed class CoderCapabilities
 
     public IReadOnlyCollection<string> Capabilities => _fieldsByCapability.Keys;
 
-    // Null when the install has no Coder<T> or its IL is not the shape read here; the generator then lists no
-    // valid types and reports it.
+    // Null when the install has no `Coder<T>` or its IL is not the shape read here.
     public static CoderCapabilities? Read(EngineInstall install, IlReader il)
     {
         if (install.FindType(CoderType) is not { } coder)
@@ -59,8 +58,7 @@ internal sealed class CoderCapabilities
             ? _fieldsByType.Where(pair => required.IsSubsetOf(pair.Value)).Select(pair => pair.Key).ToList()
             : null;
 
-    // A string switch compiles to `ldstr "Name"; call op_Equality; brtrue CASE` tests, and each case ends with a
-    // branch to the switch's common end. The fields a case stores are the operations that type supports.
+    // A string switch is `ldstr, op_Equality, brtrue` tests whose cases all branch to one common end.
     private static Dictionary<string, HashSet<string>> CaseFields(IReadOnlyList<IlInstruction> body)
     {
         var caseStarts = new Dictionary<int, string>();

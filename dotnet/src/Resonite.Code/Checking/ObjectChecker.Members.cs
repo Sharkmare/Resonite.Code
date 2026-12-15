@@ -3,7 +3,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Checking;
 
-/// <summary>Checks a member's value of any kind, recursing through structures, dictionary entries and list elements.</summary>
+/// <summary>Checks a member's value of any kind, recursing through structures, dictionaries and lists.</summary>
 internal sealed partial class ObjectChecker
 {
     private const string LinearKey = "LinearKey";
@@ -104,7 +104,7 @@ internal sealed partial class ObjectChecker
         return false;
     }
 
-    /// <summary>SyncLinear and SyncCurve save keyframes as key(time, value) or key(time, value, leftTangent, rightTangent)</summary>
+    /// <summary>`SyncLinear` saves a keyframe as key(time, value), and `SyncCurve` adds the two tangents.</summary>
     private bool CheckArray(CatalogMember member, Expression value, string owner, SourcePosition position)
     {
         if (Items(value, owner, position, "an array and takes [a, b, ...]") is not { } items)
@@ -205,7 +205,7 @@ internal sealed partial class ObjectChecker
         return passed;
     }
 
-    /// <summary>SyncDictionary.InternalSave keys each element by Coder&lt;K&gt;.EncodeToString, so a key is a value of the key type.</summary>
+    /// <summary>`SyncDictionary.InternalSave` keys by <c>Coder{K}.EncodeToString</c>, so a key is a key-type value.</summary>
     private bool CheckDictionary(CatalogMember member, Expression value, string owner, SourcePosition position)
     {
         if (value is not BlockExpression block || block.Entries.Any(entry => entry.IsAssignment))
@@ -238,7 +238,7 @@ internal sealed partial class ObjectChecker
         return passed;
     }
 
-    /// <summary>A delegate names a [SyncMethod] of a component of the object, whose parameters are the delegate's.</summary>
+    /// <summary>A delegate names a [SyncMethod] of the object's components whose parameters are the delegate's.</summary>
     private bool CheckDelegate(CatalogMember member, Expression value, string owner)
     {
         if (value is LiteralExpression { Kind: LiteralKind.Null })

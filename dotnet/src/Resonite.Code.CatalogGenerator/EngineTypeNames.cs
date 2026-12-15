@@ -27,7 +27,7 @@ internal sealed class EngineTypeNames
         ["System.Void"] = "void",
     };
 
-    // GlobalTypeRegistry.Initialize registers these besides Coder.BaseEnginePrimitives and the quantities.
+    // GlobalTypeRegistry.Initialize registers these beside Coder.BaseEnginePrimitives and quantities.
     private static readonly HashSet<string> RegisteredSystemTypes = new(StringComparer.Ordinal)
     {
         "System.Nullable`1", "System.Object", "System.Void", "System.Type", "System.Guid", "System.DateTimeKind",

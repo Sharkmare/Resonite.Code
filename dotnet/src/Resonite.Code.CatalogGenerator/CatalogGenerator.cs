@@ -160,7 +160,7 @@ public static class CatalogGenerator
         return entry;
     }
 
-    /// <summary>The runtime node a binding wraps: its own NodeType, else the nearest base's (ValueInput&lt;T&gt;, CallInput have none of their own).</summary>
+    /// <summary>Its own NodeType, else the nearest base's, as <c>ValueInput{T}</c> and CallInput have none.</summary>
     private static Type? RuntimeNode(Type binding, EngineInstall install)
     {
         for (var current = binding; current is not null; current = current.BaseType)
@@ -229,7 +229,7 @@ public static class CatalogGenerator
         AddValidity(entry, binding, parameters, node.ValidWhen, node.Constraints, coder, report);
     }
 
-    /// <summary>validTypes for a Coder&lt;T&gt; capability, validWhen for IsEnginePrimitive, whose types are open (every enum, every nullable).</summary>
+    /// <summary>validTypes for a <c>Coder{T}</c> capability, else validWhen, as IsEnginePrimitive's set is open.</summary>
     private static void AddValidity(JsonObject entry, Type type, Type[] parameters, string? validWhen, IReadOnlyList<(int Position, string Constraint)> constraints,
         CoderCapabilities? coder, GenerationReport report)
     {
@@ -277,7 +277,7 @@ public static class CatalogGenerator
         return entry;
     }
 
-    /// <summary>Records every type a name uses, a generic one also by its definition, which companions and member types are encoded from.</summary>
+    /// <summary>Records each type a name uses, a generic also by its definition, which companions are encoded from.</summary>
     internal static string Use(Type type, EngineTypeNames names, UsedTypes usedTypes)
     {
         Collect(type, names, usedTypes);

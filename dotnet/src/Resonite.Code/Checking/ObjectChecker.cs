@@ -3,7 +3,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Checking;
 
-// What a reference points at. FieldType is set for "@id.Member" when the field's value type is known.
+// FieldType is set for "@id.Member" when the field's value type is known.
 internal sealed record ResolvedReference(ObjectElement Element, bool IsMember, string? FieldType);
 
 internal sealed partial class ObjectChecker(Catalog catalog, FindingList findings, IReadOnlyDictionary<string, ModuleDeclaration> modules)

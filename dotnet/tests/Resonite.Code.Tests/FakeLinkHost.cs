@@ -7,7 +7,7 @@ using Resonite.Code.Catalogs;
 
 namespace Resonite.Code.Tests;
 
-/// <summary>A localhost stand-in for ResoniteLinkHost that answers as ResoniteLinkService does; it proves the wire format against the decompile, not that the engine accepts it.</summary>
+/// <summary>Answers as ResoniteLinkService does, so it proves the wire format, not that the engine accepts it.</summary>
 internal sealed class FakeLinkHost : IDisposable
 {
     private readonly HttpListener _listener = new();
@@ -33,7 +33,7 @@ internal sealed class FakeLinkHost : IDisposable
     /// <summary>A component type the host refuses, as DecodeType refuses a type the engine does not have.</summary>
     public string? RefusedComponentType { get; set; }
 
-    /// <summary>A component type the host accepts and then leaves out of what getSlot returns, as a component lost after the push would be.</summary>
+    /// <summary>A component type the host accepts but leaves out of getSlot, as a component lost after a push.</summary>
     public string? UnreadComponentType { get; set; }
 
     public List<JsonObject> Received { get; } = [];
@@ -224,7 +224,7 @@ internal sealed class FakeLinkHost : IDisposable
         return _catalog.Components.Values.FirstOrDefault(component => component.Encoded == encoded);
     }
 
-    /// <summary>The engine answers getComponent with every member; members a push left alone carry no value the fake knows.</summary>
+    /// <summary>The engine answers getComponent with every member, including those a push left alone.</summary>
     private JsonObject AllMembers(string componentType, string componentId)
     {
         var members = new JsonObject();
@@ -232,7 +232,7 @@ internal sealed class FakeLinkHost : IDisposable
         var encoded = open < 0 ? componentType : componentType[..open];
         var definition = Definition(componentType);
         var node = _catalog.Nodes.Values.FirstOrDefault(node => node.Encoded == encoded);
-        // a node's ports are members named as the port; a node read or fired whole ("*") has no member for it
+        // a port is a member of its name, but a node read or fired whole ("*") has no member
         var nodeMembers = node is null ? [] : node.Inputs.Keys.Concat(node.References.Keys).Concat(node.Outputs.Keys).Concat(node.Operations)
             .Concat(node.ImpulseOutputs).Concat(node.Members.Keys).Where(name => name != "*");
         foreach (var name in (definition?.Members.Keys ?? []).Concat(nodeMembers))

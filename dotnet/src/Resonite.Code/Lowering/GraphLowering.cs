@@ -10,7 +10,7 @@ public sealed class LoweringException(SourcePosition position, string message) :
     public SourcePosition Position { get; } = position;
 }
 
-/// <summary>Lowers a checked graph to the nodes the engine builds for it, families read from the generated catalog and settled against the decompile (ARCHITECTURE.md, Lowering).</summary>
+/// <summary>Lowers a checked graph to the nodes the engine builds for it (ARCHITECTURE.md, Lowering).</summary>
 public static class GraphLowering
 {
     public static FluxGraph Lower(GraphDeclaration graph, CheckResult checkResult, Catalog catalog, ObjectModel? owner)
@@ -35,7 +35,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
     private const string NextOutput = "Next";
     private const string OwnOperation = "*";
     private const string SlotType = "Slot";
-    /// <summary>UserUpdateBase: a null UpdatingUser falls back to the host unless SkipIfNull holds true.</summary>
+    /// <summary>`UserUpdateBase` falls back to the host for a null UpdatingUser unless SkipIfNull is true.</summary>
     private const string SkipIfNullPort = "SkipIfNull";
     private static readonly string[] SuccessOutputs = ["OnSuccess", "OnWritten"];
     private static readonly HashSet<string> ObjectValueTypes = new(StringComparer.Ordinal) { "string", "Uri" };
@@ -130,7 +130,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         }
     }
 
-    /// <summary>A node created for a call, its inputs wired. A named step is created once, before the chains that fire it.</summary>
+    /// <summary>A named step is created once, before the chains that fire it.</summary>
     private PendingNode NewNode(CallExpression call, string? name)
     {
         var node = catalog.FindNode(call.Type.Name, call.Type.Arguments.Count)
@@ -190,7 +190,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         throw new LoweringException(value.Position, $"{pending.Node.Name} has no port or member {port}");
     }
 
-    /// <summary>A computed value has no companion to hold it, so a drive writes it into the companion every update</summary>
+    /// <summary>A computed value cannot sit in the companion, so a drive writes it there every update.</summary>
     private void Global(PendingNode pending, string port, string type, Expression value)
     {
         switch (value)
@@ -210,7 +210,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         }
 
         pending.Members[port] = new GlobalNodeValue(null, type);
-        // a runner filled by a drive is empty until the drive first runs, and must not fall back to the host meanwhile
+        // A driven runner is empty until the drive first runs, and must not fall back to the host meanwhile.
         if (pending.Node.Fires?.Port == port && pending.Node.References.ContainsKey(SkipIfNullPort) && !pending.Members.ContainsKey(SkipIfNullPort))
             pending.Members[SkipIfNullPort] = new GlobalNodeValue(null, "bool", new LiteralExpression(LiteralKind.Boolean, true, value.Position));
         var source = Value(value, type);
@@ -334,7 +334,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         : owner?.Variables.GetValueOrDefault(variable.Path)
         ?? throw new LoweringException(variable.Position, $"${variable.Path} has no type: write $({variable.Path}: Type)");
 
-    /// <summary>@id reads the element; @id.Member reads the member through a source node, which is also the Variable a write takes.</summary>
+    /// <summary>@id.Member reads through a source node, which is also the Variable a write takes.</summary>
     private Source ElementRead(ReferenceExpression reference)
     {
         if (reference.Members.Count == 0)
@@ -427,7 +427,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         return (node, member.Member);
     }
 
-    /// <summary>Steps one after another continue from the previous step's Next, its only impulse output, or a write's success.</summary>
+    /// <summary>A step continues from the previous step's Next, its only impulse output, or a write's success.</summary>
     private void Steps(IReadOnlyList<Step> steps, string fromNode, string? fromPort)
     {
         foreach (var step in steps)
@@ -532,7 +532,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
     private static string DisplayType(CatalogNode node, IReadOnlyList<string> arguments) =>
         arguments.Count == 0 ? Catalog.KeyBaseName(node.Name) : $"{Catalog.KeyBaseName(node.Name)}<{string.Join(",", arguments)}>";
 
-    /// <summary>The panel size ProtoFluxNodeVisual draws: a row per input, output and global port, and a ValueInput's value as content.</summary>
+    /// <summary>As `ProtoFluxNodeVisual` draws: a row per input, output and global port, and ValueInput content.</summary>
     private static PanelSize Panel(PendingNode pending)
     {
         var node = pending.Node;

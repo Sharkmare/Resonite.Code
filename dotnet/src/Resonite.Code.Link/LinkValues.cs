@@ -6,7 +6,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Link;
 
-/// <summary>A checked value as the ResoniteLink member JSON (ResoniteLink.Member's JsonDerivedType names and structs) that ResoniteLinkTranslator writes into a field.</summary>
+/// <summary>A checked value as the ResoniteLink.Member JSON that ResoniteLinkTranslator writes into a field.</summary>
 public static partial class LinkValues
 {
     [GeneratedRegex("^(bool|byte|sbyte|short|ushort|int|uint|long|ulong|float|double)([234])$")]
@@ -64,7 +64,7 @@ public static partial class LinkValues
 
     public static string PlaybackKey(string member) => char.ToLowerInvariant(member[0]) + member[1..];
 
-    /// <summary>A dictionary member: "dictionary&lt;int&gt;" for a value key, "dictionary&lt;enum&gt;" for an enum key, which WriteEnumDictionary checks against the encoded enum type.</summary>
+    /// <summary>An enum key is typed as enum with its encoded type beside it, which WriteEnumDictionary checks.</summary>
     public static JsonObject Dictionary(string keyType, Catalog catalog, IEnumerable<(string Key, JsonObject Value)> elements)
     {
         var entries = new JsonObject();
@@ -75,7 +75,7 @@ public static partial class LinkValues
         return new JsonObject { ["$type"] = $"dictionary<{keyType}>", ["elements"] = entries };
     }
 
-    /// <summary>The engine's floatQ.Euler: degrees to radians, then FrooxEngine's own axis order (Elements.Core floatQ.EulerRad).</summary>
+    /// <summary>The engine's floatQ.Euler: degrees to radians, then the axis order of Elements.Core floatQ.EulerRad.</summary>
     public static double[] EulerQuaternion(double x, double y, double z)
     {
         const double degreesToRadians = Math.PI / 180;

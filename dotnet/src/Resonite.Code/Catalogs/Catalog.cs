@@ -33,7 +33,7 @@ public enum MemberKind
 
 public sealed record CatalogType(string Name, TypeKind Kind, string Encoded, IReadOnlyList<string> Values, bool Flags, IReadOnlyList<string>? TypeParameters = null);
 
-/// <summary>A member, its Type and Target in the component's type parameters; a drive has a Type for a field and a Target for another element, a collection describes its element as Value.</summary>
+/// <summary>Type and Target stay in the component's type parameters, so one entry serves every binding.</summary>
 public sealed record CatalogMember(string Name, MemberKind Kind, string? Type, string? Target, bool NonPersistent = false,
     string? KeyType = null, CatalogMember? Value = null, string? Signature = null)
 {
@@ -47,7 +47,7 @@ public sealed record CatalogMember(string Name, MemberKind Kind, string? Type, s
     };
 }
 
-/// <summary>A structure of members inside a component (SyncObject): a UserRef, a gradient point, a blendshape entry.</summary>
+/// <summary>A structure of members inside a component (`SyncObject`), such as a UserRef or a gradient point.</summary>
 public sealed record CatalogSyncObject(string Name, IReadOnlyList<string> TypeParameters, IReadOnlyDictionary<string, CatalogMember> Members);
 
 /// <summary>A component the engine adds to the slot of a component it attaches, as When says.</summary>
@@ -89,7 +89,7 @@ public sealed record CatalogNode(
 {
     public IReadOnlyDictionary<string, CatalogMember> Members => NodeMembers ?? EmptyMembers;
 
-    /// <summary>The references a companion component fills (GlobalRef&lt;T&gt;); the rest point at another node.</summary>
+    /// <summary>The references a companion component fills (<c>GlobalRef{T}</c>), where the rest point at another node.</summary>
     public IReadOnlyList<string> Globals => GlobalPorts ?? [];
 
     private static readonly IReadOnlyDictionary<string, CatalogMember> EmptyMembers = new Dictionary<string, CatalogMember>();
@@ -112,10 +112,10 @@ public sealed class Catalog
         SyncObjects = syncObjects;
     }
 
-    /// <summary>Keyed by declaring types and name, generic arguments last: "ValueGradientDriver.Point&lt;T&gt;".</summary>
+    /// <summary>Keyed by declaring types and name, generic arguments last, as in <c>ValueGradientDriver.Point{T}</c>.</summary>
     public IReadOnlyDictionary<string, CatalogSyncObject> SyncObjects { get; }
 
-    /// <summary>SyncPlayback.InternalSave also writes MaxError, left at DEFAULT_MAX_ERROR; RawPosition is written as Position, the name ResoniteLink uses</summary>
+    /// <summary>`SyncPlayback` saves RawPosition, listed as Position, the name ResoniteLink uses (spec/CATALOG.md).</summary>
     public const string PlaybackType = "SyncPlayback";
 
     public static IReadOnlyDictionary<string, CatalogMember> PlaybackMembers { get; } = new Dictionary<string, CatalogMember>(StringComparer.Ordinal)
@@ -142,7 +142,7 @@ public sealed class Catalog
 
     public IReadOnlyDictionary<string, CatalogType> Types { get; }
 
-    /// <summary>Keyed as written in the catalog: "BoxMesh", "ValueField&lt;T&gt;".</summary>
+    /// <summary>Keyed as written in the catalog, such as `BoxMesh` or <c>ValueField{T}</c>.</summary>
     public IReadOnlyDictionary<string, CatalogComponent> Components { get; }
 
     public IReadOnlyDictionary<string, CatalogNode> Nodes { get; }
@@ -244,13 +244,13 @@ public sealed class Catalog
 
     private ILookup<string, CatalogNode>? _overloads;
 
-    /// <summary>The nodes of one overload group (NodeOverloadAttribute), which an operator is resolved among.</summary>
+    /// <summary>The nodes of one overload group (`NodeOverloadAttribute`), which an operator is resolved among.</summary>
     public IEnumerable<CatalogNode> NodesInOverload(string group) =>
         (_overloads ??= Nodes.Values.Where(node => node.Overload is not null).ToLookup(node => node.Overload!, StringComparer.Ordinal))[group];
 
     public CatalogType? FindType(string name) => Types.GetValueOrDefault(name);
 
-    /// <summary>A generic type by name and argument count: IValue&lt;T&gt; for IValue&lt;float&gt;.</summary>
+    /// <summary>A generic type by name and argument count, <c>IValue{T}</c> for <c>IValue{float}</c>.</summary>
     public CatalogType? FindGenericType(string name, int argumentCount) =>
         FindGeneric(Types, name, argumentCount, type => type.TypeParameters?.Count ?? 0);
 
@@ -389,7 +389,7 @@ public static class TypeText
         return type.Nullable ? text + "?" : text;
     }
 
-    /// <summary>"A.B&lt;x,C&lt;y&gt;&gt;" is ("A.B", ["x", "C&lt;y&gt;"]): a name and its top-level type arguments.</summary>
+    /// <summary>Splits only the top-level type arguments, so a nested argument stays one string.</summary>
     public static (string Name, IReadOnlyList<string> Arguments) Split(string text)
     {
         var open = text.IndexOf('<');
@@ -411,7 +411,7 @@ public static class TypeText
         return (text[..open], arguments);
     }
 
-    /// <summary>Replaces whole-word parameter names: "IField&lt;T&gt;" with T = float3 is "IField&lt;float3&gt;".</summary>
+    /// <summary>Replaces whole words only, so T = float3 turns <c>IField{T}</c> into <c>IField{float3}</c>.</summary>
     public static string Substitute(string text, IReadOnlyList<string> parameters, IReadOnlyList<string> arguments)
     {
         if (parameters.Count == 0)

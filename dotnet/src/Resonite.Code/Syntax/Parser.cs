@@ -619,7 +619,7 @@ public sealed class Parser
         return new BlockExpression(entries, open.Position);
     }
 
-    /// <summary>"Name&lt;T&gt;(" is a generic call; any other "&lt;" after a name is a comparison.</summary>
+    /// <summary>A less-than opens type arguments only when a matching greater-than and an open parenthesis follow.</summary>
     private Expression ParseNameOrCall()
     {
         var token = Current;

@@ -7,11 +7,10 @@ public sealed record FoundSession(string Name, string Id, int Port);
 /// <summary>Finds ResoniteLink sessions from the engine's UDP 12512 announcements, never by port scans.</summary>
 public static class SessionFinder
 {
-    // Announcements come every 10 s, so a full interval and a little more hears every running session once.
+    // Announcements come every 10 s, so a full interval and a second hears every running session.
     public static readonly TimeSpan DefaultWait = LinkSessionListener.ANNOUNCE_INTERVAL + TimeSpan.FromSeconds(1);
 
-    // Waits up to `wait`, returning early once a session matching `name` (or any session, when name is null) is heard
-    // and `settle` passes without a new one.
+    // Returns before `wait` once a session matching `name` is heard and `settle` passes with no new one.
     public static async Task<IReadOnlyList<FoundSession>> Listen(TimeSpan wait, string? name, TimeSpan settle, CancellationToken cancellation)
     {
         using var listener = new LinkSessionListener();
@@ -42,7 +41,7 @@ public static class SessionFinder
             .ToList();
     }
 
-    // One session connects alone; several need a name. Null with a reason when no choice can be made.
+    // Null with a reason when no session, or several without a name, leaves no choice.
     public static (FoundSession? Session, string? Problem) Choose(IReadOnlyList<FoundSession> sessions, string? name)
     {
         if (name is not null)

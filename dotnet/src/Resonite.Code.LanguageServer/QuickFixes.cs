@@ -39,7 +39,7 @@ public static partial class QuickFixes
             yield return runner;
     }
 
-    // `runs GetActiveUserSelf()` as the first line of the graph the finding is in, indented as its items are.
+    // `runs GetActiveUserSelf()` as the first line of the finding's graph, indented as its items are.
     private static QuickFix? RunnerFix(int line, DocumentIndex index)
     {
         var graph = index.Graphs.Where(block => !block.IsModule && block.Open.Line <= line && line < block.CloseLine)
@@ -69,7 +69,7 @@ public static partial class QuickFixes
         return new QuickFix($"Name the wearer as runner: runs {Runner}", afterBrace, afterBrace, inserted);
     }
 
-    // The word the range starts on, else the name the message quotes: `@panel.Positon` starts at the `@`, not the word.
+    // The range's word, else the name the message quotes, since `@panel.Positon` starts at the `@`.
     private static (string Word, SourcePosition Start)? WrongWord(string message, SourcePosition start, SourceText source)
     {
         var line = source.Line(start.Line);

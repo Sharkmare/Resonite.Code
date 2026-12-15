@@ -7,7 +7,7 @@ namespace Resonite.Code.Tests;
 
 public sealed class TypeColorTests(ITestOutputHelper output)
 {
-    // Worked by hand from DatatypeColorHelper.GetTypeColor, so a wrong port fails here even where no install is found.
+    // Worked by hand from DatatypeColorHelper.GetTypeColor, so a wrong port fails even with no install.
     [Theory]
     [InlineData("bool", "#4d4d4d")]
     [InlineData("int", "#00ea00")]
@@ -50,7 +50,7 @@ public sealed class TypeColorTests(ITestOutputHelper output)
         Assert.True(TypeColors.Contrast(onLight, light) >= 4.5 && onLight.G < TypeColors.Of("float").G, "on a light page it moves toward black");
     }
 
-    // Runs the installed engine's own GetTypeColor; without an install it checks nothing and says so.
+    // Runs the installed engine's own GetTypeColor, checking nothing without an install and saying so.
     [Fact]
     public void EveryColourMatchesTheEngineRunningItsOwnCode()
     {

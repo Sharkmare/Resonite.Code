@@ -5,7 +5,7 @@ using Resonite.Code.Catalogs;
 
 namespace Resonite.Code.Link;
 
-/// <summary>Writes a slot read over ResoniteLink as Resonite Code text, every writable member included, since a read cannot tell a default from a set value.</summary>
+/// <summary>Writes every writable member, since a read cannot tell a default from a set value.</summary>
 public sealed class ObjectReader
 {
     private static readonly HashSet<string> VectorElements = ["bool", "byte", "sbyte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double"];
@@ -338,7 +338,7 @@ public sealed class ObjectReader
             return flag ? "true" : "false";
         if (value.TryGetValue<string>(out var named))
             return named;
-        // Read through the JSON text: a node built in memory holds an int or a decimal, one parsed holds a double.
+        // Read through the JSON text, since a node built in memory may hold an int or decimal, not a double.
         var number = double.Parse(value.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture);
         return number.ToString("R", CultureInfo.InvariantCulture);
     }

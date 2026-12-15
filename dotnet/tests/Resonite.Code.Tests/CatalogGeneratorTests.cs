@@ -6,7 +6,7 @@ using Xunit.Abstractions;
 
 namespace Resonite.Code.Tests;
 
-/// <summary>The catalog generated once from the install the tests find; without one the tests pass empty unless RESONITE_CODE_REQUIRE_INSTALL=1.</summary>
+/// <summary>Without an install the tests pass empty, unless RESONITE_CODE_REQUIRE_INSTALL=1 makes them fail.</summary>
 public sealed class GeneratedCatalogFixture
 {
     public const string RequireVariable = "RESONITE_CODE_REQUIRE_INSTALL";

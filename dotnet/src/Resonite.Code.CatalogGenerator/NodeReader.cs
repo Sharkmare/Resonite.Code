@@ -17,7 +17,7 @@ internal sealed class GeneratedNode
     public List<string> OperationLists { get; } = [];
     public List<string> ReferenceLists { get; } = [];
 
-    /// <summary>The references that are GlobalRef&lt;T&gt;: the binding holds them as SyncRef&lt;IGlobalValueProxy&lt;T&gt;&gt;, filled by a companion component.</summary>
+    /// <summary>The <c>GlobalRef{T}</c> references, held as <c>SyncRef{IGlobalValueProxy{T}}</c> a companion fills.</summary>
     public List<string> Globals { get; } = [];
 
     public RunnerPort? Fires { get; set; }
@@ -26,7 +26,7 @@ internal sealed class GeneratedNode
     /// <summary>NodeOverloadAttribute: the group the editor's overload search picks this node from.</summary>
     public string? Overload { get; set; }
 
-    /// <summary>The Coder&lt;T&gt; property IsValidGenericType reads (SupportsAddSub, IsEnginePrimitive), or Unreadable when it reads more.</summary>
+    /// <summary>The <c>Coder{T}</c> property IsValidGenericType reads, such as SupportsAddSub, or Unreadable for more.</summary>
     public string? ValidWhen { get; set; }
 
     /// <summary>Per type parameter: unmanaged, struct or class, as OverloadSearchContext.CanAccomodate tests them.</summary>
@@ -143,10 +143,10 @@ internal static class NodeReader
         node.ValidWhen = ValidWhen(definition, il);
     }
 
-    /// <summary>The Coder&lt;T&gt; property a generic type's IsValidGenericType reads, null without one, Unreadable when it reads more.</summary>
+    /// <summary>The <c>Coder{T}</c> property IsValidGenericType reads, null without one, Unreadable when it reads more.</summary>
     public static string? ValidWhen(Type definition, IlReader il)
     {
-        // ReflectionExtensions.IsValidGenericType and OverloadSearchContext read this property; most answer with one Coder<T> property
+        // ReflectionExtensions.IsValidGenericType and OverloadSearchContext both read this property.
         var property = definition.GetProperty("IsValidGenericType", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
         if (property?.GetMethod is not { } getter)
             return null;
@@ -156,7 +156,7 @@ internal static class NodeReader
             : Unreadable;
     }
 
-    /// <summary>Coder&lt;T&gt;.IsEnginePrimitive: T has an encoder, decoder, saver and loader, so a Sync&lt;T&gt; can hold it.</summary>
+    /// <summary><c>Coder{T}.IsEnginePrimitive</c>: T has an encoder, decoder, saver and loader, so <c>Sync{T}</c> holds it.</summary>
     public const string EnginePrimitive = "IsEnginePrimitive";
 
     /// <summary>ReflectionHelper.EnumerateAllInstanceFields with the public instance flags GetMetadata passes.</summary>
@@ -171,7 +171,7 @@ internal static class NodeReader
     private static bool Implements(Type type, string interfaceName) =>
         type.FullName == interfaceName || type.GetInterfaces().Any(face => face.FullName == interfaceName);
 
-    /// <summary>ValueInputList&lt;T&gt;, ObjectOutputList&lt;T&gt; and the like carry their element type as their argument.</summary>
+    /// <summary><c>ValueInputList{T}</c>, <c>ObjectOutputList{T}</c> and the like carry their element type as argument.</summary>
     private static Type ListElement(Type listType) =>
         listType.IsGenericType ? listType.GetGenericArguments()[0] : listType;
 }

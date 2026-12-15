@@ -122,7 +122,7 @@ public class LayoutTests
     [Fact]
     public void A_value_read_far_from_its_action_comes_in_front_and_a_fan_of_them_sends_the_action_behind()
     {
-        // Start fires Compute, which a display far below reads; Other reads it too in the second graph
+        // Start fires Compute, read by a display far below and, in the second graph, by Other too
         var oneReader = Graph([Node("Start", "Action"), Node("Compute", "Action"), Node("Later", "Action"), Node("Display")],
             [Read("Compute", "Display")], [Fire("Start", "Compute"), Fire("Start", "Later")]);
         var single = GraphLayout.LayOut(oneReader, Strip with { Relays = false }).Positions;
@@ -165,7 +165,7 @@ public class LayoutTests
     [Fact]
     public void A_trigger_with_a_tall_input_stack_wraps_into_a_page_that_is_not_taller_than_wide()
     {
-        // one action reading 30 sums of two constants: the automatic page leaves it tall, so smaller pages are tried
+        // one action reading 30 sums is tall on the automatic page, so smaller pages are tried
         var nodes = new List<FluxNode> { Node("Trigger", "Action"), Node("Write", "Action", NodePanel.Size(30, 1)) };
         var reads = new List<DataWire>();
         for (int index = 0; index < 30; index++)
@@ -228,8 +228,7 @@ public class LayoutTests
             }
     }
 
-    // Hub fires a wide action and then a narrow one below it, in the same column: the narrow one's left edge is recessed,
-    // so the wire from Hub to it runs through the wide action, and both ends and the node in the way are actions.
+    // The narrow action's recessed left edge sends the wire from Hub through the wide action above it.
     private static FluxGraph WireThroughAnAction(ImpulseKind kind)
     {
         var wide = NodePanel.Size(300, true, 1, 1, 0);

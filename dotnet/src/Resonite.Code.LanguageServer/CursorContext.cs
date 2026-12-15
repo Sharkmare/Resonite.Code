@@ -32,7 +32,7 @@ public static class CursorContexts
 
     private sealed record Call(string? Type, int ArgumentCount);
 
-    // line and column count from 1, as the lexer does; the identifier being typed at the place is left out.
+    // The identifier being typed is left out, and line and column count from 1 as the lexer's do.
     public static CursorContext? At(string text, int line, int column)
     {
         var offset = Offset(text, line, column);

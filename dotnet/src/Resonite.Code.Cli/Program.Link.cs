@@ -80,7 +80,7 @@ public static partial class Program
         return Clean;
     }
 
-    /// <summary>Pushes each object, reads it back, compares it with the text and its graphs with what was pushed, then removes it unless --keep.</summary>
+    /// <summary>Reads each pushed object back, since only the engine's own copy proves the push matched the text.</summary>
     private static int Verify(LinkOptions options, TextWriter output, TextWriter errors)
     {
         if (options.Positional.Count != 1)
@@ -135,7 +135,7 @@ public static partial class Program
         return failed ? FoundErrors : Clean;
     }
 
-    /// <summary>Every object's plan, built before anything is sent, so a refused member stops the whole file.</summary>
+    /// <summary>Plans are built before anything is sent, so a refused member stops the whole file.</summary>
     private static List<(ObjectModel Model, string Prefix, PushPlan Plan)> Plans(CheckResult result, Catalog catalog, LinkOptions options) =>
         result.Objects.Select(model =>
         {

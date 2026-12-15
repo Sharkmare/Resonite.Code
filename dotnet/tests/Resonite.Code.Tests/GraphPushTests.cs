@@ -61,7 +61,7 @@ public sealed class GraphPushTests
         var not = OfType(pushed, Nodes + "Operators.NOT_Bool");
         var drive = OfType(pushed, "[ProtoFluxBindings]FrooxEngine.FrooxEngine.ProtoFlux.CoreNodes.ValueFieldDrive<float3>");
 
-        // an impulse output holds the node it fires; a port reading a node whole holds the node
+        // an impulse output and a port reading a node whole both hold the node itself
         Assert.Equal(write["id"]!.GetValue<string>(), Target(events, "Pressed"));
         Assert.Equal(not["id"]!.GetValue<string>(), Target(write, "Value"));
 

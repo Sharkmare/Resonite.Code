@@ -6,8 +6,7 @@ namespace Resonite.Code.Checking;
 // An operator resolved to the engine node for its operands, with the node's type arguments bound.
 public sealed record ResolvedOperator(CatalogNode Node, IReadOnlyList<string> TypeArguments, string? ResultType);
 
-// Operators resolve as NodeOverloadHelper.RankOverload does: of the candidates accommodating the operands, the lowest
-// TypeHelper.RankType wins. Types come from what checking already resolved, so no finding is made twice.
+// Operators resolve as `NodeOverloadHelper.RankOverload` does, by lowest `TypeHelper.RankType`.
 internal sealed partial class GraphChecker
 {
     // An element of the object (@id): a reference, never a value.
@@ -62,7 +61,7 @@ internal sealed partial class GraphChecker
 
     private bool IsValueType(string type) => type != ElementReference && ValueShapes.IsValueTypeName(type, catalog);
 
-    // Null when the type is not known; nothing is checked against an unknown type.
+    // Null for an unknown type, since nothing can be checked against it.
     private string? TypeOf(Expression expression)
     {
         switch (expression)
@@ -178,7 +177,7 @@ internal sealed partial class GraphChecker
 
     private static string Article(string type) => ("aeiouAEIOU".Contains(type[0]) ? "an " : "a ") + type;
 
-    // An input accepts an output of the same type, or a primitive it widens (OverloadSearchContext.CanAccomodate).
+    // An input takes its own type or a primitive it widens to (`OverloadSearchContext.CanAccomodate`).
     private static bool Accepts(string input, string output)
     {
         if (input == output)
@@ -242,8 +241,7 @@ internal sealed partial class GraphChecker
         _expressionTypes[expression] = best.ResultType;
     }
 
-    // A literal operand takes the type of a typed operand it fits, as the constant input the engine puts on a port
-    // takes the port's type; with no typed operand it keeps its own (int, float, bool, string).
+    // A literal takes the type of a typed operand it fits, as an engine constant takes its port's type.
     private List<string?> OperandTypes(IReadOnlyList<Expression> operands)
     {
         var typed = operands.Where(operand => operand is not LiteralExpression).Select(TypeOf).FirstOrDefault(type => type is not null);
@@ -298,7 +296,7 @@ internal sealed partial class GraphChecker
         if (operandType == ElementReference)
             return false;
 
-        // OverloadSearchContext.UpdateGenericParameter: a parameter bound to one type takes another it can widen to.
+        // `OverloadSearchContext.UpdateGenericParameter` lets a bound parameter widen to another type.
         if (!bindings.TryGetValue(inputType, out var current) || current == operandType || Accepts(current, operandType))
         {
             bindings.TryAdd(inputType, operandType);
@@ -311,7 +309,7 @@ internal sealed partial class GraphChecker
         return true;
     }
 
-    // TypeHelper.RankType: a primitive by its ranking, a type parameter by its constraints, anything else last.
+    // `TypeHelper.RankType` ranks a primitive by rank, a type parameter by constraints, others last.
     private static long RankType(CatalogNode node, string inputType)
     {
         if (Primitives.TryGetValue(inputType, out var primitive))

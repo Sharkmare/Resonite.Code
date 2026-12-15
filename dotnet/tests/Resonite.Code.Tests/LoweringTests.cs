@@ -6,7 +6,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Tests;
 
-/// <summary>Each construct lowers to the node families of the generated catalog and the companions and proxy Slot.SaveObject writes.</summary>
+/// <summary>Each construct lowers to catalog node families plus the companions and proxy Slot.SaveObject writes.</summary>
 public sealed class LoweringTests
 {
     private static readonly Catalog TestCatalog = Catalog.Load(RepositoryPaths.TestCatalogPath);

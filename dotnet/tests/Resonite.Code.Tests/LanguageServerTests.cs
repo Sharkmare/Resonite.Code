@@ -4,7 +4,7 @@ using Resonite.Code.LanguageServer;
 
 namespace Resonite.Code.Tests;
 
-// Runs `resonite-code lsp` as its own process and talks to it over standard input and output, as an editor does.
+// Runs `resonite-code lsp` as its own process over standard input and output, as an editor does.
 internal sealed class LanguageServerProcess : IDisposable
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
@@ -204,8 +204,7 @@ public sealed class LanguageServerTests
         Assert.Equal(0, server.Exit());
     }
 
-    // With no catalog named, the server generates one from the install; a computed-member finding is one only
-    // a catalog can give.
+    // A computed-member finding only a catalog gives proves the server generated one from the install.
     [Fact]
     public void WithAnInstallAndNoCatalogTheServerGeneratesOne()
     {

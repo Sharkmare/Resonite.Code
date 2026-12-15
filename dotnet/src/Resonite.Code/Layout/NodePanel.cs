@@ -1,6 +1,6 @@
 namespace Resonite.Code.Layout;
 
-/// <summary>A node panel's size as ProtoFluxNodeVisual.BuildUI draws it, in DEFAULT_SCALE units.</summary>
+/// <summary>A node panel's size as `ProtoFluxNodeVisual.BuildUI` draws it, in DEFAULT_SCALE units.</summary>
 public static class NodePanel
 {
     public const double UnitMetres = 0.0009375;
@@ -13,7 +13,7 @@ public static class NodePanel
     // ValueInput.BuildContentUI: a column of value fields, 32 units each and 2 apart
     public const double ContentFieldUnits = 32;
     public const double ContentFieldSpacingUnits = 2;
-    // every relay (ValueRelay, ObjectRelay, CallRelay, AsyncCallRelay, ContinuationRelay) overrides its width to 32
+    // Every relay node, ValueRelay through ContinuationRelay, overrides its width to 32.
     public const double RelayWidthUnits = 32;
 
     /// <summary>The body is as tall as the longer port side or the node's content, at least one row.</summary>
@@ -30,7 +30,7 @@ public static class NodePanel
     /// <summary>A relay: one row each side, no header or footer, 32 wide.</summary>
     public static PanelSize Relay { get; } = Size(RelayWidthUnits, false, 1, 1, 0);
 
-    /// <summary>Height of a column of value fields: one per component or row, four per colour, three per quaternion.</summary>
+    /// <summary>One field per component or row, so a colour takes four and a quaternion three.</summary>
     public static double ContentUnits(int fields) => fields <= 0 ? 0 : fields * ContentFieldUnits + (fields - 1) * ContentFieldSpacingUnits;
 
     /// <summary>The rows a list port of this many elements takes.</summary>

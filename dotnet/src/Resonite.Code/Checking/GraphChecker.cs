@@ -15,7 +15,7 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
 
     private sealed record NameEntry(NameKind Kind, SourcePosition Position, Expression? Value, NodeStep? Step);
 
-    // What a call stands for. Node and Module are both null for a value constructor such as float3(...).
+    // Node and Module are both null for a value constructor such as `float3(...)`.
     private sealed record Callable(CatalogNode? Node, ModuleDeclaration? Module);
 
     private readonly Dictionary<string, NameEntry> _names = new(StringComparer.Ordinal);

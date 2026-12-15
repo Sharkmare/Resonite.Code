@@ -62,7 +62,7 @@ A value type's literal shape follows from its name: `float3` takes `float3(x, y,
 | `dictionary` | `SyncDictionary<K, V>` | `keyType`; `value`: each element, as a member entry with no name |
 | `bag` | `SyncBag<T>` and other `SyncBagBase` | `value` |
 | `struct` | a member that is a structure of its own (`UserRef` and other `SyncObject`s), or a `SyncTime`, `SyncVar` or `LinkTarget` | `type`: the `syncObjects` key of a `SyncObject`; none for the others |
-| `playback` | a `SyncPlayback` (`Animator._playback`, `AudioClipPlayer.playback`) | none: its members are fixed, `Play` and `Loop` (`bool`), `Position` and `Speed` (`float`), from `SyncPlayback.InternalSave` |
+| `playback` | a `SyncPlayback` (`Animator._playback`, `AudioClipPlayer.playback`) | none: its members are fixed, `Play` and `Loop` (`bool`), `Position` and `Speed` (`float`), from `SyncPlayback.InternalSave`, which also saves `MaxError` and `MaxDeviation`: the catalog leaves them out, so a written playback keeps `DEFAULT_MAX_ERROR` (5) |
 | `structList` | `SyncList<T>` | `value`: each element |
 | `type`, `typeList` | `SyncType`, `SyncTypeList` | |
 | `computed` | `RawOutput<T>` | |

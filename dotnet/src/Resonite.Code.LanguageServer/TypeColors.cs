@@ -11,7 +11,7 @@ public readonly record struct Rgba(float R, float G, float B, float A)
     private static int Channel(float value) => (int)MathF.Round(Math.Clamp(value, 0f, 1f) * 255f, MidpointRounding.AwayFromZero);
 }
 
-/// <summary>The colours Resonite gives ProtoFlux data types, ported from DatatypeColorHelper.GetTypeColor and the ProtoFlux.Core TypeHelper it calls.</summary>
+/// <summary>Ported from DatatypeColorHelper.GetTypeColor and the ProtoFlux.Core TypeHelper it calls.</summary>
 public static partial class TypeColors
 {
     private static readonly Rgba ColorBase = new(1f, 1f, 0f, 1f);
@@ -41,7 +41,7 @@ public static partial class TypeColors
     [GeneratedRegex("^(float|double)([234])x\\2$")]
     private static partial Regex Matrix();
 
-    /// <summary>GetTypeColor; clrName is the engine's Type.Name, which a type with no fixed colour takes its CRC-32 hue from.</summary>
+    /// <summary>clrName is the engine's Type.Name, which a type with no fixed colour takes its CRC-32 hue from.</summary>
     public static Rgba Of(string name, string? clrName = null)
     {
         switch (name)
@@ -70,7 +70,7 @@ public static partial class TypeColors
     /// <summary>A nullable value type takes the colour of its type at half alpha.</summary>
     public static Rgba Nullable(Rgba inner) => inner with { A = inner.A * 0.5f };
 
-    /// <summary>A value type the engine colours by kind (primitive, vector, quaternion, matrix, colour) rather than by a hue.</summary>
+    /// <summary>A value type the engine colours by kind, such as a vector or matrix, rather than by a hue.</summary>
     public static bool IsPlainValueType(string name) =>
         name is "bool" or "char" or "string" or "color" or "colorX" or "decimal"
         || Primitives.ContainsKey(name) || Vector().IsMatch(name) || Quaternion().IsMatch(name) || Matrix().IsMatch(name);
@@ -89,7 +89,7 @@ public static partial class TypeColors
         return null;
     }
 
-    // LerpPrimitiveColor: MathX.Lerp(colorX.Black, baseColor, 0.75 + rankLerp * 0.25). At 1 Lerp returns the base as is.
+    // LerpPrimitiveColor's `MathX.Lerp(colorX.Black, baseColor, amount)` returns the base as is at 1.
     private static Rgba LerpPrimitive(Rgba baseColor, float rankLerp)
     {
         var amount = 0.75f + rankLerp * 0.25f;
@@ -98,7 +98,7 @@ public static partial class TypeColors
         return new Rgba(baseColor.R * amount, baseColor.G * amount, baseColor.B * amount, 1f);
     }
 
-    // SharpZipLib's Crc32.Update(int) takes each character's low byte; ColorHSV.ToRGB turns the hue into the colour.
+    // The engine hashes with SharpZipLib's Crc32.Update(int), which takes each character's low byte.
     private static Rgba Hue(string clrName)
     {
         var crc = Crc32(clrName);
@@ -142,7 +142,7 @@ public static partial class TypeColors
     // MathX.Repeat (Elements.Core MathX), unclamped as the engine has it.
     private static float Repeat(float value, float length) => value - MathF.Floor(value / length) * length;
 
-    // The engine draws these on a node, where a dark grey reads; as text on a dark page it does not, so lift only as far as minimum needs.
+    // A grey that reads on a node fails as text on a dark page, so lift only as far as minimum needs.
     public static Rgba Legible(Rgba color, Rgba background, double minimum = 4.5)
     {
         const int Steps = 20;

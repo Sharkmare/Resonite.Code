@@ -10,7 +10,7 @@ namespace Resonite.Code.CatalogGenerator;
 /// <summary>One IL instruction with its operand resolved to a string, member name or branch target.</summary>
 internal sealed record IlInstruction(int Offset, OpCode Code, string? Name, int? Target, IReadOnlyList<int> SwitchTargets, int Token = 0);
 
-// Decodes method bodies with System.Reflection.Metadata straight from the assembly files, so no engine code runs.
+// Decodes method bodies with System.Reflection.Metadata from the files, so no engine code runs.
 internal sealed class IlReader : IDisposable
 {
     private static readonly Dictionary<short, OpCode> OpCodesByValue = typeof(OpCodes)

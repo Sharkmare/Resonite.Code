@@ -5,7 +5,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Link;
 
-/// <summary>A reference to a member the text does not set, written in a second batch once getComponent has read that member's ID.</summary>
+/// <summary>A reference to an unset member, written in a second batch once getComponent has read its ID.</summary>
 public sealed record DeferredMember(string ComponentId, string MemberName, JsonObject Member, IReadOnlyList<MemberTarget> Targets);
 
 public sealed record MemberTarget(string Placeholder, string ComponentId, string Member);
@@ -18,14 +18,14 @@ public sealed record PushPlan(
     IReadOnlyList<string> SkippedGraphs,
     IReadOnlyList<PushedGraph>? Graphs = null);
 
-/// <summary>A graph as pushed: its slot and, per node, the slot and the components the engine should hold there.</summary>
+/// <summary>A graph as pushed: its slot and, per node, the slot and components the engine should hold there.</summary>
 public sealed record PushedGraph(string Name, string SlotId, IReadOnlyList<PushedNode> Nodes);
 
 /// <summary>A node's slot with its node component type and, for a drive, its proxy type, both encoded.</summary>
 public sealed record PushedNode(string SlotId, string ComponentType, string? ProxyType);
 
 /// <summary>The ResoniteLink operations that build a checked object under a parent slot, as one batch.</summary>
-// references resolve at the end of a batch but a parent slot at once, so a slot is added before its children
+// A batch resolves a parent slot at once, unlike references, so a slot goes before its children.
 public sealed partial class ObjectPush
 {
     internal static readonly Dictionary<string, (string Key, string Type, JsonNode? Default)> SlotFields = new(StringComparer.Ordinal)
@@ -69,7 +69,7 @@ public sealed partial class ObjectPush
             ? linkId[(prefix.Length + 1)..]
             : null;
 
-    /// <summary>With the check result the object's graphs are lowered, laid out and pushed with it; without one they are skipped.</summary>
+    /// <summary>Graphs are lowered, laid out and pushed only when the check result is given.</summary>
     public static PushPlan Build(ObjectModel model, Catalog catalog, string parentSlotId, string prefix, CheckResult? checkResult = null)
     {
         var push = new ObjectPush(catalog, model, prefix);
@@ -253,7 +253,7 @@ public sealed partial class ObjectPush
     private JsonObject TypeMember(Expression value) =>
         LinkValues.TypeField(value is TypeOfExpression typeOf ? EncodeType(typeOf.Type) : null);
 
-    /// <summary>Coder&lt;K&gt;.EncodeToString writes an enum key by its name and a number in invariant form.</summary>
+    /// <summary><c>Coder{K}.EncodeToString</c> writes an enum key by its name and a number in invariant form.</summary>
     private static string KeyText(Expression key) => key switch
     {
         NameExpression name => name.Name,
@@ -301,7 +301,7 @@ public sealed partial class ObjectPush
 
     private string Encode(BoundComponent binding) => WithArguments(binding.Definition.Encoded, binding.Arguments.Select(EncodeType).ToList());
 
-    /// <summary>TypeManager.EncodeType puts a nested type's arguments on its declaring type: FieldDriveBase&lt;float&gt;+Proxy</summary>
+    /// <summary>EncodeType puts a nested type's arguments on its declaring type: <c>FieldDriveBase&lt;float&gt;+Proxy</c></summary>
     private static string WithArguments(string encoded, IReadOnlyList<string> arguments)
     {
         if (arguments.Count == 0)

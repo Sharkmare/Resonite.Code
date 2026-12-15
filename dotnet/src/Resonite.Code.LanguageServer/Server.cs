@@ -22,7 +22,7 @@ public sealed partial class Server
     private bool initialized;
     private bool shutdownRequested;
 
-    // loadCatalog is given the client's initializationOptions and returns the catalog, or null to check syntax only.
+    // loadCatalog gets the client's initializationOptions and returns null to check syntax only.
     public Server(MessageStream stream, Func<JsonObject?, Catalog?> loadCatalog)
     {
         this.stream = stream;
@@ -31,8 +31,7 @@ public sealed partial class Server
 
     public TextWriter Log { get; init; } = TextWriter.Null;
 
-    // Serves until the client sends exit or closes the stream. Returns the process exit code LSP asks for:
-    // 0 after a shutdown request, 1 otherwise.
+    // The exit code LSP asks for: 0 after a shutdown request, 1 otherwise.
     public int Run()
     {
         while (stream.Read() is { } message)

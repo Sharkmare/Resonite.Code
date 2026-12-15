@@ -6,21 +6,21 @@ public enum InputSources
     /// <summary>Copy a source per reader where the copy evaluates the same (the default).</summary>
     Split,
 
-    /// <summary>One source feeds every reader and stands behind the plane beside the first of them: fewer nodes.</summary>
+    /// <summary>One source feeds every reader, standing behind the plane beside the first, for fewer nodes.</summary>
     Shared,
 }
 
 public sealed record LayoutOptions
 {
-    /// <summary>Metres of bands before a new block of columns starts: 0 never wraps, null picks a roughly square page.</summary>
+    /// <summary>Metres of bands before a new block of columns starts: 0 never wraps, null picks a squarish page.</summary>
     public double? WrapHeight { get; init; }
 
-    /// <summary>Put a relay on every wire that would still pass through a node in the reading plane, where a relay fits.</summary>
+    /// <summary>Put a relay on every wire that would still cross a node in the reading plane, where one fits.</summary>
     public bool Relays { get; init; } = true;
 
     public InputSources Inputs { get; init; } = InputSources.Split;
 
-    /// <summary>Whether a copy of this node computes the same value; null copies only pure inputs.</summary>
+    /// <summary>Whether a copy of this node computes the same value, where null copies only pure inputs.</summary>
     public Func<FluxNode, bool>? IsComputedNode { get; init; }
 }
 
@@ -95,7 +95,7 @@ public static class GraphLayout
             left.Count(hit => hit.InPlane), left.Count(hit => !hit.InPlane), width, height);
     }
 
-    /// <summary>The graph indexed for the columns, a one-in one-out relay node set on its wire instead.</summary>
+    /// <summary>The graph indexed for the columns, each one-in one-out relay set on its wire instead of a node.</summary>
     public static LayoutGraph ToLayoutGraph(FluxGraph graph)
     {
         var members = graph.Nodes.Select(node => node.Id).ToHashSet(StringComparer.Ordinal);
@@ -158,7 +158,7 @@ public static class GraphLayout
         return layoutGraph;
     }
 
-    /// <summary>A relay on every fixed-port wire from source into target whose relay type is certain; the rest are refused.</summary>
+    /// <summary>Relays only the fixed-port wires whose relay type is certain, refusing the rest.</summary>
     private static void InsertRelays(FluxGraph graph, string source, string target, List<AddedRelay> added, List<RelayNotFitting> refused)
     {
         for (int index = 0; index < graph.Reads.Count; index++)
@@ -202,7 +202,7 @@ public static class GraphLayout
             }
             string relay = NewRelayId(graph, target);
             graph.Nodes.Add(new FluxNode(relay, fitting.Value.Type, NodePanel.Relay));
-            // a ContinuationRelay is itself a synchronous operation; the relay's output keeps the impulse's kind
+            // A ContinuationRelay is itself a synchronous operation, while its output keeps the impulse's kind.
             graph.Impulses[index] = impulse with { Target = relay, TargetIsSynchronous = true };
             graph.Impulses.Add(impulse with { Source = relay, SourcePort = fitting.Value.Output });
             added.Add(new AddedRelay(relay, fitting.Value.Type, source, target, impulse.SourcePort));

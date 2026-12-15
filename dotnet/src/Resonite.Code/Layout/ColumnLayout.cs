@@ -16,11 +16,11 @@ public static class ColumnLayout
     private const int PositionDecimals = 4;
     // a strip between 1:1 and 2:1 still reads as a column, so a graph wraps once it is taller than wide
     private const double WrapWhenTallerBy = 1.0;
-    /// <summary>Each smaller page tried is this much smaller; the squarest result is kept.</summary>
+    /// <summary>Each page tried is this factor smaller, keeping the squarest result.</summary>
     private const double SmallerPageStep = 0.8;
     private const int SmallerPageTries = 8;
 
-    /// <summary>A finished graph is a tower when it is at least this tall (metres) and this many times taller than wide.</summary>
+    /// <summary>A finished graph is a tower when at least this tall (metres) and TowerWhenTallerBy times its width.</summary>
     public const double TowerMinimumHeight = 3.0;
     public const double TowerWhenTallerBy = 2.5;
 
@@ -103,8 +103,7 @@ public static class ColumnLayout
         int leftmost = 0;   // the leftmost column the tree being placed reaches
         double nextTop = 0, deepest = 0;
 
-        // With a wrap height, an input stack grown past it goes on in a new group of columns left of everything the
-        // group before reaches, starting half its first row lower, so its wires run through the gaps between the rows.
+        // A wrapped group starts half a row lower so its wires run through the gaps between the rows.
         double PlaceTree(string id, int column, double top, double depth)
         {
             placed[id] = (block, column, top, depth);
@@ -171,8 +170,7 @@ public static class ColumnLayout
             }
         }
 
-        // The earlier block holding everything the node fires: the node belongs beside it, not in a block of its own to
-        // the right, from which its impulses would run leftwards.
+        // A node sits beside the earlier block it fires into, so its impulses never run leftwards.
         int? EarlierHome(string id)
         {
             var targets = graph.FiresOf(id);
@@ -252,8 +250,7 @@ public static class ColumnLayout
                 Band(id, 0, shared.Contains(id) ? BehindPlane : 0);
             }
 
-        // A node reading an action that stands elsewhere is pulled in front of the plane. Two or more such readers of
-        // one action send the action behind the plane instead and stay in it, so the fan runs behind the rest.
+        // Two or more distant readers send the action behind the plane, so the fan runs behind the rest.
         var distantReaders = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         var fanOrder = new List<string>();
         foreach (var (source, target) in graph.Wires)
@@ -395,8 +392,7 @@ public static class ColumnLayout
         IEnumerable<(string Source, string Target)> wires, IReadOnlyDictionary<string, NodePosition> positions,
         Func<string, PanelSize> sizeOf, bool everyBlocker)
     {
-        // Columns by centre x, panels sorted by top: a wire tests only overlapping columns (x widened by the widest panel)
-        // and overlapping heights; panels of a column never overlap, so bottoms sort like tops.
+        // Panels of a column never overlap, so sorting them by top sorts their bottoms too.
         var boxes = positions.Where(entry => entry.Value.Z == 0).Select(entry => (Id: entry.Key, Box: BoxOf(entry.Value, sizeOf(entry.Key), EdgeMargin))).ToList();
         double widest = boxes.Count == 0 ? 0 : boxes.Max(entry => entry.Box.Right - entry.Box.Left);
         var columns = boxes
@@ -470,7 +466,7 @@ public static class ColumnLayout
         }
     }
 
-    /// <summary>The panel of a node at position (its centre), shrunk by margin on every side: (left, bottom, right, top).</summary>
+    /// <summary>The panel of a node at position (its centre), shrunk by margin on every side.</summary>
     public static (double Left, double Bottom, double Right, double Top) BoxOf(NodePosition position, PanelSize size, double margin = 0) =>
         (position.X - size.Width / 2 + margin, position.Y - size.Height / 2 + margin, position.X + size.Width / 2 - margin, position.Y + size.Height / 2 - margin);
 

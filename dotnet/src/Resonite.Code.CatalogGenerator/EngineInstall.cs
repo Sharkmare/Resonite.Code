@@ -27,12 +27,12 @@ public sealed class EngineInstall : IDisposable
 
     public string Directory { get; }
 
-    // The assemblies the engine registers as data model types (EngineInitializer: DataModelAssemblyAttribute).
+    // The assemblies EngineInitializer registers as data model types, by DataModelAssemblyAttribute.
     public IReadOnlyList<Assembly> DataModelAssemblies { get; }
 
     public string EngineVersion { get; }
 
-    // A requested directory is the only one tried; without one, RESONITE_PATH and then Steam's default.
+    // A requested directory is the only one tried, else RESONITE_PATH and then Steam's default.
     public static string? FindDirectory(string? requested)
     {
         if (!string.IsNullOrEmpty(requested))
@@ -77,7 +77,7 @@ public sealed class EngineInstall : IDisposable
         return new EngineInstall(directory, context, dataModel, loaded, version);
     }
 
-    // Searches every assembly of the install: a runtime node of ProtoFlux.Core lives outside the data model.
+    // Searches every assembly, since a runtime node of ProtoFlux.Core lives outside the data model.
     public Type? FindType(string fullName)
     {
         foreach (var assembly in installAssemblies)
@@ -93,8 +93,7 @@ public sealed class EngineInstall : IDisposable
 
     public void Dispose() => context.Dispose();
 
-    // The running runtime's shared frameworks of the same version: the engine targets the runtime it ships for,
-    // and a desktop assembly may reference Microsoft.WindowsDesktop.App.
+    // Every shared framework of this version, as an assembly may need Microsoft.WindowsDesktop.App.
     private static IEnumerable<string> SharedFrameworkDirectories()
     {
         var runtimeDirectory = RuntimeEnvironment.GetRuntimeDirectory().TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
