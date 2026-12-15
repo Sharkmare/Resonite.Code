@@ -26,7 +26,7 @@ internal sealed class GeneratedNode
     /// <summary>NodeOverloadAttribute: the group the editor's overload search picks this node from.</summary>
     public string? Overload { get; set; }
 
-    /// <summary>The Coder&lt;T&gt; capability IsValidGenericType reads (SupportsAddSub), or Unreadable when it reads more.</summary>
+    /// <summary>The Coder&lt;T&gt; property IsValidGenericType reads (SupportsAddSub, IsEnginePrimitive), or Unreadable when it reads more.</summary>
     public string? ValidWhen { get; set; }
 
     /// <summary>Per type parameter: unmanaged, struct or class, as OverloadSearchContext.CanAccomodate tests them.</summary>
@@ -140,16 +140,24 @@ internal static class NodeReader
             return;
 
         node.Constraints.AddRange(Constraints(definition));
+        node.ValidWhen = ValidWhen(definition, il);
+    }
 
-        // OverloadSearchContext asks IsValidGenericType; the operators answer with one Coder<T> capability, read from the getter's IL
+    /// <summary>The Coder&lt;T&gt; property a generic type's IsValidGenericType reads, null without one, Unreadable when it reads more.</summary>
+    public static string? ValidWhen(Type definition, IlReader il)
+    {
+        // ReflectionExtensions.IsValidGenericType and OverloadSearchContext read this property; most answer with one Coder<T> property
         var property = definition.GetProperty("IsValidGenericType", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy);
         if (property?.GetMethod is not { } getter)
-            return;
+            return null;
         var calls = (il.Read(getter) ?? []).Where(instruction => instruction.Code.FlowControl == System.Reflection.Emit.FlowControl.Call).ToList();
-        node.ValidWhen = calls.Count == 1 && calls[0].Name is { } call && call.StartsWith("get_Supports", StringComparison.Ordinal)
+        return calls.Count == 1 && calls[0].Name is { } call && (call.StartsWith("get_Supports", StringComparison.Ordinal) || call == "get_" + EnginePrimitive)
             ? call["get_".Length..]
             : Unreadable;
     }
+
+    /// <summary>Coder&lt;T&gt;.IsEnginePrimitive: T has an encoder, decoder, saver and loader, so a Sync&lt;T&gt; can hold it.</summary>
+    public const string EnginePrimitive = "IsEnginePrimitive";
 
     /// <summary>ReflectionHelper.EnumerateAllInstanceFields with the public instance flags GetMetadata passes.</summary>
     private static IEnumerable<FieldInfo> AllInstanceFields(Type type)

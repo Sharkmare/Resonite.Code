@@ -39,6 +39,7 @@ A value type's literal shape follows from its name: `float3` takes `float3(x, y,
 | `encoded` | The engine's name for the type, without type arguments: `[FrooxEngine]FrooxEngine.ValueField`. A saved record writes `Name<arg,arg>` with each argument's own encoded name, separated by `,` alone (`ReflectionExtensions.FormatType`). |
 | `typeParameters` | The parameter names of a generic component, in order. |
 | `typeConstraints` | As for a node: type parameter to `unmanaged`, `struct` or `class` (`ReferenceField<T>`: `class`). Interface constraints are not listed. |
+| `validTypes`, `validWhen` | As for a node. `ValueField<T>`, `ValueCopy<T>` and `DynamicValueVariable<T>` carry `validWhen`. |
 | `version` | The component's `Worker.Version` when above 0. A saved record lists it under `TypeVersions`; a record that leaves it out is loaded as version 0 and migrated. |
 | `implements` | The interfaces and base types a reference may ask for: `IAssetProvider<Mesh>`, `IButton`. |
 | `members` | Every member, by the name the engine saves it under (the field name, or its `NameOverride`, with a trailing `_Field` dropped: `WorkerInitializer`). |
@@ -92,6 +93,7 @@ A reference `target` is checked when it is `Slot`, `User`, `IField<T>` or `IValu
 | `overload` | The overload group of the runtime node's `NodeOverloadAttribute` (`Core.Operators.Add`), which an operator is resolved among. |
 | `typeConstraints` | Type parameter to `unmanaged`, `struct` or `class`, the constraints the overload search tests. |
 | `validTypes` | For a generic node whose `IsValidGenericType` is one `Coder<T>` capability (`ValueAdd<T>`: `Coder<T>.SupportsAddSub`), the type arguments that have it, read from the `Coder<T>` static constructor in `Elements.Core`. |
+| `validWhen` | `IsEnginePrimitive`, for a generic of one parameter whose `IsValidGenericType` is `Coder<T>.IsEnginePrimitive`: the type argument must be one a field can hold (a value, an enum, `string`, or a nullable of them). Its types are open, every enum among them, so they are not listed. A load drops a type that fails it (`LoadControl`) and making one throws (`WorkerHelper<T>`). |
 | `members` | The node component's own members that are not ports, as for a component: `Value` of `ValueInput<T>`. |
 | `inputLists`, `outputLists` | Ports that take any number of connections (`InputList`, `OutputList`), name to element type. Version 1 of the language does not write them. |
 | `impulseLists`, `operationLists`, `referenceLists` | The same for impulse outputs, operations and global references, by name. |
@@ -106,6 +108,6 @@ resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
 
 The generator opens the install at `--resonite`, else at the `RESONITE_PATH` environment variable, else at Steam's default folder, and loads every assembly the engine treats as a data model assembly (`DataModelAssemblyAttribute`) as metadata: no engine code runs. Every concrete component goes into `components`, every ProtoFlux node component into `nodes`, and every type a member or port names into `types`. `engineVersion` is the install's `Build.version`.
 
-On standard error it reports what it could not place: a name two types share (the first, in order of full name, keeps it), a type the engine does not encode (written with an empty `encoded`: `IVariable<C,T>` of ProtoFlux.Core is one), a member of no known kind, a node with no runtime type, and a generic node whose `IsValidGenericType` is more than one `Coder<T>` capability (written without `validTypes`). For the build of 2026.12.15.39 that is 4 shared names, 10 unencoded types and 61 validity rules not read, out of 1677 components, 6387 nodes, 821 types (62 of them generic) and 134 sync objects; 1943 nodes carry an `overload`.
+On standard error it reports what it could not place: a name two types share (the first, in order of full name, keeps it), a type the engine does not encode (written with an empty `encoded`: `IVariable<C,T>` of ProtoFlux.Core is one), a member of no known kind, a node with no runtime type, and a generic component or node whose `IsValidGenericType` is not one `Coder<T>` property of its one parameter (written without `validTypes` or `validWhen`). For the build of 2026.12.15.39 that is 4 shared names, 10 unencoded types and 85 validity rules not read, out of 1677 components, 6387 nodes, 821 types (62 of them generic) and 134 sync objects; 1943 nodes carry an `overload`.
 
 `validTypes` is read from IL: the `Coder<T>` static constructor is a switch on `typeof(T).Name`, each case setting the delegates (`_add`, `_sub`) a capability getter tests (`SupportsAddSub` is `_add != null && _sub != null`).

@@ -34,6 +34,8 @@ public static class CatalogComparison
             Same(differences, $"component {key} encoded", component.Encoded, other.Encoded);
             Same(differences, $"component {key} version", component.Version, other.Version);
             Same(differences, $"component {key} typeConstraints", Constraints(component.TypeConstraints), Constraints(other.TypeConstraints));
+            Same(differences, $"component {key} validTypes", string.Join(",", component.ValidTypes ?? []), string.Join(",", other.ValidTypes ?? []));
+            Same(differences, $"component {key} validWhen", component.ValidWhen ?? "", other.ValidWhen ?? "");
             foreach (var implemented in component.Implements.Where(implemented => !other.Implements.Contains(implemented)))
                 differences.Add($"component {key} implements {implemented}: the engine's does not");
             foreach (var (name, member) in component.Members)
@@ -90,6 +92,7 @@ public static class CatalogComparison
             Same(differences, $"node {key} overload", node.Overload ?? "", other.Overload ?? "");
             Same(differences, $"node {key} validTypes", string.Join(",", node.ValidTypes ?? []), string.Join(",", other.ValidTypes ?? []));
             Same(differences, $"node {key} typeConstraints", Constraints(node.TypeConstraints), Constraints(other.TypeConstraints));
+            Same(differences, $"node {key} validWhen", node.ValidWhen ?? "", other.ValidWhen ?? "");
         }
 
         return differences;

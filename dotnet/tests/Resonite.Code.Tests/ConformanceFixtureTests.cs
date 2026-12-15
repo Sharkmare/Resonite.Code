@@ -49,6 +49,20 @@ public sealed class ConformanceFixtureTests
         }
     }
 
+    [Fact]
+    public void AWrongKindIsAnErrorAndAnObjectFormOfAValueAWarningEachNamingItsTwin()
+    {
+        var result = Checker.Check(File.ReadAllText(Path.Combine(RepositoryPaths.CheckFixtures, "type_argument.rcode")), TestCatalog.Instance);
+        Assert.Equal(
+            [
+                "4 Error close: ValueField<int>",
+                "5 Error close: ReferenceField<Slot>",
+                "10 Error close: ObjectEquals<Slot>",
+                "11 Warning close: ValueEquals<int>",
+            ],
+            result.Findings.Select(finding => $"{finding.Position.Line} {finding.Severity} {finding.Message[(finding.Message.IndexOf("close:", StringComparison.Ordinal))..]}"));
+    }
+
     private static IEnumerable<(string Code, int Line)> Expected(string path)
     {
         var root = JsonNode.Parse(File.ReadAllText(path))!;

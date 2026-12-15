@@ -418,11 +418,18 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
             return null;
         }
 
+        var argumentTexts = typeName.Arguments.Select(TypeText.Format).ToList();
+        var argumentsKnown = true;
         foreach (var argument in typeName.Arguments)
             if (!ValueShapes.IsKnownType(TypeText.Format(argument), catalog))
+            {
                 findings.Error(FindingCodes.UnknownType, argument.Position, $"{TypeText.Format(argument)} is not a type the catalog knows");
+                argumentsKnown = false;
+            }
 
-        var argumentTexts = typeName.Arguments.Select(TypeText.Format).ToList();
+        if (argumentsKnown && argumentTexts.Count > 0)
+            TypeArguments.Check(typeName.Name, argumentTexts, TypeArguments.Of(node),
+                (name, count) => catalog.FindNode(name, count) is { } twin ? TypeArguments.Of(twin) : null, catalog, typeName.Position, findings);
         var ports = node.Inputs.Concat(node.References).ToDictionary(pair => pair.Key, pair => TypeText.Substitute(pair.Value, node.TypeParameters, argumentTexts));
         foreach (var argument in call.Arguments)
         {

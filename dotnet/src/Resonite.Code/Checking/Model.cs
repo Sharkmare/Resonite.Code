@@ -46,6 +46,7 @@ public static class FindingCodes
     public const string TypeMismatch = "type-mismatch";
     public const string UnknownOperator = "unknown-operator";
     public const string DelegateTarget = "delegate-target";
+    public const string TypeArgument = "type-argument";
 }
 
 // A slot property, with the value type the engine's Slot holds it as (FrooxEngine.Slot).

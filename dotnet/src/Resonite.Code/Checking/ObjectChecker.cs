@@ -243,7 +243,11 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
             argumentsKnown = false;
         }
 
-        return argumentsKnown ? new BoundComponent(definition, type.Arguments) : null;
+        if (!argumentsKnown)
+            return null;
+        TypeArguments.Check(type.Name, type.Arguments.Select(TypeText.Format).ToList(), TypeArguments.Of(definition),
+            (name, count) => catalog.FindComponent(name, count) is { } twin ? TypeArguments.Of(twin) : null, catalog, type.Position, findings);
+        return new BoundComponent(definition, type.Arguments);
     }
 
     private void AddVariable(ObjectSlot slot, VariableItem variable)

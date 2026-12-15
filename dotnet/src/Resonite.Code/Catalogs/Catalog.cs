@@ -59,7 +59,9 @@ public sealed record CatalogComponent(
     IReadOnlyDictionary<string, CatalogMember> Members,
     bool Complete = false,
     IReadOnlyDictionary<string, IReadOnlyList<string>>? Methods = null,
-    IReadOnlyDictionary<string, string>? TypeConstraints = null);
+    IReadOnlyDictionary<string, string>? TypeConstraints = null,
+    IReadOnlyList<string>? ValidTypes = null,
+    string? ValidWhen = null);
 
 public sealed record RunnerBinding(string By, string Port);
 
@@ -78,7 +80,8 @@ public sealed record CatalogNode(
     IReadOnlyList<string>? ValidTypes = null,
     IReadOnlyDictionary<string, string>? TypeConstraints = null,
     IReadOnlyDictionary<string, CatalogMember>? NodeMembers = null,
-    IReadOnlyList<string>? GlobalPorts = null)
+    IReadOnlyList<string>? GlobalPorts = null,
+    string? ValidWhen = null)
 {
     public IReadOnlyDictionary<string, CatalogMember> Members => NodeMembers ?? EmptyMembers;
 
@@ -187,7 +190,8 @@ public sealed class Catalog
             var parameters = Strings(entry, "typeParameters");
             CheckKey(key, parameters);
             components[key] = new CatalogComponent(key, Text(entry, "encoded", key), parameters, entry["version"]?.GetValue<int>() ?? 0, Strings(entry, "implements"), members,
-                entry["complete"]?.GetValue<bool>() ?? false, Methods(entry), entry["typeConstraints"] is null ? null : Ports(entry, "typeConstraints"));
+                entry["complete"]?.GetValue<bool>() ?? false, Methods(entry), entry["typeConstraints"] is null ? null : Ports(entry, "typeConstraints"),
+                entry["validTypes"] is null ? null : Strings(entry, "validTypes"), entry["validWhen"]?.GetValue<string>());
         }
 
         var nodes = new Dictionary<string, CatalogNode>(StringComparer.Ordinal);
@@ -202,7 +206,7 @@ public sealed class Catalog
                 Strings(entry, "operations"), Strings(entry, "impulseOutputs"), fires, entry["variable"]?.GetValue<bool>() ?? false,
                 entry["overload"]?.GetValue<string>(), entry["validTypes"] is null ? null : Strings(entry, "validTypes"),
                 entry["typeConstraints"] is null ? null : Ports(entry, "typeConstraints"),
-                entry["members"] is JsonObject nodeMembers ? ReadMembers(nodeMembers, key) : null, Strings(entry, "globals"));
+                entry["members"] is JsonObject nodeMembers ? ReadMembers(nodeMembers, key) : null, Strings(entry, "globals"), entry["validWhen"]?.GetValue<string>());
         }
 
         var syncObjects = new Dictionary<string, CatalogSyncObject>(StringComparer.Ordinal);

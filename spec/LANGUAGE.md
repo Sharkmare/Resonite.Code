@@ -336,6 +336,7 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 | `type-mismatch` | error | A node input, a write or a drive given a value of a type it does not take. |
 | `delegate-target` | error | A delegate given a method the component does not have, one whose parameters are not the delegate's, or something other than a component. |
 | `unknown-operator` | error | An operator whose overload group has no node that takes its operands' types. |
+| `type-argument` | error, warning | A component or node given a type argument its constraint (`ValueEquals<Slot>`: `unmanaged`) or its `validWhen` (`ValueField<Slot>`) refuses: an error. An object generic given a value type its value twin takes (`ObjectEquals<int>`): a warning. Each names the twin that takes the argument as `close:`. |
 
 ## Grammar
 

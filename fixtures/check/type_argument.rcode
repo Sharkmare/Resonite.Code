@@ -1,0 +1,17 @@
+// A Value or Object generic given the other kind of type: the finding names the twin that takes it.
+object "Twins" as twins {
+  var Twins/Count: int = 0
+  ReferenceField<int>
+  ValueField<Slot>
+  ValueField<float>
+  ReferenceField<Slot>
+  graph Compare {
+    runs HostUser()
+    let slots = ValueEquals<Slot>(A = @twins, B = @twins)
+    let boxed = ObjectEquals<int>(A = $Twins/Count, B = $Twins/Count)
+    let counts = ValueEquals<int>(A = $Twins/Count, B = $Twins/Count)
+    when ButtonEvents().Pressed {
+      If(Condition = slots) { OnTrue { If(Condition = boxed) { OnTrue { If(Condition = counts) { OnTrue { $Twins/Count := 1 } } } } } }
+    }
+  }
+}

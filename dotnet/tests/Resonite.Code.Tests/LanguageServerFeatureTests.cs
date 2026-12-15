@@ -382,6 +382,20 @@ public sealed class LanguageServerFeatureTests
         Assert.Equal(0, server.Exit());
     }
 
+    [Theory]
+    [InlineData("object Thing {\n  ReferenceField<int>\n}\n", "Replace ReferenceField with ValueField")]
+    [InlineData("object Thing {\n  ValueField<Slot>\n}\n", "Replace ValueField with ReferenceField")]
+    [InlineData("object Thing as thing {\n  var Thing/Same: bool = false\n  graph Compare {\n    runs HostUser()\n    let same = ValueEquals<Slot>(A = @thing, B = @thing)\n    when ButtonEvents().Pressed { $Thing/Same := same }\n  }\n}\n",
+        "Replace ValueEquals with ObjectEquals")]
+    public void AGenericOfTheWrongKindIsFixedToItsTwin(string text, string title)
+    {
+        using var server = Start();
+        const string uri = "file:///twin.rcode";
+        server.Open(uri, text);
+        FixAndRecheck(server, uri, text, title);
+        Assert.Equal(0, server.Exit());
+    }
+
     [Fact]
     public void AMisspelledMemberOfAReferenceIsFixedWhereTheMessageNamesIt()
     {
