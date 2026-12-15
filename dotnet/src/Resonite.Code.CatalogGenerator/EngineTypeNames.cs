@@ -3,8 +3,7 @@ using System.Text;
 
 namespace Resonite.Code.CatalogGenerator;
 
-// Two names for every engine type: the one a text writes (the key in a catalog) and the one a saved record
-// writes (TypeManager.EncodeType).
+/// <summary>Each engine type's catalog name and its TypeManager.EncodeType record name.</summary>
 internal sealed class EngineTypeNames
 {
     // TypeHelper.TryGetAlias: the C# keyword names GetNiceName uses.
@@ -88,9 +87,7 @@ internal sealed class EngineTypeNames
         return own.Count == 0 ? name : $"{name}<{string.Join(",", own.Select(Text))}>";
     }
 
-    // TypeManager.EncodeType: a system type by its alias, a data model type as [Assembly]Namespace.Name, a nested
-    // type after its declaring type with '+', generic arguments in <> separated by ',' alone. Null when the type
-    // is neither, which the engine refuses to encode.
+    /// <summary>The name TypeManager.EncodeType writes, or null for a type the engine refuses to encode.</summary>
     public string? Encoded(Type type, bool withArguments = true)
     {
         if (type.IsGenericParameter)

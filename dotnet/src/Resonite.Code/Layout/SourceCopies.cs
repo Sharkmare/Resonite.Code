@@ -1,22 +1,6 @@
 namespace Resonite.Code.Layout;
 
-/// <summary>
-/// The "split" input setting: a node read whole by several ports is copied once per further reader, so each copy stands
-/// beside its reader and no wire fans out across the graph. Two kinds are copied:
-///
-///   - a pure input that reads nothing (the ValueInput, ValueObjectInput, ElementSource, RefObjectInput, GlobalValue,
-///     DynamicVariableValueInput, DynamicVariableObjectInput, ValueSource, ObjectSource and ReferenceSource families)
-///   - a computed node the caller names (a value or object function node that is not a Random) whose whole input tree
-///     is made of these two kinds and holds at most 8 nodes; it gets a copy of every wire into it, so its tree is
-///     repeated per reader down to the leaves
-///
-/// The engine evaluates a function node once per evaluation and keeps its value, so a copy gives the same value for one
-/// more evaluation. Any other node keeps its identity: a store a write targets, a node read through one of several
-/// outputs, anything in an impulse chain, and any node a drive names.
-///
-/// A copy has the id `&lt;id&gt; copy &lt;n&gt;`, the original's name (or its id when it has none), panel and payload, and stands
-/// right after the original. Ported from our internal EX0Link mod.
-/// </summary>
+/// <summary>Copies a node read whole by several ports once per further reader, where copies evaluate the same.</summary>
 public static class SourceCopies
 {
     private const string CopyMark = " copy ";
@@ -38,8 +22,7 @@ public static class SourceCopies
         return PureInputFamilies.Any(family => shortType.StartsWith(family, StringComparison.Ordinal));
     }
 
-    /// <summary>The graph with its shared sources split, and the number of copies each original got.
-    /// isComputedNode says whether a copy of a node that reads computes the same value as the original.</summary>
+    /// <summary>The graph with its shared sources split, and how many copies each original got.</summary>
     public static (FluxGraph Graph, Dictionary<string, int> Copies) Split(FluxGraph graph, Func<FluxNode, bool>? isComputedNode = null)
     {
         var split = graph.Clone();

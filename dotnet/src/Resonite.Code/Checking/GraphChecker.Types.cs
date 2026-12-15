@@ -6,10 +6,8 @@ namespace Resonite.Code.Checking;
 // An operator resolved to the engine node for its operands, with the node's type arguments bound.
 public sealed record ResolvedOperator(CatalogNode Node, IReadOnlyList<string> TypeArguments, string? ResultType);
 
-// The type of each graph expression, and operators resolved to nodes the way the editor's overload search does
-// (ProtoFlux.Core NodeOverloadHelper.RankOverload with OverloadSearchContext.CanAccomodate): every candidate in the
-// operator's overload group whose named inputs accommodate the operand types, the lowest TypeHelper.RankType
-// score winning. Types are read from what checking the expression already resolved, so no finding is made twice.
+// Operators resolve as NodeOverloadHelper.RankOverload does: of the candidates accommodating the operands, the lowest
+// TypeHelper.RankType wins. Types come from what checking already resolved, so no finding is made twice.
 internal sealed partial class GraphChecker
 {
     // An element of the object (@id): a reference, never a value.

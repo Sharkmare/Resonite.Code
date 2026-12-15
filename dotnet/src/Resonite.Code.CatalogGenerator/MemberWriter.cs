@@ -3,8 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace Resonite.Code.CatalogGenerator;
 
-// Writes member entries, and collects the sync objects (SyncObject structures) they name, read the way a
-// component is read: a sync object is a Worker with members of its own.
+/// <summary>Writes member entries and collects the sync objects they name, each read like a component.</summary>
 internal sealed class MemberWriter(EngineTypeNames names, ComponentReader reader, Dictionary<string, Type> usedTypes)
 {
     private const string SyncMethodAttribute = "FrooxEngine.SyncMethod";

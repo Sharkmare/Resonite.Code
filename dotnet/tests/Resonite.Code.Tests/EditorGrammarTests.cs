@@ -4,8 +4,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Tests;
 
-// The editor grammar (editors/grammar/rcode.tmLanguage.json) is held to the lexer, so a keyword added to the
-// language cannot be left unhighlighted. How the grammar colours text is tested by editors/test.
+/// <summary>Holds the editor grammar to the lexer, so no keyword is left unhighlighted.</summary>
 public sealed partial class EditorGrammarTests
 {
     private static readonly string GrammarPath = Path.Combine(RepositoryPaths.Root, "editors", "grammar", "rcode.tmLanguage.json");

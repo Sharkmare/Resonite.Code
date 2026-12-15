@@ -1,27 +1,6 @@
 namespace Resonite.Code.Layout;
 
-/// <summary>
-/// Where each node of a ProtoFlux graph goes, so a person in the world can follow it. Resonite draws a wire straight and
-/// routes it around nothing, so the layout keeps wires out of panels:
-///
-///   - a statement is a band, and the bands follow each other downwards
-///   - the node an impulse fires stands one column right of the node that fires it
-///   - entry statements that fire only one node stand stacked one column left of it, placed just before it
-///   - what a node reads stands one column left, stacked in port order, and leftwards again for what that reads
-///   - a node read from several places stands beside the first of its readers, like an input it owns, but behind the
-///     plane (z +0.12)
-///   - a node reading the output of an action that is not its neighbour is pulled in front (z -0.12); when two or
-///     more read one action, the action goes behind the plane instead
-///   - a graph whose single strip is taller than wide is wrapped into blocks of columns side by side, a roughly
-///     square page; an input stack grown past a page goes on in a new group of columns to its left
-///   - a relay stands in front of the plane, halfway along the wire it carries
-///
-/// A column is as wide as its widest node and every node stands flush with its right edge. A narrower node's left edge
-/// is recessed, so a steep wire into it can cross a wider node of its column: the end of such a wire that is no action
-/// is pulled in front of the plane, and when both ends are actions, every node it crosses that is no action is.
-///
-/// Ported from our internal EX0Link mod.
-/// </summary>
+/// <summary>Places each node of a ProtoFlux graph in columns and bands so a person in world can follow it.</summary>
 public static class ColumnLayout
 {
     public const double ColumnGap = 0.15;
@@ -37,8 +16,7 @@ public static class ColumnLayout
     private const int PositionDecimals = 4;
     // a strip between 1:1 and 2:1 still reads as a column, so a graph wraps once it is taller than wide
     private const double WrapWhenTallerBy = 1.0;
-    // The automatic page assumes every block is as wide as the strip; a wrapped input stack adds only its own columns,
-    // so smaller pages are tried, each this much smaller, and the squarest result is kept.
+    /// <summary>Each smaller page tried is this much smaller; the squarest result is kept.</summary>
     private const double SmallerPageStep = 0.8;
     private const int SmallerPageTries = 8;
 
@@ -48,8 +26,7 @@ public static class ColumnLayout
 
     public static bool IsTower(double width, double height) => height >= TowerMinimumHeight && height > width * TowerWhenTallerBy;
 
-    /// <summary>Positions by node id, relays included, and the number of side-by-side blocks the graph was cut into.
-    /// wrapHeight is metres of bands before a new block: 0 never wraps, null picks a roughly square page.</summary>
+    /// <summary>Positions by node id, relays included, and how many side-by-side blocks the graph took.</summary>
     public static (Dictionary<string, NodePosition> Positions, int Blocks) LayOut(LayoutGraph graph, double? wrapHeight)
     {
         var placement = Place(graph, 0);
@@ -311,8 +288,7 @@ public static class ColumnLayout
         return result;
     }
 
-    /// <summary>Per block: the left edge and width of each column, and the block's left and right edge. Column 0 of block
-    /// 0 starts at x = 0, and each later block starts BlockGap right of the one before.</summary>
+    /// <summary>Per block: each column's left edge and width, and the block's own left and right edge.</summary>
     private static Dictionary<int, (Dictionary<int, (double Left, double Width)> Columns, double Left, double Right)> ColumnEdges(
         LayoutGraph graph, Placement placement)
     {
@@ -410,9 +386,7 @@ public static class ColumnLayout
         return true;
     }
 
-    /// <summary>(source, target, in plane) of every drawn wire that passes through the panel of a third node standing in
-    /// the reading plane, drawn straight from the right edge of its source to the left edge of its target. In plane is
-    /// false when an end stands behind or in front.</summary>
+    /// <summary>Every wire passing through a third node's panel in the reading plane.</summary>
     public static List<(string Source, string Target, bool InPlane)> HittingWires(
         IEnumerable<(string Source, string Target)> wires, IReadOnlyDictionary<string, NodePosition> positions, Func<string, PanelSize> sizeOf) =>
         Crossings(wires, positions, sizeOf, everyBlocker: false).Select(hit => (hit.Source, hit.Target, hit.InPlane)).ToList();
@@ -421,9 +395,8 @@ public static class ColumnLayout
         IEnumerable<(string Source, string Target)> wires, IReadOnlyDictionary<string, NodePosition> positions,
         Func<string, PanelSize> sizeOf, bool everyBlocker)
     {
-        // Panels grouped by their centre x (a column) and sorted down each column by their top: a wire meets only the
-        // columns whose x range, widened by the widest panel, overlaps its own, and in each only the panels whose height
-        // range overlaps its own. Panels of one column do not overlap, so their bottoms run in the same order.
+        // Columns by centre x, panels sorted by top: a wire tests only overlapping columns (x widened by the widest panel)
+        // and overlapping heights; panels of a column never overlap, so bottoms sort like tops.
         var boxes = positions.Where(entry => entry.Value.Z == 0).Select(entry => (Id: entry.Key, Box: BoxOf(entry.Value, sizeOf(entry.Key), EdgeMargin))).ToList();
         double widest = boxes.Count == 0 ? 0 : boxes.Max(entry => entry.Box.Right - entry.Box.Left);
         var columns = boxes

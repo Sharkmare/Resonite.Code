@@ -3,8 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace Resonite.Code.LanguageServer;
 
-// The base protocol of LSP: each message is a Content-Length header block, a blank line and that many bytes
-// of UTF-8 JSON.
+/// <summary>LSP's base protocol: a Content-Length header block, a blank line, then that many bytes of JSON.</summary>
 public sealed class MessageStream(Stream input, Stream output)
 {
     private const string LengthHeader = "Content-Length:";

@@ -6,8 +6,7 @@ using System.Reflection.PortableExecutable;
 
 namespace Resonite.Code.CatalogGenerator;
 
-// One IL instruction, its operand resolved to a name where it names something: a string for ldstr, a member's
-// name for a field or method token, the target offset for a branch.
+/// <summary>One IL instruction with its operand resolved to a string, member name or branch target.</summary>
 internal sealed record IlInstruction(int Offset, OpCode Code, string? Name, int? Target, IReadOnlyList<int> SwitchTargets);
 
 // Decodes method bodies with System.Reflection.Metadata straight from the assembly files, so no engine code runs.

@@ -1,6 +1,4 @@
-// The client half of the Language Server Protocol's base layer: starts `resonite-code lsp`, frames messages
-// with Content-Length headers, matches responses to requests and hands notifications to a listener.
-// It uses nothing of VS Code, so the grammar test runner can drive it against the real server.
+/** The client half of LSP's base layer, free of VS Code so the test runner can drive it. */
 "use strict";
 
 const childProcess = require("child_process");
@@ -10,8 +8,7 @@ const path = require("path");
 const HEADER_END = "\r\n\r\n";
 const LENGTH_HEADER = /Content-Length:\s*(\d+)/i;
 
-// The command that starts the server: the configured path, else the server install.py published into the
-// package, else resonite-code on PATH. A .dll runs through dotnet.
+/** The server command: the configured path, else the packaged server, else resonite-code on PATH. */
 function serverCommand(configuredPath, packageFolder) {
   const bundled = path.join(packageFolder, "server", "resonite-code.dll");
   const chosen = configuredPath || (fs.existsSync(bundled) ? bundled : "resonite-code");

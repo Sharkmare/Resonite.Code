@@ -6,8 +6,7 @@ namespace Resonite.Code.Link;
 
 public sealed record PushResult(string RootId, int Operations, int DeferredMembers, IReadOnlyList<string> SkippedGraphs);
 
-// One connection to a ResoniteLink session on this machine. The engine's ResoniteLinkHost listens on localhost only,
-// so the client always connects to localhost, as the Unity SDK does.
+/// <summary>One connection to a ResoniteLink session, always on localhost, where the host listens.</summary>
 public sealed class LinkClient : IDisposable
 {
     private readonly LinkInterface _link;

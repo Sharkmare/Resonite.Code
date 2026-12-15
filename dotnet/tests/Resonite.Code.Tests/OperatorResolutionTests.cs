@@ -3,8 +3,7 @@ using Resonite.Code.Checking;
 
 namespace Resonite.Code.Tests;
 
-// Each operator becomes the node the editor's overload search picks for its operands (NodeOverloadHelper.RankOverload):
-// the expected nodes are the engine's, read from the decompile and the catalog generated from the install.
+/// <summary>Each operator becomes the node NodeOverloadHelper.RankOverload picks for its operands.</summary>
 public sealed class OperatorResolutionTests
 {
     private const string Source = """

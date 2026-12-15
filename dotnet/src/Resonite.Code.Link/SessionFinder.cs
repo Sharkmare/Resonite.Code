@@ -4,9 +4,7 @@ namespace Resonite.Code.Link;
 
 public sealed record FoundSession(string Name, string Id, int Port);
 
-// Finds ResoniteLink sessions the way the official Unity SDK does: it listens, it does not scan ports. The engine's
-// LAN announcer broadcasts {sessionName, sessionID, linkPort} to UDP 12512 every 10 seconds for each session with
-// ResoniteLink on; LinkSessionListener (the ResoniteLink package's own) collects them.
+/// <summary>Finds ResoniteLink sessions from the engine's UDP 12512 announcements, never by port scans.</summary>
 public static class SessionFinder
 {
     // Announcements come every 10 s, so a full interval and a little more hears every running session once.

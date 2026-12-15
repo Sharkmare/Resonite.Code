@@ -14,12 +14,10 @@ public enum ContextKind
     Output,
 }
 
-// Owner is the component or node the place belongs to, written as in the text (a name and its type argument
-// count); Member is the member a value is being written for.
+/// <summary>The component or node a place belongs to (Owner) and the member being written (Member).</summary>
 public sealed record CursorContext(ContextKind Kind, string? Owner, int OwnerArgumentCount, string? Member);
 
-// Reads what a place in a file is from the tokens before it, so it works on a file that does not parse yet:
-// the block it is in (object, slot, component, graph), the call it is an argument of, the statement so far.
+/// <summary>Reads what a place in a file is from the tokens before it, so unparsed files work.</summary>
 public static class CursorContexts
 {
     private enum BlockKind

@@ -3,8 +3,7 @@ namespace Resonite.Code.Layout;
 /// <summary>How the sources read by several ports are laid out.</summary>
 public enum InputSources
 {
-    /// <summary>A source read by several ports is copied per reader where a copy evaluates the same (SourceCopies), so
-    /// no wire fans across the graph. The default, for readability.</summary>
+    /// <summary>Copy a source per reader where the copy evaluates the same (the default).</summary>
     Split,
 
     /// <summary>One source feeds every reader and stands behind the plane beside the first of them: fewer nodes.</summary>
@@ -21,8 +20,7 @@ public sealed record LayoutOptions
 
     public InputSources Inputs { get; init; } = InputSources.Split;
 
-    /// <summary>Whether a copy of this node, which reads other nodes, computes the same value as the original: in the
-    /// engine a value or object function node that is not a Random. Null copies only pure inputs.</summary>
+    /// <summary>Whether a copy of this node computes the same value; null copies only pure inputs.</summary>
     public Func<FluxNode, bool>? IsComputedNode { get; init; }
 }
 
@@ -49,9 +47,7 @@ public sealed record LayoutResult(
     public bool Tower => ColumnLayout.IsTower(Width, Height);
 }
 
-/// <summary>Lays a ProtoFlux graph out to be read: shared sources split
-/// per reader (unless Inputs is Shared), the column layout, then a relay on every wire still passing through a node in
-/// the reading plane (unless Relays is off), and the layout again with the relays in it.</summary>
+/// <summary>Lays a graph out to be read: sources split, columns, relays on crossing wires, columns again.</summary>
 public static class GraphLayout
 {
     private static readonly HashSet<string> RelayFamilies = new(StringComparer.Ordinal)
@@ -99,8 +95,7 @@ public static class GraphLayout
             left.Count(hit => hit.InPlane), left.Count(hit => !hit.InPlane), width, height);
     }
 
-    /// <summary>The graph indexed for the columns. A relay node with one wire in and one out of the same kind is taken for
-    /// a relay on that wire: it is set on the wire, not in the columns, and the wire joins the nodes at its two ends.</summary>
+    /// <summary>The graph indexed for the columns, a one-in one-out relay node set on its wire instead.</summary>
     public static LayoutGraph ToLayoutGraph(FluxGraph graph)
     {
         var members = graph.Nodes.Select(node => node.Id).ToHashSet(StringComparer.Ordinal);

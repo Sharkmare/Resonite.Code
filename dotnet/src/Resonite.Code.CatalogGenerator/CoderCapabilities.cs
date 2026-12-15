@@ -3,10 +3,7 @@ using System.Reflection.Emit;
 
 namespace Resonite.Code.CatalogGenerator;
 
-// Which operations Elements.Core's Coder<T> supports for each type, read from its IL. The static constructor
-// switches on typeof(T).Name and sets one delegate field per operation it supports (_add, _sub, _comparer, ...);
-// each SupportsX getter tests some of those fields. A generic operator node is valid for T when its
-// IsValidGenericType getter's SupportsX holds (ValueAdd<T>: Coder<T>.SupportsAddSub).
+/// <summary>Which operations Coder&lt;T&gt; supports per type, read from the delegate fields its IL sets.</summary>
 internal sealed class CoderCapabilities
 {
     public const string CoderType = "Elements.Core.Coder`1";

@@ -1,13 +1,4 @@
-// Runs the Resonite Code grammar tests with vscode-textmate, the TextMate engine of VS Code.
-//
-//   npm install && node run_grammar_tests.mjs
-//
-// Every generated grammar is tested: the VS Code and Visual Studio JSON and the Sublime Text property list.
-// 1. Syntax tests: each editors/sublime/ResoniteCode/syntax_test_*.rcode, in Sublime Text's own format, so
-//    Sublime's built-in runner reads the same assertions.
-// 2. Corpus: every .rcode in examples/ and fixtures/check/ must highlight without an invalid.* scope, except
-//    fixtures whose expected findings hold a syntax error.
-// Exit 1 on any failure.
+/** Runs the grammar tests with vscode-textmate: `npm install && node run_grammar_tests.mjs`. */
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";

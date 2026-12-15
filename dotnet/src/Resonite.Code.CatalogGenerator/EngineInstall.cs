@@ -5,8 +5,7 @@ namespace Resonite.Code.CatalogGenerator;
 
 public sealed class EngineInstallException(string message) : Exception(message);
 
-// The engine assemblies of one Resonite install, loaded as metadata: no engine code runs, so a build
-// with native dependencies or a different runtime can still be read.
+/// <summary>One install's engine assemblies loaded as metadata, so no engine code runs.</summary>
 public sealed class EngineInstall : IDisposable
 {
     public const string DirectoryVariable = "RESONITE_PATH";
@@ -109,8 +108,7 @@ public sealed class EngineInstall : IDisposable
         }
     }
 
-    // Resolves by simple name alone: some install assemblies were built against another platform's mscorlib
-    // (a different public key), which the runtime's facade stands in for when the engine runs.
+    /// <summary>Resolves by simple name, since some assemblies target another platform's mscorlib.</summary>
     private sealed class NameResolver(IEnumerable<string> paths) : MetadataAssemblyResolver
     {
         private readonly Dictionary<string, string> pathsByName = paths

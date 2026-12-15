@@ -1,14 +1,12 @@
 namespace Resonite.Code.Layout;
 
-/// <summary>A position in metres in the space of the graph's group slot: x to the right, y upwards with the first band
-/// at 0, z away from the reader. A node's position is the centre of its panel.</summary>
+/// <summary>A panel centre in metres in the graph slot's space: x right, y up, z away from the reader.</summary>
 public readonly record struct NodePosition(double X, double Y, double Z);
 
 /// <summary>A node panel's size in metres.</summary>
 public readonly record struct PanelSize(double Width, double Height);
 
-/// <summary>A graph indexed for the column layout: who reads whom in port order, who fires whom, and how big each panel
-/// is. Relays already on a wire are not nodes of the columns: they are listed with the two ends of the wire they carry.</summary>
+/// <summary>A graph indexed for the columns: readers, fired nodes, panel sizes, relays listed per wire.</summary>
 public sealed class LayoutGraph
 {
     private readonly List<string> _order = [];
