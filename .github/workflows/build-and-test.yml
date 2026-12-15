@@ -1,0 +1,33 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# Local only, each needing something a hosted runner does not have:
+# CatalogGeneratorTests (6 dotnet tests) read a Resonite install and pass checking nothing without it.
+# LanguageServerTests.WithAnInstallAndNoCatalogTheServerGeneratesOne does the same.
+# TypeColorTests.EveryColourMatchesTheEngineRunningItsOwnCode does the same.
+# changelog runs in changelog.yml on every push to main.
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: dotnet/global.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Grammar test packages
+        run: npm ci --prefix editors/test
+      - name: Test groups
+        run: python checks/changed_tests.py --all --only dotnet editors test-runner
