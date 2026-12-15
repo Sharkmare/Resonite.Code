@@ -4,6 +4,9 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- Tests: the 9 that need a Resonite install or a live session report as skipped without one, instead of passing empty (2ef5240)
+- Link tests: each run announces its own session, so a second run on the machine is not heard as ours (e503f3f)
+- CI: build and test on every push (9d79f1c)
 - Comments: one sentence that says why, no headers, no stacks, no wrapped prose (36cb120)
 - Catalog and checker: the components the engine adds to a slot when it attaches one (3efa057)
 - Catalog: nested types named through their declaring types, so no two share a key (a910c13)
