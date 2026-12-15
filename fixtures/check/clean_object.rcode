@@ -1,0 +1,10 @@
+object Crate as crate {
+  Scale = 2
+  Rotation = euler(0, 90, 0)
+  Tag = "crate"
+  BoxCollider { Size = float3(1, 1, 1); Type = Static; Mass = 3 }
+  ValueField<int> as count { Value = -4 }
+  ValueCopy<int> { Source = @count.Value; Target = @shown.Value }
+  ValueField<int> as shown
+  slot Lid { OrderOffset = 2; Active = false }
+}

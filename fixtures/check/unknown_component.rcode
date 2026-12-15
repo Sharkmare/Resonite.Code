@@ -1,0 +1,3 @@
+object Thing {
+  BoxColider { Size = float3(1, 1, 1) }
+}

@@ -1,0 +1,13 @@
+module Pulse {
+  in Trigger: impulse
+  out Done: impulse
+  when Trigger {
+    emit Finished
+  }
+}
+
+graph Loose {
+  when ButtonEvents().Pressed {
+    emit Done
+  }
+}

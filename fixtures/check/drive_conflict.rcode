@@ -1,0 +1,8 @@
+object Thing as thing {
+  ValueField<float3> as source
+  ValueCopy<float3> { Source = @source.Value; Target = @thing.Position }
+  graph Mover {
+    runs HostUser()
+    drive @thing.Position = float3(0, 1, 0)
+  }
+}

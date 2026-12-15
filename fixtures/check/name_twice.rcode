@@ -1,0 +1,4 @@
+graph Loose {
+  let value = HostUser()
+  let value = GetActiveUserSelf()
+}

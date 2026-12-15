@@ -1,0 +1,3 @@
+object Thing {
+  BoxCollider { Sise = float3(1, 1, 1) }
+}

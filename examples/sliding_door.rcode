@@ -1,0 +1,32 @@
+// A door that slides open when its button is pressed.
+object "Sliding Door" as door {
+  space Door
+  var Door/IsOpen: bool = false as is_open
+
+  slot Panel as panel {
+    BoxMesh as panel_mesh { Size = float3(1, 2, 0.05) }
+    PBS_Metallic as panel_material { AlbedoColor = colorX(0.2, 0.5, 0.8, 1, sRGB) }
+    MeshRenderer { Mesh = @panel_mesh; Materials = [@panel_material] }
+    BoxCollider { Size = float3(1, 2, 0.05) }
+  }
+
+  slot "Toggle Button" as button {
+    Position = float3(0.8, 1.2, 0)
+    BoxCollider { Size = float3(0.1, 0.1, 0.05) }
+    TouchButton as press
+  }
+
+  slot Logic {
+    graph "Door Logic" {
+      runs HostUser()
+
+      when ButtonEvents(Button = @press).Pressed {
+        $Door/IsOpen := !$Door/IsOpen
+      }
+
+      drive @panel.Position = ValueSmoothLerp<float3>(
+        Input = $Door/IsOpen ? float3(-1.05, 1, 0) : float3(0, 1, 0),
+        Speed = 6)
+    }
+  }
+}

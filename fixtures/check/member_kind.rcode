@@ -1,0 +1,5 @@
+object Thing {
+  BoxMesh as mesh
+  MeshRenderer { Mesh = 3 }
+  BoxCollider { Size = @mesh }
+}

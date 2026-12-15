@@ -1,0 +1,5 @@
+object Thing {
+  space "Th!ng"
+  var Game/Score/Total: int = 0
+  var "Game/Best#": int
+}

@@ -1,0 +1,5 @@
+graph Loose {
+  runs HostUser()
+  let tick = SecondsTimer(Intervall = 1)
+  let lerp = ValueSmoothLerp<float>(Input = 1, 2)
+}

@@ -1,0 +1,6 @@
+object Thing {
+  BoxCollider { Size = float2(1, 1) }
+  BoxCollider { Type = Solid }
+  ValueField<byte> { Value = 300 }
+  PBS_Metallic { AlbedoColor = colorX(1, 1, 1, 1) }
+}

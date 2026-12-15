@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageId>Resonite.Code</PackageId>
+    <Description>Parser and checker for Resonite Code, a text language for Resonite objects, components and ProtoFlux graphs.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Resonite.Code.Tests" />
+  </ItemGroup>
+</Project>

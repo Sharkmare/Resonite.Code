@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "code": "duplicate-id",
+      "line": 2
+    },
+    {
+      "code": "duplicate-id",
+      "line": 3
+    }
+  ]
+}

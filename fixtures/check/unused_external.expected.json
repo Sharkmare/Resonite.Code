@@ -1,0 +1,8 @@
+{
+  "findings": [
+    {
+      "code": "unused-external",
+      "line": 3
+    }
+  ]
+}

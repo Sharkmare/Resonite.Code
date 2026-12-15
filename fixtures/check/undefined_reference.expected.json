@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "code": "undefined-reference",
+      "line": 3
+    },
+    {
+      "code": "undefined-reference",
+      "line": 4
+    }
+  ]
+}

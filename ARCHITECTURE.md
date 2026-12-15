@@ -1,0 +1,34 @@
+# Architecture
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `spec/LANGUAGE.md` | The language: what a file may say and what each construct means in the engine. |
+| `spec/CATALOG.md` | The catalog format: the engine's types, components and nodes, as the checker reads them. |
+| `dotnet/src/Resonite.Code` | The .NET reference library: syntax, catalogs, checking. |
+| `dotnet/src/Resonite.Code.Cli` | The `resonite-code` command line. |
+| `dotnet/tests/Resonite.Code.Tests` | Unit tests, the conformance fixture runner and the command line tests. |
+| `fixtures/check/` | One `.rcode` file per case and the findings (`code`, `line`) the checker must give for it. Every language implementation runs these. |
+| `fixtures/catalog/` | The test catalog the fixtures are checked against. |
+| `examples/` | Files that must give no finding. |
+| `checks/` | Test groups for the Hive change-aware runner. |
+
+## Layers
+
+Code in one layer only calls the layers below it.
+
+1. **Syntax** (`Syntax/`): the lexer, the syntax tree and the parser. It knows nothing of the engine. A file that does not parse stops here with one `syntax` finding.
+2. **Catalogs** (`Catalogs/`): reads a catalog file and binds a component's type parameters to a text's type arguments. It knows nothing of the syntax beyond type names.
+3. **Checking** (`Checking/`): holds a parsed file to a catalog. `ObjectChecker` collects each object's slots, components and ids, then checks members and references once every id is known; `GraphChecker` checks a graph or module against the nodes and the object around it. The result is the findings and, for each object, an `ObjectModel`: the slot tree with every component bound to its catalog entry and every member value checked, which is what a writer such as Resonite.Objects consumes.
+4. **Command line** (`Resonite.Code.Cli`).
+
+## Sources
+
+What a construct means comes from the engine: the decompiled `FrooxEngine`, `Elements.Core`, `ProtoFlux.Core` and `ProtoFlux.Nodes.FrooxEngine` of the installed build. The specification and code comments name the engine type a rule comes from (`DynamicVariableHelper.IsValidName` for variable paths, `UserUpdateBase` for the host fallback of a per-frame node).
+
+The catalog is generated from an install, so the engine is never copied into this repository. The test catalog is a small hand-written subset; its entries were read from the decompile of the build it names.
+
+## Conformance
+
+`fixtures/check/` is the contract between implementations. A new language implementation passes when, for every fixture, it reports exactly the findings of its `.expected.json` (as a multiset of code and line), and every example checks clean. A finding code that no fixture expects fails the .NET tests, so each code has a fixture that produces it.

@@ -1,0 +1,8 @@
+{
+  "findings": [
+    {
+      "code": "unknown-node",
+      "line": 2
+    }
+  ]
+}

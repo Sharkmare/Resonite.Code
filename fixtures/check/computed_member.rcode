@@ -1,0 +1,3 @@
+object Thing {
+  TextureSizeDriver { Size = 1 }
+}

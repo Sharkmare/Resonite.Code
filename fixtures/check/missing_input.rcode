@@ -1,0 +1,10 @@
+module Snapped {
+  in value: float
+  in step: float
+  out snapped: float = Round_Float(N = value / step) * step
+}
+
+graph Loose {
+  let half = Snapped(value = 3)
+  let whole = Snapped(value = 3, step = 1, extra = 2)
+}

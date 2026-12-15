@@ -1,0 +1,6 @@
+object Thing {
+  var Game/Score: int = 0
+  slot Board {
+    var Game/Score: int = 1
+  }
+}

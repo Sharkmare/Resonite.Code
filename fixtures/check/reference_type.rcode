@@ -1,0 +1,8 @@
+object Thing {
+  PBS_Metallic as material
+  BoxMesh as mesh
+  ValueField<bool> as flag
+  MeshRenderer { Mesh = @material; Materials = [@mesh] }
+  ValueCopy<float3> { Source = @flag.Value }
+  DynamicReferenceVariable<Slot> { VariableName = "Thing/Target"; Reference = @mesh }
+}

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Resonite.Code/Resonite.Code.csproj" />
+  <Project Path="src/Resonite.Code.Cli/Resonite.Code.Cli.csproj" />
+  <Project Path="tests/Resonite.Code.Tests/Resonite.Code.Tests.csproj" />
+</Solution>

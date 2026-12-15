@@ -1,0 +1,18 @@
+module Delay {
+  in seconds: float = 1
+  in Trigger: impulse
+  out Done: impulse
+  when Trigger {
+    DelayUpdatesOrSecondsFloat(Duration = seconds) {
+      Next { emit Done }
+    }
+  }
+}
+
+graph Loose {
+  when ButtonEvents().Pressed {
+    Delay(seconds = 2) as wait {
+      Done { fire wait }
+    }
+  }
+}

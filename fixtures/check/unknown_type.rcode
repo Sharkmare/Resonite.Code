@@ -1,0 +1,3 @@
+object Thing {
+  ValueField<flot> { Value = 1 }
+}

@@ -1,0 +1,9 @@
+object Thing {
+  graph Logic {
+    runs HostUser()
+    when ButtonEvents().Pressed {
+      $Game/Score := counter
+      fire nowhere
+    }
+  }
+}

@@ -1,0 +1,6 @@
+graph Loose {
+  in target: Slot
+  in other: Slot
+  runs HostUser()
+  drive @target.Position = float3(0, 0, 0)
+}

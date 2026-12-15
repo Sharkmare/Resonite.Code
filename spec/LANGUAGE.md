@@ -1,0 +1,365 @@
+# The Resonite Code language
+
+Version 1. A Resonite Code file (`.rcode`) describes Resonite objects as text: the slot hierarchy, the components on each slot and the values of their members, dynamic variables, ProtoFlux graphs and reusable graph modules. One file can hold everything an object needs, and the checker holds it to a catalog of the engine's components and nodes before anything is built or saved.
+
+- [Lexical rules](#lexical-rules)
+- [Objects](#objects): slots, slot properties, components, members, values, references, externals
+- [Dynamic variables](#dynamic-variables)
+- [Graphs](#graphs): expressions, impulse chains, writes, drives, runs
+- [Modules](#modules)
+- [What the checker reports](#what-the-checker-reports)
+- [Grammar](#grammar)
+- [Not in version 1](#not-in-version-1)
+
+```rcode
+// A door that slides open when its button is pressed.
+object "Sliding Door" as door {
+  space Door
+  var Door/IsOpen: bool = false as is_open
+
+  slot Panel as panel {
+    BoxMesh as panel_mesh { Size = float3(1, 2, 0.05) }
+    PBS_Metallic as panel_material { AlbedoColor = colorX(0.2, 0.5, 0.8, 1, sRGB) }
+    MeshRenderer { Mesh = @panel_mesh; Materials = [@panel_material] }
+    BoxCollider { Size = float3(1, 2, 0.05) }
+  }
+
+  slot "Toggle Button" as button {
+    Position = float3(0.8, 1.2, 0)
+    BoxCollider { Size = float3(0.1, 0.1, 0.05) }
+    TouchButton as press
+  }
+
+  slot Logic {
+    graph "Door Logic" {
+      runs HostUser()
+
+      when ButtonEvents(Button = @press).Pressed {
+        $Door/IsOpen := !$Door/IsOpen
+      }
+
+      drive @panel.Position = ValueSmoothLerp<float3>(
+        Input = $Door/IsOpen ? float3(-1.05, 1, 0) : float3(0, 1, 0),
+        Speed = 6)
+    }
+  }
+}
+```
+
+## Lexical rules
+
+| Element | Form |
+|---|---|
+| Encoding | UTF-8. A byte order mark is refused. |
+| Comment | `//` to the end of the line. |
+| Statement end | A line break or `;`. A line break inside `(` `)` or `[` `]`, or after a binary operator, `=` or `,`, does not end a statement. |
+| Identifier | A letter or `_`, then letters, digits and `_`. Case matters. |
+| Name | An identifier, or a string. Slot and graph names with spaces are strings: `slot "Toggle Button"`. |
+| String | `"..."` with the escapes `\"`, `\\`, `\n`, `\r`, `\t` and `\uXXXX`. |
+| Number | `12`, `-3`, `0.5`, `1e-3`, `2.5E+2`. A number with no `.` and no exponent is an integer literal. |
+| Variable path | After `var`, `space` or `$`: letters, digits, `/`, `.`, `-` and `_`, as in `Door/IsOpen`. A path with any other character in it, a space included, is written as a string: `$"Door/Is Open"`. |
+| Keywords | `object` `slot` `graph` `module` `external` `space` `var` `in` `out` `let` `when` `if` `else` `runs` `drive` `fire` `emit` `via` `as` `where` `index` `true` `false` `null` `impulse` |
+
+## Objects
+
+```
+object <Name> [as <id>] {
+  <object item>...
+}
+```
+
+An object is one root slot. Its block holds, one per line, in any order:
+
+| Item | Written | Meaning |
+|---|---|---|
+| slot property | `Position = float3(0, 1, 0)` | A property of the slot the block belongs to. |
+| component | `<Type> [as <id>] [{ <member> = <value>... }]` | A component on this slot. |
+| child slot | `slot <Name> [as <id>] [{ ... }]` | A child slot with the same kinds of items. |
+| space | `space <Name> [as <id>]` | A `DynamicVariableSpace` named `<Name>`. |
+| variable | `var <Path>: <Type> [= <value>] [as <id>]` | A dynamic variable component. See [Dynamic variables](#dynamic-variables). |
+| graph | `graph <Name> [as <id>] { ... }` | A ProtoFlux graph placed on this slot. See [Graphs](#graphs). |
+| external | `external <id>: <Type> = "<Slot/Path>" [where <Member> = <value>, ...] [index <N>]` | Only directly in an `object` block. Something the object points at and does not hold. |
+
+Children keep the order they are written in.
+
+### Slot properties
+
+| Property | Value | Left out |
+|---|---|---|
+| `Position` | `float3`, local | `float3(0, 0, 0)` |
+| `Rotation` | `floatQ(x, y, z, w)`, or `euler(x, y, z)` in degrees | unrotated |
+| `Scale` | `float3`, or one number for all three axes | `1` |
+| `Active` | `true` or `false` | `true` |
+| `Persistent` | `true` or `false` | `true` |
+| `Tag` | a string or `null` | `null` |
+| `OrderOffset` | an integer | `0` |
+
+The slot's name is the one on its `slot` or `object` line. These are the members `Slot` saves (`FrooxEngine.Slot`), less `ParentReference`, which the hierarchy sets.
+
+### Components
+
+The type is the engine's type name without its namespace, with its type arguments: `BoxCollider`, `ValueField<bool>`, `DynamicReferenceVariable<Slot>`. A member is set with `<Member> = <value>`; members are separated by line breaks or `;`. A member left out keeps the value the component has when the engine creates it.
+
+### Values
+
+| Value | Written |
+|---|---|
+| boolean | `true`, `false` |
+| integer, float, double | a number. An integer literal fits a float member. |
+| string, Uri | a string |
+| vector | `float2(x, y)`, `float3(x, y, z)`, `float4(x, y, z, w)`, and the same for `int`, `uint`, `long`, `ulong`, `double`, `bool`, `byte`, `short` and the other element types: `int3(1, 2, 3)`, `bool2(true, false)` |
+| quaternion | `floatQ(x, y, z, w)`, `doubleQ(...)`, or `euler(x, y, z)` in degrees for either |
+| colour | `colorX(r, g, b, a, <profile>)` with the profile `Linear`, `sRGB` or `sRGBAlpha` written out; `color(r, g, b, a)` |
+| enum | the value's name as an identifier: `Mode = Active`. A flags value is several names joined by `|`: `Flags = A | B`. |
+| null | `null`, for a nullable value, a string or a reference |
+| list | `[a, b, c]`: the whole list, replacing what the component had |
+| reference | see below |
+
+### References
+
+| Written | Means |
+|---|---|
+| `@id` | The slot or component named `as id` in this object, or an external. |
+| `@id.Member` | A member of that component, or a slot property of that slot: `@is_open.Value`, `@panel.Position`. |
+| `@id.Member.Inner` | A member inside a member that is a structure of its own. |
+| `null` | No reference. |
+
+An id is an identifier. It names one slot, component, space, variable, external or graph in its object, and ids are unique in an object. References inside one object survive saving, spawning and duplicating, because the engine remaps everything under one root together. A text has no way to write a session's RefID: an element outside the object is reached through an `external`, a dynamic variable or a node that finds it at run time.
+
+### Externals
+
+```
+external ui_material: UI_UnlitMaterial = "Root/Assets/Materials"
+external header_sprite: SpriteProvider = "Root" where FixedSize = 8
+external second_font: FontChain = "Root/Assets" index 2
+```
+
+An element the object uses and does not make: a shared material, a font, a slot of the world. The path runs from the world root; `<Type>` is a component type or `Slot`. `where` narrows the components of that type on the slot to those holding those values, and `index` picks the N-th of what is left, counted from 1 in the slot's order. Whatever builds or spawns the object finds each external first and stops if one is missing.
+
+## Dynamic variables
+
+```
+space Door
+var Door/IsOpen: bool = false as is_open
+var Door/Target: Slot = @panel
+```
+
+`space <Name>` is a `DynamicVariableSpace` with `SpaceName` set to `<Name>`. `var <Path>: <Type> [= <value>]` is a `DynamicValueVariable<Type>` when the type is a value type (a primitive, a vector, a colour, a string, an enum) and a `DynamicReferenceVariable<Type>` otherwise, with `VariableName` set to the path and `Value` or `Reference` to the value.
+
+A path is `<Space>/<Name>` or `<Name>`. The engine (`DynamicVariableHelper.ParsePath`) splits it at the first `/` and accepts a part only when every character is a letter, a digit, a space, `-`, `.` or `_` (`DynamicVariableHelper.IsValidName`); any other symbol or punctuation, a second `/` included, makes the variable bind to nothing. The checker refuses such a path.
+
+In a graph, `$<Path>` reads a variable and `$<Path> := <value>` writes it. When the object declares the variable, its type is known; otherwise the type is written: `$(Game/Score: int)`.
+
+## Graphs
+
+```
+graph <Name> [as <id>] {
+  <graph item>...
+}
+```
+
+A graph is a set of ProtoFlux nodes. A graph block inside a slot is placed on that slot; one at the top of a file is placed by whatever builds it. The items:
+
+| Item | Written | Meaning |
+|---|---|---|
+| runner | `runs <expression>` | The user who runs the graph's self-firing nodes. See [runs](#runs). |
+| input | `in <name>: <Type>` | An element the graph needs and does not hold, linked by whoever places it. Read as `@name`. |
+| named node | `let <name> = <expression>` | The node the expression stands for gets a name. Every later `name` is that one node. |
+| impulse chain | `when <expression>.<Output> { <step>... }` | What an impulse output of an entry node fires. |
+| drive | `drive <reference> = <expression>` | The expression drives the field. |
+
+### Expressions
+
+| Written | Node |
+|---|---|
+| `Type(Port = value, ...)` | A node of that type with those inputs wired. `Type<T>(...)` for a generic node. |
+| `name`, `name.Output` | A named node, or one of its outputs. |
+| `Module(input = value, ...)`, `.output` | A use of a [module](#modules). |
+| literal | A constant input node of the type of the port that reads it. |
+| `@id`, `@id.Member` | A reference to an element of the object, or to a graph input. |
+| `$Path`, `$(Path: Type)` | Reads a dynamic variable. |
+| `!a`, `-a` | Not, negate. |
+| `a * b`, `a / b`, `a % b` | Multiply, divide, remainder. |
+| `a + b`, `a - b` | Add, subtract. `+` on strings concatenates. |
+| `a < b`, `a <= b`, `a > b`, `a >= b` | Comparisons. |
+| `a == b`, `a != b` | Equality. |
+| `a && b`, `a \|\| b` | And, or. |
+| `c ? a : b` | Conditional. |
+| `(a)` | Grouping. |
+
+Precedence runs from the bottom of this table (lowest) to the top; binary operators of one row group from the left. An operator stands for the engine's node for its operands' types (`ValueAdd<float>`, `Mul_Float3_Float`). Every expression is a node, or a node's output, and an expression read in two places is two nodes unless it is named with `let`.
+
+### Impulse chains
+
+```
+when ButtonEvents(Button = @press).Pressed {
+  if $Game/Running {
+    StartAsyncTask() as wait {
+      TaskStart {
+        DelayUpdatesOrSecondsFloat(Duration = 3) {
+          Next { $Game/Running := false }
+        }
+      }
+    }
+  } else {
+    fire reset
+  }
+}
+```
+
+The entry is a node that fires by itself or from outside: an event, an update, a receiver. Each step in a chain is fired by the step's place:
+
+| Step | Written | Meaning |
+|---|---|---|
+| node | `Type(...) [via <Operation>] [as <name>] [{ <Output> { <step>... }... }]` | The node is fired, through its first impulse input or the one `via` names (`*` is the node's own operation, see [CATALOG.md](CATALOG.md)). Each `<Output> { }` block lists what that impulse output fires. |
+| write | `<target> := <expression>` | Writes a value: the target is a variable (`$Path`), a named store (`let count = StoredValue<int>()`), or a field (`@id.Member`). |
+| branch | `if <expression> { ... } [else { ... }]` | An `If` node. |
+| jump | `fire <name> [via <Operation>]` | Fires a node named elsewhere in the graph. |
+| module output | `emit <Output>` | In a module, fires one of its impulse outputs. |
+
+Steps listed one after another in a block are fired one after another: each continues from the previous one's `Next` output, or its only impulse output.
+
+### Drives
+
+`drive @id.Member = <expression>` drives one field of the object with the expression's value every update, through `ValueFieldDrive<T>`, `ObjectFieldDrive<T>` or `ReferenceDrive<T>` by the field's type. A field takes one driver.
+
+### runs
+
+A graph runs on every client in the session at once. A node that fires by itself must be told whose client runs it, and the engine falls back quietly when it is not:
+
+| Nodes | Bound through | Unbound |
+|---|---|---|
+| change detectors (`FireOnTrue`, `FireOnFalse`, `FireOnValueChange<T>`, ...) | input `OnlyForUser` | under a user's root, only that user's client evaluates it; elsewhere every client does and they race (`FireOnChange.DetectChanges`) |
+| per-frame nodes (`Update`, `SecondsTimer`, `UpdatesTimer`, `FireWhileTrue`, ...) | member `UpdatingUser` | falls back to the world's host (`UserUpdateBase`) |
+
+`runs <expression>` names the user once, and every self-firing node of the graph that does not bind its own runner takes it. The catalog says which nodes fire by themselves and through which port. A graph with a self-firing node and no runner is refused.
+
+For a worn avatar the runner is usually the wearer, `GetActiveUserSelf()`; for a held or spawned object, `AllocatingUser` with the host as fallback.
+
+## Modules
+
+```
+module Snapped {
+  in value: float
+  in step: float
+  out snapped: float = Round_Float(N = value / step) * step
+}
+
+module ScaleUser {
+  in user: User
+  in scale: float
+  in seconds: float = 0.5
+  in Trigger: impulse
+  out Started: impulse
+  out Finished: impulse
+
+  when Trigger {
+    SetUserScale(User = user, Scale = scale, Seconds = seconds) {
+      Next { emit Started }
+    }
+  }
+}
+```
+
+A module is a piece of graph with declared inputs and outputs, used like a node. ProtoFlux has no node of its own for it: each use is built as its own copy of the module's nodes.
+
+| Item | Written | Meaning |
+|---|---|---|
+| data input | `in <name>: <Type> [= <default>]` | A value the use passes. With a default, the use may leave it out. `= unwired` leaves the port it feeds at the node's own default. |
+| impulse input | `in <name>: impulse` | Fired by the use. `when <name> { }` lists what it fires. |
+| data output | `out <name>: <Type> = <expression>` | Read at the use as `.name`. |
+| impulse output | `out <name>: impulse` | Fired inside with `emit <name>`; at the use, a block `<name> { }`. |
+| runner | `runs <expression>` | The module's own runner. A module without one takes its user's. |
+
+A module's body is a graph body otherwise. A file may use the modules it declares and those of the module files given to the checker.
+
+## What the checker reports
+
+The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and lists findings, each with a code, a severity, a position and a message. A file with an error finding is not built or saved.
+
+| Code | Severity | Means |
+|---|---|---|
+| `syntax` | error | The text does not parse. |
+| `unknown-component` | error | The catalog has no component of that name and type argument count. The message lists close names. |
+| `unknown-type` | error | A type argument the catalog does not know. |
+| `unknown-member` | error | The component has no member of that name. |
+| `member-kind` | error | A value given to a reference member, a reference to a value member, a single value to a list. |
+| `computed-member` | error | A member the engine computes, which a text cannot set. |
+| `value-shape` | error | A literal of the wrong kind or shape for the member's type: text for a number, a `float2` for a `float3`, an enum name the enum does not have. |
+| `unsupported-member` | error | A member of a kind version 1 cannot write (a delegate, a dictionary, a structure, an array). |
+| `slot-property` | error | A slot property that does not exist, or a value of the wrong shape for it. |
+| `duplicate-id` | error | An id given twice in one object, or a member set twice on one component. |
+| `undefined-reference` | error | `@id` names nothing in the object, or `@id.Member` names no member. |
+| `reference-type` | error | A reference to an element the member cannot hold, when the catalog says what both are. |
+| `variable-path` | error | A variable path the engine would not bind. |
+| `variable-twice` | error | Two variables of one object declare one path. |
+| `unused-external` | warning | An external nothing refers to. |
+| `drive-conflict` | error | Two drives onto one field. |
+| `unknown-node` | error | The catalog has no node of that name. |
+| `unknown-port` | error | A node or module use given an input it does not have. |
+| `unknown-output` | error | `name.Output` or an impulse block naming an output the node does not have. |
+| `unknown-operation` | error | `via` naming an impulse input the node does not have, or a node with no impulse input placed in a chain. |
+| `undefined-name` | error | A name nothing in the graph defines. |
+| `name-twice` | error | A name defined twice in one graph or module. |
+| `missing-runner` | error | A graph with a self-firing node that has no runner, from `runs` or its own port. |
+| `missing-input` | error | A module use that leaves out an input with no default. |
+| `write-target` | error | A write to something that cannot be written. |
+| `unused-input` | warning | A graph or module input nothing reads. |
+| `emit-outside-module` | error | `emit` in a graph that is not a module, or of an output the module does not declare. |
+
+## Grammar
+
+```
+file          = { object | graph | module } ;
+object        = "object" name [ "as" ident ] "{" { object-item } "}" ;
+object-item   = external | slot-item ;
+slot-item     = property | component | slot | space | var | graph ;
+property      = ident "=" value ;
+component     = type [ "as" ident ] [ "{" { ident "=" value } "}" ] ;
+slot          = "slot" name [ "as" ident ] [ "{" { slot-item } "}" ] ;
+space         = "space" path [ "as" ident ] ;
+var           = "var" path ":" type [ "=" value ] [ "as" ident ] ;
+external      = "external" ident ":" type "=" string
+                [ "where" ident "=" value { "," ident "=" value } ] [ "index" integer ] ;
+graph         = "graph" name [ "as" ident ] "{" { graph-item } "}" ;
+module        = "module" ident "{" { graph-item | module-port } "}" ;
+graph-item    = "runs" expr | "in" ident ":" type [ "=" ( expr | "unwired" ) ]
+              | "let" ident "=" expr | "when" expr "{" { step } "}"
+              | "drive" reference "=" expr ;
+module-port   = "out" ident ":" ( "impulse" | type "=" expr ) ;
+step          = node-step | write | "if" expr block [ "else" ( block | if-step ) ]
+              | "fire" ident [ "via" operation ] | "emit" ident ;
+node-step     = call [ "via" operation ] [ "as" ident ] [ "{" { ident block } "}" ] ;
+operation     = ident | "*" ;
+write         = ( variable | ident | reference ) ":=" expr ;
+block         = "{" { step } "}" ;
+expr          = conditional ;
+conditional   = or [ "?" expr ":" expr ] ;
+or            = and { "||" and } ;   and = equality { "&&" equality } ;
+equality      = compare { ( "==" | "!=" ) compare } ;
+compare       = sum { ( "<" | "<=" | ">" | ">=" ) sum } ;
+sum           = product { ( "+" | "-" ) product } ;
+product       = unary { ( "*" | "/" | "%" ) unary } ;
+unary         = ( "!" | "-" ) unary | postfix ;
+postfix       = primary { "." ident } ;
+primary       = literal | call | ident | reference | variable | "(" expr ")" | list ;
+call          = type "(" [ arg { "," arg } ] ")" ;
+arg           = ident "=" expr | expr ;
+value         = expr ;
+reference     = "@" ident { "." ident } ;
+variable      = "$" ( path | "(" path ":" type ")" ) ;
+type          = ident [ "<" type { "," type } ">" ] [ "?" ] ;
+name          = ident | string ;
+path          = path-char { path-char } | string ;   path-char = letter | digit | "/" | "." | "-" | "_" ;
+```
+
+A positional argument is allowed only in a value constructor (`float3(1, 2, 3)`); node and module inputs are always named.
+
+## Not in version 1
+
+These are planned and refused by the checker until they land (code `unsupported-member` or `syntax`):
+
+- delegates, dictionaries, structured list items and `SyncArray` members of components;
+- the operator-to-node resolution and the type of every expression, which the checker of version 1 does not compute: it checks names, ports and outputs, not that a `float` port is given a `float`;
+- saving graphs into a record (Resonite.Objects saves slots and components only in its first version);
+- reading a live object or a saved record back as text.

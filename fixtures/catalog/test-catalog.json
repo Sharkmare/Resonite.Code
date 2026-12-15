@@ -1,0 +1,502 @@
+{
+  "format": "resonite-code-catalog",
+  "formatVersion": 1,
+  "engineVersion": "2026.12.15.39",
+  "note": "A hand-written subset for the tests, read from the decompiled engine of this version. Components and nodes list only the members and ports the tests use, unless an entry says complete. Node entries carry no encoded type name: version 1 does not save graphs.",
+  "types": {
+    "bool": {
+      "kind": "value",
+      "encoded": "bool"
+    },
+    "byte": {
+      "kind": "value",
+      "encoded": "byte"
+    },
+    "int": {
+      "kind": "value",
+      "encoded": "int"
+    },
+    "uint": {
+      "kind": "value",
+      "encoded": "uint"
+    },
+    "long": {
+      "kind": "value",
+      "encoded": "long"
+    },
+    "ulong": {
+      "kind": "value",
+      "encoded": "ulong"
+    },
+    "float": {
+      "kind": "value",
+      "encoded": "float"
+    },
+    "double": {
+      "kind": "value",
+      "encoded": "double"
+    },
+    "string": {
+      "kind": "value",
+      "encoded": "string"
+    },
+    "Uri": {
+      "kind": "value",
+      "encoded": "Uri"
+    },
+    "float2": {
+      "kind": "value",
+      "encoded": "float2"
+    },
+    "float3": {
+      "kind": "value",
+      "encoded": "float3"
+    },
+    "int3": {
+      "kind": "value",
+      "encoded": "int3"
+    },
+    "floatQ": {
+      "kind": "value",
+      "encoded": "floatQ"
+    },
+    "colorX": {
+      "kind": "value",
+      "encoded": "colorX"
+    },
+    "ColliderType": {
+      "kind": "enum",
+      "encoded": "[FrooxEngine]FrooxEngine.ColliderType",
+      "values": [
+        "NoCollision",
+        "Static",
+        "Trigger",
+        "StaticTrigger",
+        "StaticTriggerAuto",
+        "Active",
+        "CharacterController",
+        "HapticTrigger",
+        "HapticStaticTrigger",
+        "HapticStaticTriggerAuto",
+        "HapticSampler"
+      ]
+    },
+    "ColorProfile": {
+      "kind": "enum",
+      "encoded": "[Renderite.Shared]Renderite.Shared.ColorProfile",
+      "values": [
+        "Linear",
+        "sRGB",
+        "sRGBAlpha"
+      ]
+    },
+    "ShadowCastMode": {
+      "kind": "enum",
+      "encoded": "[Renderite.Shared]Renderite.Shared.ShadowCastMode",
+      "values": [
+        "Off",
+        "On",
+        "ShadowOnly",
+        "DoubleSided"
+      ]
+    },
+    "Slot": {
+      "kind": "reference",
+      "encoded": "[FrooxEngine]FrooxEngine.Slot"
+    },
+    "User": {
+      "kind": "reference",
+      "encoded": "[FrooxEngine]FrooxEngine.User"
+    },
+    "IButton": {
+      "kind": "reference",
+      "encoded": "[FrooxEngine]FrooxEngine.IButton"
+    },
+    "Mesh": {
+      "kind": "reference",
+      "encoded": "[FrooxEngine]FrooxEngine.Mesh"
+    },
+    "Material": {
+      "kind": "reference",
+      "encoded": "[FrooxEngine]FrooxEngine.Material"
+    },
+    "ITexture2D": {
+      "kind": "reference",
+      "encoded": "[FrooxEngine]FrooxEngine.ITexture2D"
+    }
+  },
+  "componentBase": {
+    "members": {
+      "persistent": {
+        "kind": "field",
+        "type": "bool"
+      },
+      "UpdateOrder": {
+        "kind": "field",
+        "type": "int"
+      },
+      "Enabled": {
+        "kind": "field",
+        "type": "bool"
+      }
+    }
+  },
+  "components": {
+    "BoxMesh": {
+      "encoded": "[FrooxEngine]FrooxEngine.BoxMesh",
+      "implements": [
+        "IAssetProvider<Mesh>"
+      ],
+      "members": {
+        "Size": {
+          "kind": "field",
+          "type": "float3"
+        },
+        "UVScale": {
+          "kind": "field",
+          "type": "float3"
+        },
+        "ScaleUVWithSize": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "OverrideBoundingBox": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "Profile": {
+          "kind": "field",
+          "type": "ColorProfile"
+        }
+      }
+    },
+    "PBS_Metallic": {
+      "encoded": "[FrooxEngine]FrooxEngine.PBS_Metallic",
+      "implements": [
+        "IAssetProvider<Material>"
+      ],
+      "members": {
+        "TextureScale": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "AlbedoColor": {
+          "kind": "field",
+          "type": "colorX"
+        },
+        "AlbedoTexture": {
+          "kind": "reference",
+          "target": "IAssetProvider<ITexture2D>"
+        },
+        "EmissiveColor": {
+          "kind": "field",
+          "type": "colorX"
+        },
+        "Metallic": {
+          "kind": "field",
+          "type": "float"
+        },
+        "Smoothness": {
+          "kind": "field",
+          "type": "float"
+        }
+      }
+    },
+    "MeshRenderer": {
+      "encoded": "[FrooxEngine]FrooxEngine.MeshRenderer",
+      "members": {
+        "Mesh": {
+          "kind": "reference",
+          "target": "IAssetProvider<Mesh>"
+        },
+        "Materials": {
+          "kind": "referenceList",
+          "target": "IAssetProvider<Material>"
+        },
+        "ShadowCastMode": {
+          "kind": "field",
+          "type": "ShadowCastMode"
+        },
+        "SortingOrder": {
+          "kind": "field",
+          "type": "int"
+        }
+      }
+    },
+    "BoxCollider": {
+      "encoded": "[FrooxEngine]FrooxEngine.BoxCollider",
+      "version": 1,
+      "members": {
+        "Offset": {
+          "kind": "field",
+          "type": "float3"
+        },
+        "Type": {
+          "kind": "field",
+          "type": "ColliderType"
+        },
+        "Mass": {
+          "kind": "field",
+          "type": "float"
+        },
+        "CharacterCollider": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "IgnoreRaycasts": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "Size": {
+          "kind": "field",
+          "type": "float3"
+        }
+      }
+    },
+    "TouchButton": {
+      "encoded": "[FrooxEngine]FrooxEngine.TouchButton",
+      "implements": [
+        "IButton"
+      ],
+      "members": {
+        "IsPressed": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "AcceptPhysicalTouch": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "Pressed": {
+          "kind": "delegate"
+        },
+        "Label": {
+          "kind": "reference",
+          "target": "IField<string>"
+        }
+      }
+    },
+    "DynamicVariableSpace": {
+      "encoded": "[FrooxEngine]FrooxEngine.DynamicVariableSpace",
+      "complete": true,
+      "members": {
+        "SpaceName": {
+          "kind": "field",
+          "type": "string"
+        },
+        "OnlyDirectBinding": {
+          "kind": "field",
+          "type": "bool"
+        }
+      }
+    },
+    "DynamicValueVariable<T>": {
+      "encoded": "[FrooxEngine]FrooxEngine.DynamicValueVariable",
+      "typeParameters": [
+        "T"
+      ],
+      "complete": true,
+      "members": {
+        "VariableName": {
+          "kind": "field",
+          "type": "string"
+        },
+        "Value": {
+          "kind": "field",
+          "type": "T"
+        },
+        "OverrideOnLink": {
+          "kind": "field",
+          "type": "bool"
+        }
+      }
+    },
+    "DynamicReferenceVariable<T>": {
+      "encoded": "[FrooxEngine]FrooxEngine.DynamicReferenceVariable",
+      "typeParameters": [
+        "T"
+      ],
+      "complete": true,
+      "members": {
+        "VariableName": {
+          "kind": "field",
+          "type": "string"
+        },
+        "Reference": {
+          "kind": "reference",
+          "target": "T"
+        },
+        "OverrideOnLink": {
+          "kind": "field",
+          "type": "bool"
+        }
+      }
+    },
+    "ValueField<T>": {
+      "encoded": "[FrooxEngine]FrooxEngine.ValueField",
+      "typeParameters": [
+        "T"
+      ],
+      "complete": true,
+      "members": {
+        "Value": {
+          "kind": "field",
+          "type": "T"
+        }
+      }
+    },
+    "ValueCopy<T>": {
+      "encoded": "[FrooxEngine]FrooxEngine.ValueCopy",
+      "typeParameters": [
+        "T"
+      ],
+      "complete": true,
+      "members": {
+        "Source": {
+          "kind": "reference",
+          "target": "IField<T>"
+        },
+        "Target": {
+          "kind": "drive",
+          "type": "T"
+        },
+        "WriteBack": {
+          "kind": "field",
+          "type": "bool"
+        }
+      }
+    },
+    "TextureSizeDriver": {
+      "encoded": "[FrooxEngine]FrooxEngine.TextureSizeDriver",
+      "members": {
+        "Size": {
+          "kind": "computed"
+        }
+      }
+    }
+  },
+  "nodes": {
+    "ButtonEvents": {
+      "references": {
+        "Button": "IButton"
+      },
+      "impulseOutputs": [
+        "Pressed",
+        "Pressing",
+        "Released",
+        "HoverEnter",
+        "HoverStay",
+        "HoverLeave"
+      ],
+      "outputs": {
+        "Source": "Component",
+        "GlobalPoint": "float3",
+        "LocalPoint": "float2",
+        "NormalizedPoint": "float2"
+      }
+    },
+    "FireOnTrue": {
+      "inputs": {
+        "Condition": "bool",
+        "OnlyForUser": "User"
+      },
+      "impulseOutputs": [
+        "OnChanged"
+      ],
+      "fires": {
+        "by": "change",
+        "runner": "OnlyForUser"
+      }
+    },
+    "SecondsTimer": {
+      "inputs": {
+        "Interval": "float"
+      },
+      "references": {
+        "UpdatingUser": "User",
+        "SkipIfNull": "bool"
+      },
+      "impulseOutputs": [
+        "OnUpdate"
+      ],
+      "fires": {
+        "by": "update",
+        "runner": "UpdatingUser"
+      }
+    },
+    "If": {
+      "inputs": {
+        "Condition": "bool"
+      },
+      "operations": [
+        "*"
+      ],
+      "impulseOutputs": [
+        "OnTrue",
+        "OnFalse"
+      ]
+    },
+    "StartAsyncTask": {
+      "operations": [
+        "*"
+      ],
+      "impulseOutputs": [
+        "TaskStart",
+        "OnStarted",
+        "OnFailed"
+      ]
+    },
+    "DelayUpdatesOrSecondsFloat": {
+      "inputs": {
+        "Updates": "int",
+        "Duration": "float"
+      },
+      "operations": [
+        "*"
+      ],
+      "impulseOutputs": [
+        "Next",
+        "OnTriggered"
+      ]
+    },
+    "ValueSmoothLerp<T>": {
+      "typeParameters": [
+        "T"
+      ],
+      "inputs": {
+        "Input": "T",
+        "Speed": "float"
+      },
+      "outputs": {
+        "*": "T"
+      }
+    },
+    "HostUser": {
+      "outputs": {
+        "*": "User"
+      }
+    },
+    "GetActiveUserSelf": {
+      "outputs": {
+        "*": "User"
+      }
+    },
+    "Round_Float": {
+      "inputs": {
+        "N": "float"
+      },
+      "outputs": {
+        "*": "float"
+      }
+    },
+    "StoredValue<T>": {
+      "typeParameters": [
+        "T"
+      ],
+      "outputs": {
+        "*": "T"
+      },
+      "variable": true
+    }
+  }
+}

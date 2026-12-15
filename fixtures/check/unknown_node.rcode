@@ -1,0 +1,3 @@
+graph Loose {
+  let user = HostUsr()
+}

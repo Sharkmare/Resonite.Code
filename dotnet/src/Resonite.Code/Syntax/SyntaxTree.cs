@@ -1,0 +1,108 @@
+namespace Resonite.Code.Syntax;
+
+public sealed record CodeFile(IReadOnlyList<ObjectDeclaration> Objects, IReadOnlyList<GraphDeclaration> Graphs, IReadOnlyList<ModuleDeclaration> Modules);
+
+public sealed record TypeName(string Name, IReadOnlyList<TypeName> Arguments, bool Nullable, SourcePosition Position)
+{
+    public string BaseName => Name;
+
+    public override string ToString()
+    {
+        var text = Arguments.Count == 0 ? Name : $"{Name}<{string.Join(", ", Arguments)}>";
+        return Nullable ? text + "?" : text;
+    }
+}
+
+public abstract record SlotItem(SourcePosition Position);
+
+public sealed record ObjectDeclaration(string Name, string? Id, IReadOnlyList<SlotItem> Items, SourcePosition Position);
+
+public sealed record PropertyItem(string Name, Expression Value, SourcePosition Position) : SlotItem(Position);
+
+public sealed record MemberAssignment(string Name, Expression Value, SourcePosition Position);
+
+public sealed record ComponentItem(TypeName Type, string? Id, IReadOnlyList<MemberAssignment> Members, SourcePosition Position) : SlotItem(Position);
+
+public sealed record SlotDeclaration(string Name, string? Id, IReadOnlyList<SlotItem> Items, SourcePosition Position) : SlotItem(Position);
+
+public sealed record SpaceItem(string Name, string? Id, SourcePosition Position) : SlotItem(Position);
+
+public sealed record VariableItem(string Path, TypeName Type, Expression? Value, string? Id, SourcePosition Position) : SlotItem(Position);
+
+public sealed record ExternalItem(string Id, TypeName Type, string Path, IReadOnlyList<MemberAssignment> Where, long? Index, SourcePosition Position) : SlotItem(Position);
+
+public sealed record GraphDeclaration(string Name, string? Id, IReadOnlyList<GraphItem> Items, SourcePosition Position) : SlotItem(Position);
+
+public sealed record ModuleDeclaration(string Name, IReadOnlyList<GraphItem> Items, SourcePosition Position);
+
+public abstract record GraphItem(SourcePosition Position);
+
+public sealed record RunsItem(Expression User, SourcePosition Position) : GraphItem(Position);
+
+// Type is null for an impulse input. DefaultUnwired is the "= unwired" form.
+public sealed record InputItem(string Name, TypeName? Type, Expression? Default, bool DefaultUnwired, SourcePosition Position) : GraphItem(Position)
+{
+    public bool IsImpulse => Type is null;
+}
+
+public sealed record OutputItem(string Name, TypeName? Type, Expression? Value, SourcePosition Position) : GraphItem(Position)
+{
+    public bool IsImpulse => Type is null;
+}
+
+public sealed record LetItem(string Name, Expression Value, SourcePosition Position) : GraphItem(Position);
+
+public sealed record WhenItem(Expression Entry, IReadOnlyList<Step> Steps, SourcePosition Position) : GraphItem(Position);
+
+public sealed record DriveItem(ReferenceExpression Target, Expression Value, SourcePosition Position) : GraphItem(Position);
+
+public abstract record Step(SourcePosition Position);
+
+public sealed record OutputBlock(string Output, IReadOnlyList<Step> Steps, SourcePosition Position);
+
+public sealed record NodeStep(CallExpression Call, string? Via, string? Name, IReadOnlyList<OutputBlock> Outputs, SourcePosition Position) : Step(Position);
+
+public sealed record WriteStep(Expression Target, Expression Value, SourcePosition Position) : Step(Position);
+
+public sealed record IfStep(Expression Condition, IReadOnlyList<Step> Then, IReadOnlyList<Step>? Else, SourcePosition Position) : Step(Position);
+
+public sealed record FireStep(string Name, string? Via, SourcePosition Position) : Step(Position);
+
+public sealed record EmitStep(string Output, SourcePosition Position) : Step(Position);
+
+public abstract record Expression(SourcePosition Position);
+
+public enum LiteralKind
+{
+    Boolean,
+    Integer,
+    Number,
+    String,
+    Null,
+}
+
+// An Integer holds a decimal so every integer type's range can be checked; a Number holds a double.
+public sealed record LiteralExpression(LiteralKind Kind, object? Value, SourcePosition Position) : Expression(Position);
+
+public sealed record NameExpression(string Name, SourcePosition Position) : Expression(Position);
+
+public sealed record ReferenceExpression(string Id, IReadOnlyList<string> Members, SourcePosition Position) : Expression(Position)
+{
+    public override string ToString() => Members.Count == 0 ? "@" + Id : "@" + Id + "." + string.Join(".", Members);
+}
+
+public sealed record VariableExpression(string Path, TypeName? Type, SourcePosition Position) : Expression(Position);
+
+public sealed record Argument(string? Name, Expression Value, SourcePosition Position);
+
+public sealed record CallExpression(TypeName Type, IReadOnlyList<Argument> Arguments, SourcePosition Position) : Expression(Position);
+
+public sealed record MemberExpression(Expression Target, string Member, SourcePosition Position) : Expression(Position);
+
+public sealed record UnaryExpression(string Operator, Expression Operand, SourcePosition Position) : Expression(Position);
+
+public sealed record BinaryExpression(string Operator, Expression Left, Expression Right, SourcePosition Position) : Expression(Position);
+
+public sealed record ConditionalExpression(Expression Condition, Expression WhenTrue, Expression WhenFalse, SourcePosition Position) : Expression(Position);
+
+public sealed record ListExpression(IReadOnlyList<Expression> Items, SourcePosition Position) : Expression(Position);
