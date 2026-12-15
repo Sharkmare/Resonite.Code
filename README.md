@@ -1,3 +1,5 @@
+![Exonite: Resonite.Code](docs/brand/exonite-banner.png)
+
 # Resonite.Code
 
 A text language for Resonite objects: slots, components and their members, dynamic variables, ProtoFlux graphs and reusable graph modules, in one file. This repository holds the language specification, a parser and a checker that holds a file to a catalog of the engine's components and nodes.
