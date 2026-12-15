@@ -91,7 +91,7 @@ The layout takes a graph of nodes and wires (`FluxGraph`). Turning a graph writt
 | `fixtures/check/` | conformance fixtures: a file and the findings the checker must report for it |
 | `examples/` | files that must check clean |
 | `editors/` | syntax highlighting for VS Code, Visual Studio and Sublime Text, from one grammar, and the language server clients of VS Code and Sublime Text |
-| `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed |
+| `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed; `python checks/changelog.py --write` writes CHANGELOG.md |
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is layered, [CONTRIBUTING.md](CONTRIBUTING.md) for how to change the language and [AI_POLICY.md](AI_POLICY.md) for using AI tools.
 

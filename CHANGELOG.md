@@ -1,0 +1,19 @@
+# Changelog
+
+Written from the commit history by `python checks/changelog.py --write`.
+Do not edit it by hand: [CONTRIBUTING.md](CONTRIBUTING.md#changelog) says how a commit changes its line.
+
+## Unreleased
+
+- Member kinds: structures, dictionaries, arrays, keyframes, types and delegates (296cc9d)
+- Expression types: resolve operators to engine nodes, refuse values of the wrong type (bb0154f)
+- ResoniteLink: find a session, push an object, read it back as text (eb82e22)
+- Language server: diagnostics, completion and hover for .rcode (b6c5a77)
+- Catalog generator: write the catalog from a Resonite install (b36214f)
+- README: Exonite banner (a4310b4)
+- Graph layout: a column layout for ProtoFlux, with relays and shared inputs as options (3efa154)
+- README: related repositories (739a092)
+- editors/README: how Sublime and the runner count syntax test assertions (443b8bb)
+- Editor grammar: declaration keywords scoped keyword.declaration, no $1 in scope names (a088d30)
+- Editor support: syntax highlighting for VS Code, Visual Studio and Sublime Text (b5b6ba2)
+- Resonite Code language version 1: specification, .NET parser and checker (c12ba5b)
