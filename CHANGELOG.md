@@ -5,6 +5,11 @@ Do not edit it by hand: [CONTRIBUTING.md](CONTRIBUTING.md#changelog) says how a 
 
 ## Unreleased
 
+- Checker: a type argument the generic refuses names its value or object twin (26a5546)
+- link push and verify refuse an array with values before sending anything (25d0a00)
+- Comments: one-line doc summaries, no wrapped stacks (ff575a7)
+- link verify: push, read back and compare objects and graphs in a running session (83a3a27)
+- FluxGraph: one-line doc comments (b6fdc43)
 - Catalog: nested components keyed by declaring type, global ports and component type constraints (9133f58)
 - Language server: navigation, signature help, quick fixes, outline, folding, type colours (2c88fd9)
 - SyncPlayback members: Animator playback written, pushed and read back (bd2ccb8)
