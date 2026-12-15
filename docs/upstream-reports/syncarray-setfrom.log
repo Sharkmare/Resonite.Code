@@ -1,0 +1,973 @@
+ℹ️17:22:53.740 (FPS: 0):	-981006688
+ℹ️17:22:53.853 (FPS: 0):	Set DPI awareness context result: True
+ℹ️17:22:53.854 (FPS: 0):	EcoQoS (Efficiency Mode) disabled for this process.
+ℹ️17:22:53.857 (FPS: 0):	AppPath: <INSTALL>
+DataPath: <DATA>\Data
+CachePath: <DATA>\Cache
+LocalePath: <INSTALL>\Locale
+ℹ️17:22:53.859 (FPS: 0):	Initializing App: Beta 2026.12.15.39
+Runtime version: 11.0.0
+Platform: Windows
+Architecture: X64
+IsAOT: False
+OS: Microsoft Windows 11 Home
+CPU: 12th Gen Intel(R) Core(TM) i9-12900K (Vendor: Intel)
+GPU: NVIDIA GeForce RTX 3080 Ti (Vendor: Nvidia)
+PhysicalCores: 16
+MemoryBytes: 63,76 GB
+VRAMBytes: 12,00 GB
+XR Device Name: 
+XR Device Model: 
+Max GC Generation: 2, IsLittleEndian: True
+System.Numerics.Vectors HW accelerated: True, Vector<float>.Count: 8Unique Session ID: 4e2d1b03-8856-4f1f-940b-51d39f98028f
+ℹ️17:22:53.861 (FPS: 0):	Root Process ID: 31280
+ℹ️17:22:53.867 (FPS: 0):	Initializing RenderSystem...
+ℹ️17:22:53.873 (FPS: 0):	Starting renderer process
+ℹ️17:22:53.874 (FPS: 0):	Sending start args to bootstrapper: Renderer: <INSTALL>\Renderer\Renderite.Renderer.exe, Args: -QueueName kliKnwez8pDeABPB_L9FyY3JVNrPc0gdGNoKYeKkAgDlTQ32D1Cf861TO+go= -QueueCapacity 8388608
+ℹ️17:22:53.875 (FPS: 0):	Awaiting bootstrapper confirmation...
+ℹ️17:22:53.888 (FPS: 0):	Renderer process started: Renderite.Renderer (18644)
+ℹ️17:22:53.904 (FPS: 0):	Processing startup commands...
+ℹ️17:22:53.905 (FPS: 0):	Scanning locales...
+ℹ️17:22:53.905 (FPS: 0):	Available locales: cs, de, en, en-gb, eo, es, et, fi, fr, hu, is, ja, ko, mn, nl, no, pl, pt-br, ru, sv, th, tok, tr, uk, zh-cn, zh-tw
+ℹ️17:22:53.908 (FPS: 0):	Loading <DATA>\syncarray-vanilla-36d2e0f4\Config.json...
+ℹ️17:22:53.908 (FPS: 0):	Parsing Config file: <DATA>\syncarray-vanilla-36d2e0f4\Config.json
+ℹ️17:22:53.956 (FPS: 0):	Trigger Deadzone: 
+ℹ️17:22:53.957 (FPS: 0):	Flagging dash to never be saved
+ℹ️17:22:53.957 (FPS: 0):	Computing compatibility hash...
+ℹ️17:22:53.958 (FPS: 0):	Engine WebProxy initialization failed.
+ℹ️17:22:53.958 (FPS: 0):	Initializing FrooxEngine...
+ℹ️17:22:53.987 (FPS: 0):	FreeImage Version: 3.18.1
+ℹ️17:22:53.987 (FPS: 0):	BepuPhysics Version: 2.4.0.2-ydm-0.1.7+42f333b01e49414a137ceeb41b1bb19404d7b28d
+ℹ️17:22:53.991 (FPS: 0):	FreeType Version: 2.10.4
+ℹ️17:22:53.991 (FPS: 0):	Opus Version: libopus unknown
+ℹ️17:22:54.008 (FPS: 0):	Supported 3D model formats: meshx, 3d, 3ds, 3mf, ac, ac3d, acc, amf, ase, ask, assbin, b3d, blend, bsp, bvh, cob, csm, dae, dxf, enff, fbx, glb, gltf, hmp, ifc, ifczip, iqm, irr, irrmesh, lwo, lws, lxo, md2, md3, md5anim, md5camera, md5mesh, mdc, mdl, mesh, mesh.xml, mot, ms3d, ndo, nff, obj, off, ogex, pk3, ply, pmx, prj, q3o, q3s, raw, scn, sib, smd, step, stl, stp, ter, uc, vta, x, x3d, x3db, xgl, xml, zae, zgl
+ℹ️17:22:54.008 (FPS: 0):	Supported point cloud formats: pts, las, laz
+ℹ️17:22:54.008 (FPS: 0):	Supported gaussian splat formats: frsplt, ply, spz, sog, glb
+ℹ️17:22:54.012 (FPS: 0):	Supported image formats: bmp, ico, jpg, jfif, jif, jpeg, jpe, jng, koa, iff, lbm, mng, pbm, pcd, pcx, pgm, png, ppm, ras, tga, targa, tif, tiff, wap, wbmp, wbm, psd, psb, cut, xbm, xpm, dds, gif, hdr, g3, sgi, rgb, rgba, bw, exr, j2k, j2c, jp2, pfm, pct, pict, pic, 3fr, arw, bay, bmq, cap, cine, cr2, crw, cs1, dc2, dcr, drf, dsc, dng, erf, fff, ia, iiq, k25, kc2, kdc, mdc, mef, mos, mrw, nef, nrw, orf, pef, ptx, pxn, qtk, raf, raw, rdc, rw2, rwl, rwz, sr2, srf, srw, sti, x3f, webp, jxr, wdp, hdp
+ℹ️17:22:54.012 (FPS: 0):	Supported audio formats: wav, wave, flac, fla, ogg, aiff, aif, aifc
+ℹ️17:22:54.012 (FPS: 0):	Supported video formats: mp4, mpeg, avi, mov, mpg, mkv, flv, webm, mts, 3gp, bik, m2v, m2s, wmv, m3u8, m3u, pls, ogv, m4a, mp3, mpeg3, aac, ac3, aif, aiff, ape, au, it, mka, mod, mp1, mp2, opus, s3m, sid, w64, wma, xm, nsf, nsfe, gbs, vgm, vgz, spc, gym
+ℹ️17:22:54.012 (FPS: 0):	Supported font formats: ttf, otf, ttc, otc, woff
+ℹ️17:22:54.012 (FPS: 0):	Supported document formats: pdf
+ℹ️17:22:54.013 (FPS: 0):	Supported subtitle formats: srt, sub, sub, ssa, ttml, vtt
+ℹ️17:22:54.048 (FPS: 0):	Scanning assemblies
+ℹ️17:22:54.065 (FPS: 0):	Data Model Assembly: Awwdio, Type Count: 1 (total: 79, Compatibility Hash: Hzv2eaXC8iH4+rN2ycyonw==, Type: Core)
+ℹ️17:22:54.065 (FPS: 0):	Data Model Assembly: FrooxEngine.Store, Type Count: 1 (total: 43, Compatibility Hash: K22/sKfODKjKTdTi7M/GnQ==, Type: Core)
+ℹ️17:22:54.065 (FPS: 0):	Data Model Assembly: SkyFrost.Base, Type Count: 4 (total: 226, Compatibility Hash: u6RQJ4KYILRae4JlYc9ppQ==, Type: Core)
+ℹ️17:22:54.065 (FPS: 0):	Data Model Assembly: SkyFrost.Base.Models, Type Count: 4 (total: 208, Compatibility Hash: Xc3r23cJGUbY/hTAfV4LAA==, Type: Core)
+ℹ️17:22:54.066 (FPS: 0):	Data Model Assembly: PhotonDust, Type Count: 25 (total: 178, Compatibility Hash: WiDRSsmN9USg/HovVGnQ2Q==, Type: Core)
+ℹ️17:22:54.066 (FPS: 0):	Data Model Assembly: Renderite.Shared, Type Count: 34 (total: 285, Compatibility Hash: nhXekBC00CeR41StybWTNw==, Type: Core)
+ℹ️17:22:54.067 (FPS: 0):	Data Model Assembly: Elements.Core, Type Count: 68 (total: 463, Compatibility Hash: QbACsBP0FRlENH2A64yixw==, Type: Core)
+ℹ️17:22:54.068 (FPS: 0):	Data Model Assembly: Elements.Assets, Type Count: 87 (total: 691, Compatibility Hash: UYSwaNgS/7tCju7u4WSWfQ==, Type: Core)
+ℹ️17:22:54.108 (FPS: 0):	Data Model Assembly: ProtoFlux.Nodes.FrooxEngine, Type Count: 160 (total: 793, Compatibility Hash: W8IGghZQNdMCntYzEFF9yA==, Type: Core)
+ℹ️17:22:54.202 (FPS: 0):	Data Model Assembly: ProtoFlux.Nodes.Core, Type Count: 10 (total: 2615, Compatibility Hash: 0yjHmp2UnfzxoYPzyTgf1w==, Type: Core)
+ℹ️17:22:54.582 (FPS: 0):	Renderer initialized. Result:
+Renderer: Renderite.Renderer.Unity 2026.12.11.326 (2019.4.19f1) (WindowPtr: 0x330438, ActualOutputDevice: Screen, StereoRenderingMode: MultiPass, MaxTextureSize: 16384, IsGPUTexturePOTByteAligned: True
+Supported texture formats: Alpha8, R8, RGBA32, BGR565, RGBAHalf, RHalf, RGHalf, RGBAFloat, RFloat, RGFloat, BC1, BC2, BC3, BC4, BC5, BC6H, BC7
+ℹ️17:22:54.630 (FPS: 0):	Data Model Assembly: ProtoFluxBindings, Type Count: 6512 (total: 6610, Compatibility Hash: YIUt8mvFG67Seoc6pZAXIg==, Type: Core)
+ℹ️17:22:54.665 (FPS: 0):	Data Model Assembly: FrooxEngine, Type Count: 2735 (total: 9112, Compatibility Hash: EOJ3/fyZQG3uGmcKEn6hGw==, Type: Core)
+ℹ️17:22:54.708 (FPS: 0):	Dependency Assembly: BepuPhysics, TypeCount: 7, (total: 7, Compatibility Hash: 
+ℹ️17:22:54.708 (FPS: 0):	Dependency Assembly: Elements.Quantity, TypeCount: 1, (total: 1, Compatibility Hash: 
+ℹ️17:22:54.708 (FPS: 0):	Dependency Assembly: NYoutubeDL, TypeCount: 1, (total: 1, Compatibility Hash: 
+ℹ️17:22:54.708 (FPS: 0):	Dependency Assembly: POpusCodec, TypeCount: 2, (total: 2, Compatibility Hash: 
+ℹ️17:22:54.708 (FPS: 0):	Dependency Assembly: ProtoFlux.Core, TypeCount: 24, (total: 24, Compatibility Hash: 
+ℹ️17:22:54.708 (FPS: 0):	Dependency Assembly: QRCoder, TypeCount: 2, (total: 1, Compatibility Hash: 
+ℹ️17:22:54.708 (FPS: 0):	Dependency Assembly: SharpPipe, TypeCount: 2, (total: 2, Compatibility Hash: 
+ℹ️17:22:54.708 (FPS: 0):	Dependency Assembly: TwitchLib.Client.Enums, TypeCount: 2, (total: 2, Compatibility Hash: 
+ℹ️17:22:54.830 (FPS: 0):	DUPLICATE: FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Collections.RemoveAt`1, Exiting: FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Collections.RemoveAt`1
+ℹ️17:22:54.830 (FPS: 0):	DUPLICATE: FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Collections.IsEmpty`1, Exiting: FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Collections.IsEmpty`1
+ℹ️17:22:54.830 (FPS: 0):	DUPLICATE: FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Collections.Count`1, Exiting: FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Collections.Count`1
+ℹ️17:22:54.830 (FPS: 0):	DUPLICATE: FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Collections.Clear`1, Exiting: FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Collections.Clear`1
+ℹ️17:22:54.836 (FPS: 0):	Initializing InputInterface...
+ℹ️17:22:54.838 (FPS: 0):	HeadOutputDevice: Screen
+ℹ️17:22:54.840 (FPS: 0):	New setting type registered: FrooxEngine.GeneralControlsSettings
+ℹ️17:22:54.841 (FPS: 0):	New setting type registered: FrooxEngine.GeneralHapticsSettings
+ℹ️17:22:54.841 (FPS: 0):	New setting type registered: FrooxEngine.GeneralVRSettings
+ℹ️17:22:54.841 (FPS: 0):	New setting type registered: FrooxEngine.UserMetricsSettings
+ℹ️17:22:54.844 (FPS: 0):	Initializing LocalDB...
+ℹ️17:22:54.849 (FPS: 0):	Initializing Local Data
+ℹ️17:22:54.849 (FPS: 0):		
+ℹ️17:22:54.853 (FPS: 0):	MachineID: <MACHINE-ID-1>
+ℹ️17:22:54.854 (FPS: 0):	Loading LiteDB database. Version: 1
+ℹ️17:22:54.854 (FPS: 0):		
+ℹ️17:22:54.903 (FPS: 0):	Configuring LiteDB database
+ℹ️17:22:54.903 (FPS: 0):		
+ℹ️17:22:55.157 (FPS: 0):	Processing LocalDB export
+ℹ️17:22:55.157 (FPS: 0):	Initializing WorkProcessor...
+ℹ️17:22:55.158 (FPS: 0):	Initialized WorkProcessor
+ℹ️17:22:55.158 (FPS: 0):	Initializing AudioSystem...
+ℹ️17:22:55.184 (FPS: 0):	New setting type registered: FrooxEngine.AudioInputDeviceSettings
+ℹ️17:22:55.184 (FPS: 0):	New setting type registered: FrooxEngine.AudioOutputDeviceSettings
+ℹ️17:22:55.184 (FPS: 0):	New setting type registered: FrooxEngine.AudioVolumeSettings
+ℹ️17:22:55.184 (FPS: 0):	New setting type registered: FrooxEngine.AudioAccessibilitySettings
+ℹ️17:22:55.185 (FPS: 0):	New setting type registered: FrooxEngine.AudioInputFilteringSettings
+ℹ️17:22:55.185 (FPS: 0):	New setting type registered: FrooxEngine.AudioPerformanceSettings
+ℹ️17:22:55.185 (FPS: 0):	New setting type registered: FrooxEngine.VoiceSettings
+ℹ️17:22:55.185 (FPS: 0):	Initializing CSCore Audio Input Driver
+ℹ️17:22:55.194 (FPS: 0):	DefaultCapture: Mikrofon (Steam Streaming Microphone), ID: <DEVICE-ID-1>
+ℹ️17:22:55.194 (FPS: 0):	DefaultOutput: Lautsprecher (Steam Streaming Speakers), ID: <DEVICE-ID-2>
+ℹ️17:22:55.200 (FPS: 0):	Initialized Audio Input MMDevice Lautsprecher (Steam Streaming Speakers), ID: <DEVICE-ID-2>, Format: ChannelsAvailable: 2|SampleRate: 48000|Bps: 192000|BlockAlign: 4|BitsPerSample: 16|Encoding: Extensible|SubFormat: 00000001-0000-0010-8000-00aa00389b71|ChannelMask: SpeakerFrontLeft, SpeakerFrontRight, Default: True
+ℹ️17:22:55.203 (FPS: 0):	Initialized Audio Input MMDevice Lautsprecher (Voice.ai Audio Cable), ID: <DEVICE-ID-3>, Format: ChannelsAvailable: 2|SampleRate: 48000|Bps: 192000|BlockAlign: 4|BitsPerSample: 16|Encoding: Extensible|SubFormat: 00000001-0000-0010-8000-00aa00389b71|ChannelMask: SpeakerFrontLeft, SpeakerFrontRight, Default: False
+ℹ️17:22:55.203 (FPS: 0):	Initialized Audio Input MMDevice Lautsprecher (Steam Streaming Microphone), ID: <DEVICE-ID-4>, Format: ChannelsAvailable: 2|SampleRate: 48000|Bps: 384000|BlockAlign: 8|BitsPerSample: 32|Encoding: Extensible|SubFormat: 00000001-0000-0010-8000-00aa00389b71|ChannelMask: SpeakerFrontLeft, SpeakerFrontRight, Default: False
+ℹ️17:22:55.203 (FPS: 0):	Initialized Audio Input MMDevice Mikrofonarray (Voice.ai Audio Cable), ID: <DEVICE-ID-5>, Format: ChannelsAvailable: 2|SampleRate: 48000|Bps: 384000|BlockAlign: 8|BitsPerSample: 32|Encoding: Extensible|SubFormat: 00000001-0000-0010-8000-00aa00389b71|ChannelMask: SpeakerFrontLeft, SpeakerFrontRight, Default: False
+ℹ️17:22:55.204 (FPS: 0):	Initialized Audio Input MMDevice Mikrofon (Steam Streaming Microphone), ID: <DEVICE-ID-1>, Format: ChannelsAvailable: 2|SampleRate: 48000|Bps: 384000|BlockAlign: 8|BitsPerSample: 32|Encoding: Extensible|SubFormat: 00000001-0000-0010-8000-00aa00389b71|ChannelMask: SpeakerFrontLeft, SpeakerFrontRight, Default: True
+ℹ️17:22:55.204 (FPS: 0):	Initialized Audio Input MMDevice Mikrofon (Virtual Desktop Audio), ID: <DEVICE-ID-6>, Format: ChannelsAvailable: 1|SampleRate: 48000|Bps: 96000|BlockAlign: 2|BitsPerSample: 16|Encoding: Extensible|SubFormat: 00000001-0000-0010-8000-00aa00389b71|ChannelMask: SpeakerFrontCenter, Default: False
+ℹ️17:22:55.204 (FPS: 0):	Registering system audio loopback capture driver
+ℹ️17:22:55.207 (FPS: 0):	Initializing OVRLipSync. SampleRate: 48000, BufferSize: 1024
+ℹ️17:22:55.246 (FPS: 0):	Initializing GlobalCoroutineManager...
+ℹ️17:22:55.247 (FPS: 0):	Initializing WorldManager...
+ℹ️17:22:55.247 (FPS: 0):	Initializing NetworkManager...
+ℹ️17:22:55.248 (FPS: 0):	New setting type registered: FrooxEngine.RealtimeNetworkingSettings
+ℹ️17:22:55.248 (FPS: 0):	New setting type registered: FrooxEngine.RelaySettings
+ℹ️17:22:55.253 (FPS: 0):	QUIC supported: True
+ℹ️17:22:55.254 (FPS: 0):	Initializing SecurityManager...
+ℹ️17:22:55.255 (FPS: 0):	New setting type registered: FrooxEngine.HostAccessSettings
+ℹ️17:22:55.255 (FPS: 0):	Initializing PlatformInterface...
+ℹ️17:22:55.255 (FPS: 0):		Initializing Windows Platform Interface
+ℹ️17:22:55.256 (FPS: 0):	New setting type registered: FrooxEngine.OperatingSystemSettings
+ℹ️17:22:55.256 (FPS: 0):		Initializing Steam Platform Interface
+❌17:22:55.259 (FPS: 0):	Steam API failed to initialize, Steam API Error Message:Failed to load module 'C:\Program Files (x86)\Steam\steamclient64.dll'
+ℹ️17:22:55.259 (FPS: 0):		Initializing Linux Platform Interface
+ℹ️17:22:55.259 (FPS: 0):		Initializing Discord Platform Interface
+ℹ️17:22:55.261 (FPS: 0):	Discord: Attempting a new connection
+ℹ️17:22:55.262 (FPS: 0):	Discord connector initialized.
+ℹ️17:22:55.262 (FPS: 0):	New setting type registered: FrooxEngine.DiscordIntegrationSettings
+ℹ️17:22:55.262 (FPS: 0):	Supported network protocols: lnl-nat, lnl, quic, tcp
+ℹ️17:22:55.263 (FPS: 0):	Discord: RPC Connection Started
+ℹ️17:22:55.263 (FPS: 0):	Initializing SkyFrost Interface...
+ℹ️17:22:55.263 (FPS: 0):	Computing UID
+ℹ️17:22:55.291 (FPS: 0):	Creating SkyFrost Interface
+ℹ️17:22:55.294 (FPS: 0):	Proxy configuration for SkyFrost not found or failed to initialize.
+ℹ️17:22:55.295 (FPS: 0):	HttpClient AutomaticDecompression: All
+ℹ️17:22:55.296 (FPS: 0):	HttpClient AutomaticDecompression: All
+ℹ️17:22:55.303 (FPS: 0):	New setting type registered: FrooxEngine.MessagingPrivacySettings
+ℹ️17:22:55.303 (FPS: 0):	New setting type registered: FrooxEngine.OnlineStatusSettings
+ℹ️17:22:55.304 (FPS: 0):	Initializing EngineSkyFrostInterface
+ℹ️17:22:55.304 (FPS: 0):	EngineSkyFrostInterface Initialized
+ℹ️17:22:55.305 (FPS: 0):	Initializing AssetManager...
+ℹ️17:22:55.306 (FPS: 0):	New setting type registered: FrooxEngine.AssetGatherSettings
+ℹ️17:22:55.317 (FPS: 0):	New setting type registered: FrooxEngine.TextureQualitySettings
+ℹ️17:22:55.317 (FPS: 0):	Initializing RecordManager...
+ℹ️17:22:55.318 (FPS: 0):	Initializing SessionAnnouncer...
+ℹ️17:22:55.337 (FPS: 0):	Initializing Input Drivers...
+ℹ️17:22:55.343 (FPS: 0):	New setting type registered: FrooxEngine.LeapMotionSettings
+ℹ️17:22:55.347 (FPS: 0):	Initializing bHaptics...
+ℹ️17:22:55.347 (FPS: 0):	Finalizing initialization
+ℹ️17:22:55.348 (FPS: 0):	New setting type registered: FrooxEngine.PostProcessingSettings
+ℹ️17:22:55.348 (FPS: 0):	New setting type registered: FrooxEngine.RenderingQualitySettings
+ℹ️17:22:55.348 (FPS: 0):	New setting type registered: FrooxEngine.ResolutionSettings
+ℹ️17:22:55.348 (FPS: 0):	New setting type registered: FrooxEngine.DesktopRenderSettings
+ℹ️17:22:55.348 (FPS: 0):	New setting type registered: FrooxEngine.GaussianSplatQualitySettings
+ℹ️17:22:55.348 (FPS: 0):	New setting type registered: FrooxEngine.RendererDecouplingSettings
+ℹ️17:22:55.348 (FPS: 0):	Starting search for GigglePucks
+ℹ️17:22:55.349 (FPS: 0):	FrooxEngine Initialization Finished
+ℹ️17:22:55.349 (FPS: 0):	Engine Ready!
+ℹ️17:22:55.349 (FPS: 0):	Engine Ready
+ℹ️17:22:55.349 (FPS: 0):	FrooxEngine Initialized in 1492,8760000000002 ms
+ℹ️17:22:55.354 (FPS: 0):	Windows input injector initialized
+ℹ️17:22:55.360 (FPS: 0):	New setting type registered: FrooxEngine.DebugSettings
+ℹ️17:22:56.032 (FPS: 0):	Starting running world: 
+ℹ️17:22:56.038 (FPS: 0):	Updated: 01.01.0001 00:00:00 -> 15.12.2026 16:22:55
+ℹ️17:22:56.038 (FPS: 0):	Updated: False -> True
+ℹ️17:22:56.039 (FPS: 0):	Updated: 0 -> 5
+ℹ️17:22:56.040 (FPS: 0):	Updated:  -> <HOST>
+ℹ️17:22:56.040 (FPS: 0):	Updated:  -> <MACHINE-ID-1>
+ℹ️17:22:56.051 (FPS: 0):	Display detected: Display 0 (0x0), Resolution: [1920; 1080], Rate: -1,00 Hz, Orientation: Default, DPI: [92,0; 91,0],  Offset: [0; 0], Primary: True
+ℹ️17:22:56.143 (FPS: 0):	Running default bootstrap
+ℹ️17:22:56.143 (FPS: 0):	BOOTSTRAP: Running userspace bootstrap
+ℹ️17:22:56.145 (FPS: 0):	BOOTSTRAP: Processing launch arguments
+ℹ️17:22:56.145 (FPS: 0):	BOOTSTRAP: Checking auto-login
+ℹ️17:22:56.147 (FPS: 0):	New setting type registered: FrooxEngine.CustomizationSettings
+ℹ️17:22:56.206 (FPS: 0):	New setting type registered: FrooxEngine.UserRestrictionsSettings
+ℹ️17:22:56.212 (FPS: 0):	User Joined Userspace. Username: <HOST>, UserID: , AllocID: 0, AllocIDstart: 1,  MachineID: <MACHINE-ID-1>
+ℹ️17:22:56.221 (FPS: 0):	New setting type registered: FrooxEngine.MediaPrivacySettings
+ℹ️17:22:56.265 (FPS: 1664):	BOOTSTRAP: Setting up settings
+ℹ️17:22:56.267 (FPS: 1664):	Loading local settings
+ℹ️17:22:56.279 (FPS: 1664):	Loading from URI: local://<MACHINE-ID-1>/DB-hARblu3mofuh8E5FCFg.lz4bson
+ℹ️17:22:56.295 (FPS: 1664):	Loading object from record: 
+ℹ️17:22:56.296 (FPS: 1664):	Source record: 
+ℹ️17:22:56.297 (FPS: 1664):	FeatureFlag: ColorManagement = 0
+ℹ️17:22:56.297 (FPS: 1664):	FeatureFlag: ResetGUID = 0
+ℹ️17:22:56.297 (FPS: 1664):	FeatureFlag: ProtoFlux = 0
+ℹ️17:22:56.297 (FPS: 1664):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:22:56.297 (FPS: 1664):	FeatureFlag: TypeManagement = 0
+ℹ️17:22:56.297 (FPS: 1664):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:22:56.297 (FPS: 1664):	FeatureFlag: PhotonDust = 0
+ℹ️17:22:56.297 (FPS: 1664):	FeatureFlag: Awwdio = 0
+ℹ️17:22:56.297 (FPS: 1664):	FeatureFlag: NetCore = 0
+ℹ️17:22:56.297 (FPS: 1664):	FeatureFlag: RESONITE_LINK = 0
+⚠️17:22:56.301 (FPS: 1664):	Assembly ResoniteModLoader is not a data model assembly for this world, cannot decode type: ResoniteModLoader.ModSettings
+⚠️17:22:56.301 (FPS: 1664):	Failed to decode type: [ResoniteModLoader]ResoniteModLoader.ModSettings
+⚠️17:22:56.301 (FPS: 1664):	Assembly ResoniteModLoader is not a data model assembly for this world, cannot decode type: ResoniteModLoader.ModLoaderSettings
+⚠️17:22:56.301 (FPS: 1664):	Failed to decode type: [ResoniteModLoader]ResoniteModLoader.ModLoaderSettings
+ℹ️17:22:56.379 (FPS: 1664):	bHaptics detected - Head: False, Vest: False (Front: False, Back: False), LeftForearm: False, RightForearm: False, LeftFoot: False, RightFoot: False
+⚠️17:22:57.156 (FPS: 1664):	Unsupported worker type, couldn't load: Type: , Typename: [ResoniteModLoader]ResoniteModLoader.ModSettings, LegacyTypes: False
+⚠️17:22:57.156 (FPS: 1664):	Unsupported worker type, couldn't load: Type: , Typename: [ResoniteModLoader]ResoniteModLoader.ModLoaderSettings, LegacyTypes: False
+ℹ️17:22:57.298 (FPS: 1664):	New setting type registered: FrooxEngine.LocomotionSettings
+ℹ️17:22:57.305 (FPS: 1805):	Created setting switch source: DeviceIDSettingSwitchSource
+ℹ️17:22:57.307 (FPS: 1805):	Created setting switch source: VR_ActiveSetttingSwitchSource
+ℹ️17:22:57.310 (FPS: 1805):	Awwdio configuration. SimulationFrameSize: 256, OutputBufferSize: Medium4xBuffer MaxVoices: 64
+ℹ️17:22:57.311 (FPS: 1805):	VoiceSettings OnActivated. LastActivatedUserId: , Current: M-<MACHINE-ID-1>, MutePersistence: StartUnmuted
+ℹ️17:22:57.312 (FPS: 1805):	New setting type registered: FrooxEngine.LocaleSettings
+ℹ️17:22:57.314 (FPS: 1805):	New setting type registered: FrooxEngine.VideoStreamingServicesSettings
+ℹ️17:22:57.314 (FPS: 1805):	New setting type registered: FrooxEngine.NamePlateSettings
+ℹ️17:22:57.314 (FPS: 1805):	New setting type registered: FrooxEngine.MovementSettings
+ℹ️17:22:57.314 (FPS: 1805):	New setting type registered: FrooxEngine.LegacyFeatureSettings
+ℹ️17:22:57.314 (FPS: 1805):	New setting type registered: FrooxEngine.LaserSettings
+ℹ️17:22:57.314 (FPS: 1805):	New setting type registered: FrooxEngine.GrabbingSettings
+ℹ️17:22:57.314 (FPS: 1805):	New setting type registered: FrooxEngine.FavoritesSettings
+ℹ️17:22:57.314 (FPS: 1805):	New setting type registered: FrooxEngine.EditSettings
+ℹ️17:22:57.314 (FPS: 1805):	New setting type registered: FrooxEngine.EarmuffSettings
+ℹ️17:22:57.315 (FPS: 1805):	New setting type registered: FrooxEngine.DashSettings
+ℹ️17:22:57.315 (FPS: 1805):	New setting type registered: FrooxEngine.NotificationSettings
+ℹ️17:22:57.315 (FPS: 1805):	New setting type registered: FrooxEngine.FacetAnchorsSettings
+ℹ️17:22:57.315 (FPS: 1805):	New setting type registered: FrooxEngine.TrackingSmoothingSettings
+ℹ️17:22:57.315 (FPS: 1805):	New setting type registered: FrooxEngine.DesktopViewSettings
+ℹ️17:22:57.315 (FPS: 1805):	New setting type registered: FrooxEngine.FullBodyTrackingSettings
+ℹ️17:22:57.315 (FPS: 1805):	New setting type registered: FrooxEngine.PhotoCaptureSettings
+ℹ️17:22:57.315 (FPS: 1805):	New setting type registered: FrooxEngine.InteractiveCameraAudioSettings
+ℹ️17:22:57.315 (FPS: 1805):	New setting type registered: FrooxEngine.MouseSettings
+ℹ️17:22:57.316 (FPS: 1805):	New setting type registered: FrooxEngine.KeyboardLookSettings
+ℹ️17:22:57.330 (FPS: 1805):	Starting audio device: Lautsprecher (Steam Streaming Speakers) (Context: Default Output)
+Device format: ChannelsAvailable: 2|SampleRate: 48000|Bps: 192000|BlockAlign: 4|BitsPerSample: 16|Encoding: Extensible|SubFormat: 00000001-0000-0010-8000-00aa00389b71|ChannelMask: SpeakerFrontLeft, SpeakerFrontRight
+Target format: ChannelsAvailable: 2|SampleRate: 48000|Bps: 384000|BlockAlign: 8|BitsPerSample: 32|Encoding: IeeeFloat
+ActualFormat: ChannelsAvailable: 2|SampleRate: 48000|Bps: 384000|BlockAlign: 8|BitsPerSample: 32|Encoding: IeeeFloat
+ℹ️17:22:57.332 (FPS: 1805):	New setting type registered: FrooxEngine.CursorSettings
+ℹ️17:22:57.334 (FPS: 1805):	Updated latency: 85, Refresh: 5
+ℹ️17:22:57.365 (FPS: 1805):	Starting audio device: Lautsprecher (Steam Streaming Speakers) (Context: Default Output)
+Device format: ChannelsAvailable: 2|SampleRate: 48000|Bps: 192000|BlockAlign: 4|BitsPerSample: 16|Encoding: Extensible|SubFormat: 00000001-0000-0010-8000-00aa00389b71|ChannelMask: SpeakerFrontLeft, SpeakerFrontRight
+Target format: ChannelsAvailable: 2|SampleRate: 48000|Bps: 384000|BlockAlign: 8|BitsPerSample: 32|Encoding: IeeeFloat
+ActualFormat: ChannelsAvailable: 2|SampleRate: 48000|Bps: 384000|BlockAlign: 8|BitsPerSample: 32|Encoding: IeeeFloat
+ℹ️17:22:57.366 (FPS: 1805):	Awwdio configuration. SimulationFrameSize: 256, OutputBufferSize: Medium4xBuffer MaxVoices: 64
+ℹ️17:22:57.501 (FPS: 1470):	Local settings loaded
+ℹ️17:22:57.662 (FPS: 1470):	BOOTSTRAP: Setting up core UI
+ℹ️17:22:58.843 (FPS: 1470):	User <HOST> Role: , HasFingerTracking: True, HasEyeTracking: False, HasLipTracking: False
+ℹ️17:22:59.779 (FPS: 1470):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Left
+ℹ️17:22:59.779 (FPS: 1470):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Right
+ℹ️17:22:59.779 (FPS: 1470):	Has LeftTool: True, Has RightTool: True
+ℹ️17:23:00.587 (FPS: 1470):	BOOTSTRAP: Loading local home
+ℹ️17:23:00.588 (FPS: 1470):	Fetching home world record: resrec:///M-<MACHINE-ID-1>/R-Home
+ℹ️17:23:00.596 (FPS: 1470):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/Keyboard
+ℹ️17:23:00.597 (FPS: 1470):	Loading object from record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:00.597 (FPS: 1470):	Source record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:00.597 (FPS: 1470):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:00.597 (FPS: 1470):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:00.597 (FPS: 1470):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:00.597 (FPS: 1470):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:00.597 (FPS: 1470):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:00.597 (FPS: 1470):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:00.597 (FPS: 1470):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:00.597 (FPS: 1470):	FeatureFlag: Awwdio = 0
+ℹ️17:23:00.854 (FPS: 1470):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Left
+ℹ️17:23:00.855 (FPS: 1470):	Loading object from record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:00.855 (FPS: 1470):	Source record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:00.855 (FPS: 1470):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:00.855 (FPS: 1470):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:00.855 (FPS: 1470):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:00.855 (FPS: 1470):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:00.855 (FPS: 1470):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:00.855 (FPS: 1470):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:00.855 (FPS: 1470):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:00.855 (FPS: 1470):	FeatureFlag: Awwdio = 0
+ℹ️17:23:00.862 (FPS: 1470):	Home world record result: OK
+ℹ️17:23:00.862 (FPS: 1470):	Loading object from record: Record G-Resonite:R-823c5fba-ded1-474d-b22a-2652a7aabb81, Name: Keyboard, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///4931534dfd718d4ce7333ba1fdae5309746274293c9147de083bb46bb26e28a2.brson, Deleted: False
+ℹ️17:23:00.862 (FPS: 1470):	Source record: Record G-Resonite:R-823c5fba-ded1-474d-b22a-2652a7aabb81, Name: Keyboard, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///4931534dfd718d4ce7333ba1fdae5309746274293c9147de083bb46bb26e28a2.brson, Deleted: False
+ℹ️17:23:00.862 (FPS: 1470):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:00.862 (FPS: 1470):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:00.862 (FPS: 1470):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:00.862 (FPS: 1470):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:00.862 (FPS: 1470):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:00.862 (FPS: 1470):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:00.862 (FPS: 1470):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:01.054 (FPS: 1470):	Loading object from record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:01.054 (FPS: 1470):	Source record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:01.054 (FPS: 1470):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:01.054 (FPS: 1470):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:01.054 (FPS: 1470):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:01.054 (FPS: 1470):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:01.054 (FPS: 1470):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:01.054 (FPS: 1470):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:01.054 (FPS: 1470):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:01.054 (FPS: 1470):	FeatureFlag: Awwdio = 0
+ℹ️17:23:01.058 (FPS: 1470):	Loading home world from asset: local://<MACHINE-ID-1>/sDWiAUchx3G9BFchYa6mYw.lz4bson
+ℹ️17:23:01.060 (FPS: 1470):	Opening world. URI's: local://<MACHINE-ID-1>/sDWiAUchx3G9BFchYa6mYw.lz4bson
+ℹ️17:23:01.063 (FPS: 1470):	Requesting gather for: local://<MACHINE-ID-1>/sDWiAUchx3G9BFchYa6mYw.lz4bson
+ℹ️17:23:01.063 (FPS: 1470):	Got asset at path: <DATA>/Data/Assets/sDWiAUchx3G9BFchYa6mYw.lz4bson, loading world
+ℹ️17:23:01.064 (FPS: 1470):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/WorldLoadingIndicator
+ℹ️17:23:01.180 (FPS: 1470):	Updated:  -> Userspace
+ℹ️17:23:01.408 (FPS: 13):	NetworkInitStart
+ℹ️17:23:01.418 (FPS: 13):	LNL Listener for World  (Handle: 2. Focus: Background, State: Initializing, InitState: InitializingNetwork, FailState: None, FailReason: , IsDestroyed: False, IsAuthority: True, SyncTick: 1, StateVersion: 1, Time: 0, TimeSinceLastUpdate: 0,015110001, running on 0.0.0.0, port 63124
+ℹ️17:23:01.431 (FPS: 13):	LNL Listener for World  (Handle: 2. Focus: Background, State: Initializing, InitState: InitializingNetwork, FailState: None, FailReason: , IsDestroyed: False, IsAuthority: True, SyncTick: 1, StateVersion: 1, Time: 0, TimeSinceLastUpdate: 0,0278204, running on <IP-1>, port 63125
+ℹ️17:23:01.431 (FPS: 13):	LNL Listener for World  (Handle: 2. Focus: Background, State: Initializing, InitState: InitializingNetwork, FailState: None, FailReason: , IsDestroyed: False, IsAuthority: True, SyncTick: 1, StateVersion: 1, Time: 0, TimeSinceLastUpdate: 0,0280741, running on <IP-2>, port 63126
+ℹ️17:23:01.508 (FPS: 13):	Starting running world: 
+ℹ️17:23:01.509 (FPS: 13):	Loading object from record: Record G-Resonite:R-b3c95a4a-a0ba-4820-a61b-ec34b0ae5969, Name: WorldLoadingIndicator, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-3>, AssetURI: resdb:///6c4adab1f3a16562788eeae41191b65799207e6b5004cef25c6cc7ae27284c8d.brson, Deleted: False
+ℹ️17:23:01.509 (FPS: 13):	Source record: Record G-Resonite:R-b3c95a4a-a0ba-4820-a61b-ec34b0ae5969, Name: WorldLoadingIndicator, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-3>, AssetURI: resdb:///6c4adab1f3a16562788eeae41191b65799207e6b5004cef25c6cc7ae27284c8d.brson, Deleted: False
+ℹ️17:23:01.509 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:01.509 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:01.509 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:01.509 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:01.509 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:01.509 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:01.509 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:01.509 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:01.509 (FPS: 13):	FeatureFlag: NetCore = 0
+ℹ️17:23:01.731 (FPS: 13):	Running refresh on: OwnerId: M-<MACHINE-ID-1>, Path: G-Resonite.Userspace.RadiantDash.Offset
+ℹ️17:23:01.731 (FPS: 13):	Running refresh on: OwnerId: M-<MACHINE-ID-1>, Path: G-Resonite.Userspace.RadiantDash.Scale
+ℹ️17:23:01.731 (FPS: 13):	Running refresh on: OwnerId: M-<MACHINE-ID-1>, Path: G-Resonite.Userspace.RadiantDash.Freeform
+ℹ️17:23:01.799 (FPS: 13):	Updated: 01.01.0001 00:00:00 -> 15.12.2026 16:23:01
+ℹ️17:23:01.799 (FPS: 13):	Updated:  -> S-01a27a83-b41d-7e3e-8d3d-f6998b4053d8
+ℹ️17:23:01.799 (FPS: 13):	Updated: False -> True
+ℹ️17:23:01.799 (FPS: 13):	Updated: 0 -> 5
+ℹ️17:23:01.799 (FPS: 13):	Updated:  -> <HOST>
+ℹ️17:23:01.799 (FPS: 13):	Updated:  -> <MACHINE-ID-1>
+ℹ️17:23:01.948 (FPS: 13):	Source record: Record M-<MACHINE-ID-1>:R-Home, Name: Local, Path: 
+ℹ️17:23:01.949 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:01.949 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:01.949 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:01.949 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:01.949 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:01.949 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:01.949 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:01.949 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:01.949 (FPS: 13):	FeatureFlag: NetCore = 0
+ℹ️17:23:01.949 (FPS: 13):	FeatureFlag: RESONITE_LINK = 0
+ℹ️17:23:02.387 (FPS: 13):	Unresolved count: 28, Processed in: 00:00:00.0011678
+ℹ️17:23:02.389 (FPS: 13):	World Local Loaded in: 00:00:00.4407247
+ℹ️17:23:02.393 (FPS: 13):	User Joined Local. Username: <HOST>, UserID: , AllocID: 0, AllocIDstart: 1,  MachineID: <MACHINE-ID-1>
+ℹ️17:23:02.393 (FPS: 13):	User Spawn Local. Username: <HOST>, UserID: , MachineID: <MACHINE-ID-1>
+ℹ️17:23:02.394 (FPS: 13):	Spawning User <HOST> (ID2E00)
+ℹ️17:23:02.407 (FPS: 13):	User <HOST> Role: Admin, HasFingerTracking: True, HasEyeTracking: False, HasLipTracking: False
+ℹ️17:23:02.461 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/ViewVisual
+ℹ️17:23:02.461 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Headset
+ℹ️17:23:02.461 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Left
+ℹ️17:23:02.461 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Right
+ℹ️17:23:02.663 (FPS: 13):	New setting type registered: FrooxEngine.VideoCaptureSettings
+ℹ️17:23:02.667 (FPS: 13):	Loading object from record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:02.667 (FPS: 13):	Source record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:02.667 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:02.667 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:02.667 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:02.667 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:02.667 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:02.667 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:02.667 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:02.667 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:02.672 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/ViewVisual
+ℹ️17:23:02.672 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Headset
+ℹ️17:23:02.672 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Right
+ℹ️17:23:02.673 (FPS: 13):	Loading object from record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:02.673 (FPS: 13):	Source record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:02.673 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:02.673 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:02.673 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:02.673 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:02.673 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:02.673 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:02.673 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:02.673 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:02.716 (FPS: 13):	Loading object from record: Record G-Resonite:R-8a2f06cc-6dcc-43cf-9fd5-44736f1282e2, Name: ViewVisual, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///baa3af2af46e6719526d230bb860474cb311afbe0a687bfd8c7d4b4d0570615e.brson, Deleted: False
+ℹ️17:23:02.716 (FPS: 13):	Source record: Record G-Resonite:R-8a2f06cc-6dcc-43cf-9fd5-44736f1282e2, Name: ViewVisual, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///baa3af2af46e6719526d230bb860474cb311afbe0a687bfd8c7d4b4d0570615e.brson, Deleted: False
+ℹ️17:23:02.716 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:02.716 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:02.716 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:02.716 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:02.716 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:02.716 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:02.716 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:02.716 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:02.826 (FPS: 13):	Loading object from record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:02.826 (FPS: 13):	Source record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:02.826 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:02.826 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:02.826 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:02.826 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:02.826 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:02.826 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:02.826 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:02.826 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:02.946 (FPS: 13):	Refreshing audio devices due to a change
+ℹ️17:23:02.949 (FPS: 13):	DefaultCapture: Mikrofon (Steam Streaming Microphone), ID: <DEVICE-ID-1>
+ℹ️17:23:02.949 (FPS: 13):	DefaultOutput: Lautsprecher (Steam Streaming Speakers), ID: <DEVICE-ID-2>
+ℹ️17:23:02.966 (FPS: 13):	PreserveWithAssets: FrooxEngine.AtlasInfo
+ℹ️17:23:03.001 (FPS: 13):	Loading object from record: Record G-Resonite:R-8a2f06cc-6dcc-43cf-9fd5-44736f1282e2, Name: ViewVisual, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///baa3af2af46e6719526d230bb860474cb311afbe0a687bfd8c7d4b4d0570615e.brson, Deleted: False
+ℹ️17:23:03.001 (FPS: 13):	Source record: Record G-Resonite:R-8a2f06cc-6dcc-43cf-9fd5-44736f1282e2, Name: ViewVisual, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///baa3af2af46e6719526d230bb860474cb311afbe0a687bfd8c7d4b4d0570615e.brson, Deleted: False
+ℹ️17:23:03.001 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:03.001 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:03.001 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:03.001 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:03.001 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:03.001 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:03.001 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:03.001 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:03.007 (FPS: 13):	Loading object from record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:03.007 (FPS: 13):	Source record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:03.007 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:03.007 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:03.007 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:03.007 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:03.007 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:03.007 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:03.007 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:03.007 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:03.011 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Headset
+ℹ️17:23:03.011 (FPS: 13):	Loading object from record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:03.011 (FPS: 13):	Source record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:03.011 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:03.011 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:03.011 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:03.011 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:03.011 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:03.011 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:03.011 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:03.011 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:03.035 (FPS: 13):	Loading object from record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:03.035 (FPS: 13):	Source record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:03.035 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:03.035 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:03.035 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:03.035 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:03.035 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:03.035 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:03.035 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:03.035 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:03.246 (FPS: 13):	Instantiating new setting component: FrooxEngine.VideoCaptureSettings
+ℹ️17:23:04.743 (FPS: 13):	Found appropriate Machine home, loading and running it.
+ℹ️17:23:04.743 (FPS: 13):	BOOTSTRAP: Checking tutorial start. Force: False, Skip: True
+ℹ️17:23:04.907 (FPS: 13):	BOOTSTRAP: Running automatic login
+ℹ️17:23:05.073 (FPS: 13):	Instrumenting facet anchors with components. Waiting for all workspaces to load...
+ℹ️17:23:05.075 (FPS: 13):	BroadcastKey changed: <USER-ID-2>:01a27a83-c273-7a78-8545-68228df73454
+ℹ️17:23:05.076 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Userspace.RadiantDash.Offset
+ℹ️17:23:05.076 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Userspace.RadiantDash.Scale
+ℹ️17:23:05.076 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Userspace.RadiantDash.Freeform
+ℹ️17:23:05.077 (FPS: 13):	Loading Private/RadiantDash/Screens for <USER-ID-2>
+ℹ️17:23:05.078 (FPS: 13):	Loading Private/RadiantDash/TopBar for <USER-ID-2>
+ℹ️17:23:05.078 (FPS: 13):	Loading Private/FacetAnchors/LeftHandTop/Default for <USER-ID-2>
+ℹ️17:23:05.078 (FPS: 13):	Loading Private/FacetAnchors/LeftHandBottom/Default for <USER-ID-2>
+ℹ️17:23:05.078 (FPS: 13):	Loading Private/FacetAnchors/RightHandTop/Default for <USER-ID-2>
+ℹ️17:23:05.078 (FPS: 13):	Loading Private/FacetAnchors/RightHandBottom/Default for <USER-ID-2>
+ℹ️17:23:05.078 (FPS: 13):	Loading Private/FacetAnchors/LeftForearmTop/Default for <USER-ID-2>
+ℹ️17:23:05.078 (FPS: 13):	Loading Private/FacetAnchors/LeftForearmBottom/Default for <USER-ID-2>
+ℹ️17:23:05.078 (FPS: 13):	Loading Private/FacetAnchors/RightForearmTop/Default for <USER-ID-2>
+ℹ️17:23:05.078 (FPS: 13):	Loading Private/FacetAnchors/RightForearmBottom/Default for <USER-ID-2>
+ℹ️17:23:05.078 (FPS: 13):	Loading Private/FacetAnchors/ViewFront/Default for <USER-ID-2>
+ℹ️17:23:05.078 (FPS: 13):	Loading Private/FacetAnchors/ViewBottom/Default for <USER-ID-2>
+ℹ️17:23:05.090 (FPS: 13):	BroadcastKey changed: <USER-ID-2>:01a27a83-c282-71e1-b29d-59728c71f17d
+ℹ️17:23:05.092 (FPS: 13):	Updated:  -> <USER-ID-2>
+ℹ️17:23:05.092 (FPS: 13):	Updated:  -> Local
+ℹ️17:23:05.255 (FPS: 13):	Initializing SignalR: UserLogin: <USER-ID-2>
+ℹ️17:23:05.282 (FPS: 13):	Setting user agent to Resonite/2026.12.15.39
+ℹ️17:23:05.287 (FPS: 13):	Connecting to SignalR (UserLogin: <USER-ID-2>)...
+ℹ️17:23:05.306 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/RadiantDash/Screens: Record <USER-ID-2>:R-01a11f0c-e8a3-7aef-913f-8c31490a7a74, Name: Screens, Path: Workspaces\Private\RadiantDash
+ℹ️17:23:05.312 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/FacetAnchors/RightHandBottom/Default: 
+ℹ️17:23:05.312 (FPS: 13):	Workspace Private/FacetAnchors/RightHandBottom/Default for <USER-ID-2> failed to load due to HTTP Code: NotFound, Message: 
+ℹ️17:23:05.431 (FPS: 13):	Workspace Private/FacetAnchors/RightHandBottom/Default initialized to default state. Reason: HTTP Record Retrieval.
+ℹ️17:23:05.431 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/FacetAnchors/LeftHandTop/Default: 
+ℹ️17:23:05.431 (FPS: 13):	Workspace Private/FacetAnchors/LeftHandTop/Default for <USER-ID-2> failed to load due to HTTP Code: NotFound, Message: 
+ℹ️17:23:05.432 (FPS: 13):	Workspace Private/FacetAnchors/LeftHandTop/Default initialized to default state. Reason: HTTP Record Retrieval.
+ℹ️17:23:05.432 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/FacetAnchors/RightHandTop/Default: 
+ℹ️17:23:05.432 (FPS: 13):	Workspace Private/FacetAnchors/RightHandTop/Default for <USER-ID-2> failed to load due to HTTP Code: NotFound, Message: 
+ℹ️17:23:05.432 (FPS: 13):	Workspace Private/FacetAnchors/RightHandTop/Default initialized to default state. Reason: HTTP Record Retrieval.
+ℹ️17:23:05.432 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/FacetAnchors/ViewBottom/Default: 
+ℹ️17:23:05.432 (FPS: 13):	Workspace Private/FacetAnchors/ViewBottom/Default for <USER-ID-2> failed to load due to HTTP Code: NotFound, Message: 
+ℹ️17:23:05.433 (FPS: 13):	Workspace Private/FacetAnchors/ViewBottom/Default initialized to default state. Reason: HTTP Record Retrieval.
+ℹ️17:23:05.433 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/FacetAnchors/LeftHandBottom/Default: 
+ℹ️17:23:05.433 (FPS: 13):	Workspace Private/FacetAnchors/LeftHandBottom/Default for <USER-ID-2> failed to load due to HTTP Code: NotFound, Message: 
+ℹ️17:23:05.433 (FPS: 13):	Workspace Private/FacetAnchors/LeftHandBottom/Default initialized to default state. Reason: HTTP Record Retrieval.
+ℹ️17:23:05.433 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/FacetAnchors/LeftForearmTop/Default: 
+ℹ️17:23:05.433 (FPS: 13):	Workspace Private/FacetAnchors/LeftForearmTop/Default for <USER-ID-2> failed to load due to HTTP Code: NotFound, Message: 
+ℹ️17:23:05.433 (FPS: 13):	Workspace Private/FacetAnchors/LeftForearmTop/Default initialized to default state. Reason: HTTP Record Retrieval.
+ℹ️17:23:05.433 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/FacetAnchors/LeftForearmBottom/Default: 
+ℹ️17:23:05.433 (FPS: 13):	Workspace Private/FacetAnchors/LeftForearmBottom/Default for <USER-ID-2> failed to load due to HTTP Code: NotFound, Message: 
+ℹ️17:23:05.434 (FPS: 13):	Workspace Private/FacetAnchors/LeftForearmBottom/Default initialized to default state. Reason: HTTP Record Retrieval.
+ℹ️17:23:05.434 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/FacetAnchors/RightForearmTop/Default: 
+ℹ️17:23:05.434 (FPS: 13):	Workspace Private/FacetAnchors/RightForearmTop/Default for <USER-ID-2> failed to load due to HTTP Code: NotFound, Message: 
+ℹ️17:23:05.434 (FPS: 13):	Workspace Private/FacetAnchors/RightForearmTop/Default initialized to default state. Reason: HTTP Record Retrieval.
+ℹ️17:23:05.434 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/FacetAnchors/ViewFront/Default: 
+ℹ️17:23:05.434 (FPS: 13):	Workspace Private/FacetAnchors/ViewFront/Default for <USER-ID-2> failed to load due to HTTP Code: NotFound, Message: 
+ℹ️17:23:05.434 (FPS: 13):	Workspace Private/FacetAnchors/ViewFront/Default initialized to default state. Reason: HTTP Record Retrieval.
+ℹ️17:23:05.435 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/FacetAnchors/RightForearmBottom/Default: 
+ℹ️17:23:05.435 (FPS: 13):	Workspace Private/FacetAnchors/RightForearmBottom/Default for <USER-ID-2> failed to load due to HTTP Code: NotFound, Message: 
+ℹ️17:23:05.435 (FPS: 13):	Workspace Private/FacetAnchors/RightForearmBottom/Default initialized to default state. Reason: HTTP Record Retrieval.
+ℹ️17:23:05.435 (FPS: 13):	Fetched record at path resrec:///<USER-ID-2>/Workspaces/Private/RadiantDash/TopBar: Record <USER-ID-2>:R-01a19459-3e0a-7f8a-b6eb-9672da8ccc17, Name: TopBar, Path: Workspaces\Private\RadiantDash
+ℹ️17:23:05.436 (FPS: 13):	Loading from record: Record <USER-ID-2>:R-01a11f0c-e8a3-7aef-913f-8c31490a7a74, Name: Screens, Path: Workspaces\Private\RadiantDash
+ℹ️17:23:05.436 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.UserSettings.Color.Primary
+ℹ️17:23:05.436 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.UserSettings.Color.Enabled
+ℹ️17:23:05.550 (FPS: 13):	Loading from record: Record <USER-ID-2>:R-01a19459-3e0a-7f8a-b6eb-9672da8ccc17, Name: TopBar, Path: Workspaces\Private\RadiantDash
+ℹ️17:23:05.685 (FPS: 13):	Loading object from record: Record <USER-ID-2>:R-01a19459-3e0a-7f8a-b6eb-9672da8ccc17, Name: TopBar, Path: Workspaces\Private\RadiantDash
+ℹ️17:23:05.685 (FPS: 13):	Source record: Record <USER-ID-2>:R-01a19459-3e0a-7f8a-b6eb-9672da8ccc17, Name: TopBar, Path: Workspaces\Private\RadiantDash
+ℹ️17:23:05.685 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:05.685 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:05.685 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:05.685 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:05.685 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:05.685 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:05.685 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:05.685 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:05.685 (FPS: 13):	FeatureFlag: NetCore = 0
+ℹ️17:23:05.685 (FPS: 13):	FeatureFlag: RESONITE_LINK = 0
+ℹ️17:23:06.111 (FPS: 13):	Successfully loaded workspace Private/RadiantDash/TopBar for <USER-ID-2>
+ℹ️17:23:06.111 (FPS: 13):	Connected to SignalR (UserLogin: <USER-ID-2>)
+ℹ️17:23:06.113 (FPS: 13):	Initializing contacts
+ℹ️17:23:06.114 (FPS: 13):	SIGNALR: InitializeContacts
+ℹ️17:23:06.115 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.Avatar
+ℹ️17:23:06.115 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.Keyboard
+ℹ️17:23:06.115 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.Camera
+ℹ️17:23:06.115 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.Home
+ℹ️17:23:06.115 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.AudioPlayer
+ℹ️17:23:06.115 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.VideoPlayer
+ℹ️17:23:06.115 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.VideoStream
+ℹ️17:23:06.115 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.TextDisplay
+ℹ️17:23:06.115 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.UrlDisplay
+ℹ️17:23:06.115 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.AudioStreamController
+ℹ️17:23:06.116 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.ProgressBar
+ℹ️17:23:06.116 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.WorldLoadingIndicator
+ℹ️17:23:06.116 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.NamePlate
+ℹ️17:23:06.116 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.NoticeDisplay
+ℹ️17:23:06.116 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.ColorDialog
+ℹ️17:23:06.116 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.Favorites.DocumentDisplay
+ℹ️17:23:06.116 (FPS: 13):	EngineSkyFrostInterface: OnLogin
+ℹ️17:23:06.116 (FPS: 13):	Loading object from record: Record <USER-ID-2>:R-01a11f0c-e8a3-7aef-913f-8c31490a7a74, Name: Screens, Path: Workspaces\Private\RadiantDash
+ℹ️17:23:06.116 (FPS: 13):	Source record: Record <USER-ID-2>:R-01a11f0c-e8a3-7aef-913f-8c31490a7a74, Name: Screens, Path: Workspaces\Private\RadiantDash
+ℹ️17:23:06.116 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:06.116 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:06.116 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:06.116 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:06.116 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:06.116 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:06.116 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:06.116 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:06.116 (FPS: 13):	FeatureFlag: NetCore = 0
+ℹ️17:23:06.116 (FPS: 13):	FeatureFlag: RESONITE_LINK = 0
+ℹ️17:23:06.179 (FPS: 13):	Status Initialized. Contact Count: 8
+ℹ️17:23:06.180 (FPS: 13):	SIGNALR: RequestStatus -  - Invisible: True
+ℹ️17:23:07.570 (FPS: 13):	Successfully loaded workspace Private/RadiantDash/Screens for <USER-ID-2>
+ℹ️17:23:07.570 (FPS: 13):	Loading Cloud Settings for <USER-ID-2>
+ℹ️17:23:07.572 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/Keyboard
+ℹ️17:23:07.837 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.HelpTab.DoNotAutoShowModal
+ℹ️17:23:07.837 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.HelpTab.DoNotAutoShowModal
+ℹ️17:23:07.985 (FPS: 13):	Loading from URI: resdb:///6d189f66a1cc03ba9beaabc37861cfb4322292780a7ddfccb5f4611d3b4b2361.brson
+ℹ️17:23:07.985 (FPS: 13):	Loading object from record: Record G-Resonite:R-823c5fba-ded1-474d-b22a-2652a7aabb81, Name: Keyboard, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///4931534dfd718d4ce7333ba1fdae5309746274293c9147de083bb46bb26e28a2.brson, Deleted: False
+ℹ️17:23:07.985 (FPS: 13):	Source record: Record G-Resonite:R-823c5fba-ded1-474d-b22a-2652a7aabb81, Name: Keyboard, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///4931534dfd718d4ce7333ba1fdae5309746274293c9147de083bb46bb26e28a2.brson, Deleted: False
+ℹ️17:23:07.985 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:07.985 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:07.985 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:07.985 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:07.985 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:07.985 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:07.985 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:08.032 (FPS: 13):	Loading object from record: 
+ℹ️17:23:08.032 (FPS: 13):	Source record: 
+ℹ️17:23:08.032 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:08.032 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:08.032 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:08.032 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:08.032 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:08.032 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:08.032 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:08.032 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:08.032 (FPS: 13):	FeatureFlag: NetCore = 0
+ℹ️17:23:08.032 (FPS: 13):	FeatureFlag: RESONITE_LINK = 0
+⚠️17:23:08.032 (FPS: 13):	Failed to decode type: [ResoniteModLoader]ResoniteModLoader.ModSettings
+⚠️17:23:08.032 (FPS: 13):	Failed to decode type: [ResoniteModLoader]ResoniteModLoader.ModLoaderSettings
+⚠️17:23:08.036 (FPS: 13):	Unsupported worker type, couldn't load: Type: , Typename: [ResoniteModLoader]ResoniteModLoader.ModSettings, LegacyTypes: False
+⚠️17:23:08.037 (FPS: 13):	Unsupported worker type, couldn't load: Type: , Typename: [ResoniteModLoader]ResoniteModLoader.ModLoaderSettings, LegacyTypes: False
+ℹ️17:23:08.165 (FPS: 13):	New setting type registered: FrooxEngine.TrackerSettings
+ℹ️17:23:08.234 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-3>, Path: G-Resonite.HelpTab.TeamMemberClickCount
+ℹ️17:23:08.234 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-3>, Path: G-Resonite.HelpTab.TeamMemberClickCount
+ℹ️17:23:08.234 (FPS: 13):	Running refresh on: OwnerId: <USER-ID-2>, Path: G-Resonite.HelpTab.TeamMemberClickCount
+ℹ️17:23:08.369 (FPS: 13):	Awwdio configuration. SimulationFrameSize: 256, OutputBufferSize: Medium4xBuffer MaxVoices: 64
+ℹ️17:23:08.369 (FPS: 13):	VoiceSettings OnActivated. LastActivatedUserId: M-<MACHINE-ID-1>, Current: <USER-ID-2>, MutePersistence: StartUnmuted
+ℹ️17:23:08.370 (FPS: 13):	New setting type registered: FrooxEngine.SteamIntegrationSettings
+ℹ️17:23:08.370 (FPS: 13):	New setting type registered: FrooxEngine.SteamLinkSettings
+ℹ️17:23:08.370 (FPS: 13):	New setting type registered: FrooxEngine.ViveHandTrackingSettings
+ℹ️17:23:08.370 (FPS: 13):	New setting type registered: FrooxEngine.GamepadSettings
+ℹ️17:23:08.370 (FPS: 13):	New setting type registered: FrooxEngine.InteractiveCameraFramingSettings
+ℹ️17:23:08.370 (FPS: 13):	New setting type registered: FrooxEngine.InteractiveCameraPositioningSettings
+ℹ️17:23:08.370 (FPS: 13):	New setting type registered: FrooxEngine.InteractiveCameraRenderSettings
+ℹ️17:23:08.370 (FPS: 13):	New setting type registered: FrooxEngine.InteractiveCameraGroupSettings
+ℹ️17:23:08.370 (FPS: 13):	New setting type registered: FrooxEngine.InteractiveCameraSmoothingSettings
+ℹ️17:23:08.370 (FPS: 13):	New setting type registered: FrooxEngine.InteractiveCameraAnchorSettings
+ℹ️17:23:08.371 (FPS: 13):	New setting type registered: FrooxEngine.InteractiveCameraPhotoSettings
+ℹ️17:23:08.371 (FPS: 13):	New setting type registered: FrooxEngine.InteractiveCameraPostProcessingSettings
+ℹ️17:23:08.371 (FPS: 13):	New setting type registered: FrooxEngine.OBSSettings
+ℹ️17:23:08.371 (FPS: 13):	New setting type registered: FrooxEngine.ImportSettings
+ℹ️17:23:08.371 (FPS: 13):	New setting type registered: FrooxEngine.TwitchInterfaceSettings
+ℹ️17:23:08.371 (FPS: 13):	Instantiating new setting component: FrooxEngine.VideoCaptureSettings
+ℹ️17:23:08.371 (FPS: 13):	Inheriting setting values from local settings for FrooxEngine.VideoCaptureSettings
+ℹ️17:23:08.388 (FPS: 13):	Awwdio configuration. SimulationFrameSize: 256, OutputBufferSize: Medium4xBuffer MaxVoices: 64
+ℹ️17:23:08.637 (FPS: 13):	Cloud settings loaded
+ℹ️17:23:08.901 (FPS: 13):	Running 
+ℹ️17:23:08.901 (FPS: 13):	Auto-startup world URL: , Preset: Grid
+ℹ️17:23:08.902 (FPS: 13):	Auto starting world:
+World Start Settings. URIs: , InitFunc: FrooxEngine.WorldAction, SessionID: , GetExisting: False
+ℹ️17:23:08.902 (FPS: 13):	Opening world. URI's: 
+ℹ️17:23:08.903 (FPS: 13):	NetworkInitStart
+ℹ️17:23:08.904 (FPS: 13):	LNL Listener for World  (Handle: 3. Focus: Background, State: Initializing, InitState: InitializingNetwork, FailState: None, FailReason: , IsDestroyed: False, IsAuthority: True, SyncTick: 1, StateVersion: 1, Time: 0, TimeSinceLastUpdate: 0,0022624, running on 0.0.0.0, port 63884
+ℹ️17:23:08.905 (FPS: 13):	LNL Listener for World  (Handle: 3. Focus: Background, State: Initializing, InitState: InitializingNetwork, FailState: None, FailReason: , IsDestroyed: False, IsAuthority: True, SyncTick: 1, StateVersion: 1, Time: 0, TimeSinceLastUpdate: 0,0027444002, running on <IP-1>, port 63885
+ℹ️17:23:08.905 (FPS: 13):	LNL Listener for World  (Handle: 3. Focus: Background, State: Initializing, InitState: InitializingNetwork, FailState: None, FailReason: , IsDestroyed: False, IsAuthority: True, SyncTick: 1, StateVersion: 1, Time: 0, TimeSinceLastUpdate: 0,0031042001, running on <IP-2>, port 63886
+ℹ️17:23:08.905 (FPS: 13):	Starting running world: 
+ℹ️17:23:08.906 (FPS: 13):	BOOTSTRAP: Running autostart
+ℹ️17:23:08.906 (FPS: 13):	BOOTSTRAP: Starting platform update
+ℹ️17:23:08.907 (FPS: 13):	BOOTSTRAP: Bootstrap complete
+ℹ️17:23:08.911 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/WorldLoadingIndicator
+ℹ️17:23:08.919 (FPS: 13):	Updated: 01.01.0001 00:00:00 -> 15.12.2026 16:23:08
+ℹ️17:23:08.919 (FPS: 13):	Updated:  -> S-01a27a83-d167-702e-a6af-bf4895c9ffcd
+ℹ️17:23:08.919 (FPS: 13):	Updated: False -> True
+ℹ️17:23:08.919 (FPS: 13):	Updated: 0 -> 5
+ℹ️17:23:08.919 (FPS: 13):	Updated:  -> <USER-ID-2>
+ℹ️17:23:08.919 (FPS: 13):	Updated:  -> 01a27a83-c67f-7b5d-b91f-484113bbb703
+ℹ️17:23:08.919 (FPS: 13):	Updated:  -> <ACCOUNT>
+ℹ️17:23:08.919 (FPS: 13):	Updated:  -> <MACHINE-ID-1>
+ℹ️17:23:09.060 (FPS: 13):	Loading object from record: Record G-Resonite:R-b3c95a4a-a0ba-4820-a61b-ec34b0ae5969, Name: WorldLoadingIndicator, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-3>, AssetURI: resdb:///6c4adab1f3a16562788eeae41191b65799207e6b5004cef25c6cc7ae27284c8d.brson, Deleted: False
+ℹ️17:23:09.060 (FPS: 13):	Source record: Record G-Resonite:R-b3c95a4a-a0ba-4820-a61b-ec34b0ae5969, Name: WorldLoadingIndicator, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-3>, AssetURI: resdb:///6c4adab1f3a16562788eeae41191b65799207e6b5004cef25c6cc7ae27284c8d.brson, Deleted: False
+ℹ️17:23:09.060 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:09.060 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:09.060 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:09.060 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:09.060 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:09.060 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:09.060 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:09.060 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:09.060 (FPS: 13):	FeatureFlag: NetCore = 0
+ℹ️17:23:09.083 (FPS: 13):	User Joined <ACCOUNT> World 1. Username: <ACCOUNT>, UserID: <USER-ID-2>, AllocID: 0, AllocIDstart: 1,  MachineID: <MACHINE-ID-1>
+ℹ️17:23:09.083 (FPS: 13):	User Spawn <ACCOUNT> World 1. Username: <ACCOUNT>, UserID: <USER-ID-2>, MachineID: <MACHINE-ID-1>
+ℹ️17:23:09.083 (FPS: 13):	Spawning User <ACCOUNT> (ID2E00)
+ℹ️17:23:09.084 (FPS: 13):	User <ACCOUNT> Role: Admin, HasFingerTracking: True, HasEyeTracking: False, HasLipTracking: False
+ℹ️17:23:09.088 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/ViewVisual
+ℹ️17:23:09.088 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Headset
+ℹ️17:23:09.088 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Left
+ℹ️17:23:09.088 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Right
+ℹ️17:23:09.227 (FPS: 13):	Loading object from record: Record G-Resonite:R-8a2f06cc-6dcc-43cf-9fd5-44736f1282e2, Name: ViewVisual, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///baa3af2af46e6719526d230bb860474cb311afbe0a687bfd8c7d4b4d0570615e.brson, Deleted: False
+ℹ️17:23:09.227 (FPS: 13):	Source record: Record G-Resonite:R-8a2f06cc-6dcc-43cf-9fd5-44736f1282e2, Name: ViewVisual, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///baa3af2af46e6719526d230bb860474cb311afbe0a687bfd8c7d4b4d0570615e.brson, Deleted: False
+ℹ️17:23:09.227 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:09.227 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:09.227 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:09.227 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:09.227 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:09.227 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:09.227 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:09.227 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:09.235 (FPS: 13):	Loading object from record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:09.235 (FPS: 13):	Source record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:09.235 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:09.235 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:09.235 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:09.235 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:09.235 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:09.235 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:09.235 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:09.235 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:09.242 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Headset
+ℹ️17:23:09.242 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Right
+ℹ️17:23:09.242 (FPS: 13):	Loading object from record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:09.242 (FPS: 13):	Source record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:09.242 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:09.242 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:09.242 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:09.242 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:09.242 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:09.242 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:09.242 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:09.242 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:09.248 (FPS: 13):	Loading object from record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:09.248 (FPS: 13):	Source record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:09.248 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:09.248 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:09.248 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:09.248 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:09.248 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:09.248 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:09.248 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:09.248 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:09.280 (FPS: 13):	Loading object from record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:09.280 (FPS: 13):	Source record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:09.280 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:09.280 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:09.280 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:09.280 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:09.280 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:09.280 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:09.280 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:09.280 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:09.283 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Headset
+ℹ️17:23:09.284 (FPS: 13):	Loading object from record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:09.284 (FPS: 13):	Source record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:09.284 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:09.284 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:09.284 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:09.284 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:09.284 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:09.284 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:09.284 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:09.284 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:09.451 (FPS: 13):	Loading object from record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:09.451 (FPS: 13):	Source record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:09.451 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:09.451 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:09.451 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:09.451 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:09.451 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:09.451 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:09.451 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:09.451 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:10.241 (FPS: 13):	Updated:  -> 01a27a83-c67f-7b5d-b91f-484113bbb703
+ℹ️17:23:11.031 (FPS: 13):	ResoniteLink Started on port: 39540 for world: <ACCOUNT> World 1
+ℹ️17:23:11.033 (FPS: 13):	BroadcastKey changed: <USER-ID-2>:01a27a83-d9b9-7e43-81ce-0d1c481035ad
+ℹ️17:23:11.036 (FPS: 13):	Updated:  -> <ACCOUNT> World 1
+ℹ️17:23:11.187 (FPS: 13):	Source record: Record <USER-ID-2>:R-01a194d9-66b7-7fca-92e4-d37f07f60ed0, Name: <ITEM-1>, Type: object, Path: Inventory\<FOLDER-1>, Version: Global: 2, Local: 2, UserId: <USER-ID-2>, MachineId: <MACHINE-ID-4>, AssetURI: resdb:///8fbf4dcec1b68d9f6b3528ba313cdfcdca80bc57d026581d6c98a2c05fff7ac3.brson, Deleted: False
+ℹ️17:23:11.187 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:11.187 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:11.187 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:11.187 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:11.187 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:11.187 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:11.187 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:11.187 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:11.187 (FPS: 13):	FeatureFlag: NetCore = 0
+ℹ️17:23:11.187 (FPS: 13):	FeatureFlag: RESONITE_LINK = 0
+❌17:23:12.759 (FPS: 13):	Exception processing ResoniteLink message
+System.NullReferenceException: Object reference not set to an instance of an object.
+   at FrooxEngine.SyncArrayBase`1.SetElement(Int32 index, T value) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Data Model/Sync Members/SyncArrays/SyncArrayBase.cs:line 90
+   at FrooxEngine.SyncArray`1.set_Item(Int32 index, T value) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Data Model/Sync Members/SyncArrays/SyncArray.cs:line 34
+   at FrooxEngine.SyncArray`1.SetFrom(IEnumerable`1 values) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Data Model/Sync Members/SyncArrays/SyncArray.cs:line 46
+   at FrooxEngine.ResoniteLinkTranslator.WriteArray(SyncArray linkArray, ISyncArray array) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/ResoniteLink/Translator/Writing/ArrayWriter.cs:line 24
+   at FrooxEngine.ResoniteLinkTranslator.WriteMemberData(Member linkMember, ISyncMember member, ResoniteLinkUpdateContext context) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/ResoniteLink/Translator/Writing/MemberWriter.cs:line 30
+   at FrooxEngine.ResoniteLinkTranslator.WriteMembers(Dictionary`2 members, Worker target, ResoniteLinkUpdateContext context) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/ResoniteLink/Translator/Writing/ComponentWriter.cs:line 27
+   at FrooxEngine.ResoniteLinkTranslator.WriteComponentData(Component linkComponent, Component component, ResoniteLinkUpdateContext context) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/ResoniteLink/Translator/Writing/ComponentWriter.cs:line 15
+   at FrooxEngine.ResoniteLinkService.AddComponent(AddComponent addComponent, ResoniteLinkUpdateContext context, BatchResponse batch) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/ResoniteLink/ResoniteLinkService.cs:line 587
+   at FrooxEngine.ResoniteLinkService.HandleMessageSynchronously(Message message, BatchResponse batch, ResoniteLinkUpdateContext context) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/ResoniteLink/ResoniteLinkService.cs:line 240
+
+   at System.Environment.get_StackTrace()
+   at Elements.Core.UniLog.Error(String message, Boolean stackTrace)
+   at FrooxEngine.ResoniteLinkService.HandleMessageSynchronously(Message message, BatchResponse batch, ResoniteLinkUpdateContext context) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/ResoniteLink/ResoniteLinkService.cs:line 240
+   at FrooxEngine.ResoniteLinkService.<>c__DisplayClass24_0.<HandleMessage>b__0() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/ResoniteLink/ResoniteLinkService.cs:line 192
+   at FrooxEngine.World.RunSynchronousActions() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/World.cs:line 1493
+   at FrooxEngine.World.NextRefreshStage() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/World.cs:line 1541
+   at FrooxEngine.World.Refresh() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/World.cs:line 1434
+   at FrooxEngine.WorldManager.UpdateWorld(World world) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/WorldManager.cs:line 555
+   at FrooxEngine.WorldManager.RunUpdateLoop() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/WorldManager.cs:line 390
+   at FrooxEngine.Engine.UpdateStep() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Engine.cs:line 1638
+   at FrooxEngine.Engine.RunUpdateLoop() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Engine.cs:line 1316
+   at Renderite.Host.GraphicalClientRunner.UpdateLoop() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/GraphicalClient/GraphicalClientRunner.cs:line 194
+   at System.Threading.Thread.StartCallback(Thread* pThread)
+❌17:23:12.775 (FPS: 13):	WebSocket closed in ResoniteLink: [5c4dfed3-d8ce-4fe8-875a-66245a49774d|::1:63491]
+
+   at System.Environment.get_StackTrace()
+   at Elements.Core.UniLog.Error(String message, Boolean stackTrace)
+   at FrooxEngine.ResoniteLinkService.OnClose(DisconnectionEventArgs e) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/ResoniteLink/ResoniteLinkService.cs:line 113
+   at FrooxEngine.ResoniteLinkHost.ClientDisconnected(Object sender, DisconnectionEventArgs e) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/ResoniteLink/ResoniteLinkHost.cs:line 125
+   at WatsonWebsocket.WatsonWsServer.DataReceiver(ClientMetadata client)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.TrySetException(Object exceptionObject)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.SetException(Exception exception, Task`1& taskField)
+   at WatsonWebsocket.WatsonWsServer.MessageReadAsync(ClientMetadata client, Byte[] buffer)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.ExecutionContextCallback(Object s)
+   at System.Threading.ExecutionContext.RunInternal(ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread, Flags flags)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext(Thread threadPoolThread)
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AsyncStateMachineBox`1.MoveNext()
+   at System.Threading.Tasks.AwaitTaskContinuation.RunOrScheduleAction(IAsyncStateMachineBox box, Boolean allowInlining)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.Tasks.Task.RunContinuations(Object continuationObject)
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+   at System.Threading.Thread.StartCallback(Thread* pThread)
+ℹ️17:23:14.874 (FPS: 15):	Shutdown requested
+
+   at System.Environment.get_StackTrace()
+   at Elements.Core.UniLog.Log(String message, Boolean stackTrace)
+   at FrooxEngine.Engine.RequestShutdown() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Engine.cs:line 1428
+   at FrooxEngine.RenderSystem.HandleCommand(RendererCommand command, Int32 messageSize) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Rendering/RenderSystem.cs:line 585
+   at Renderite.Shared.MessagingManager.ReceiverLogic()
+   at System.Threading.Thread.StartCallback(Thread* pThread)
+ℹ️17:23:14.874 (FPS: 15):	Exiting. Save Homes: True
+ℹ️17:23:14.875 (FPS: 15):	Setting saving is blocked, skipping
+ℹ️17:23:14.875 (FPS: 15):	OnSessionLoggingOut: M-<MACHINE-ID-1> - StartUnmuted
+ℹ️17:23:14.875 (FPS: 15):	Not an active voice setting!
+ℹ️17:23:14.875 (FPS: 15):	OnSessionLoggingOut: <USER-ID-2> - StartUnmuted
+ℹ️17:23:14.876 (FPS: 15):	Saving world: Local, currently being saved: 1
+ℹ️17:23:14.880 (FPS: 15):	Starting running world: 
+ℹ️17:23:14.880 (FPS: 15):	Shutdown canceled
+ℹ️17:23:14.903 (FPS: 15):	World Optimized! Deduplicated Materials: 3, Deduplicated Static Providers: 150, Cleaned Up Assets: 108
+ℹ️17:23:14.954 (FPS: 15):	Source record: 
+ℹ️17:23:14.954 (FPS: 15):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:14.954 (FPS: 15):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:14.954 (FPS: 15):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:14.954 (FPS: 15):	Adding legacy content PhotonDust loader
+ℹ️17:23:15.002 (FPS: 15):	User Joined <ACCOUNT> World 2. Username: <ACCOUNT>, UserID: <USER-ID-2>, AllocID: 0, AllocIDstart: 1,  MachineID: <MACHINE-ID-1>
+ℹ️17:23:15.002 (FPS: 15):	User Spawn <ACCOUNT> World 2. Username: <ACCOUNT>, UserID: <USER-ID-2>, MachineID: <MACHINE-ID-1>
+ℹ️17:23:15.003 (FPS: 15):	Spawning User <ACCOUNT> (ID2E00)
+ℹ️17:23:15.003 (FPS: 15):	User <ACCOUNT> Role: Admin, HasFingerTracking: True, HasEyeTracking: False, HasLipTracking: False
+ℹ️17:23:15.006 (FPS: 15):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/ViewVisual
+ℹ️17:23:15.006 (FPS: 15):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Headset
+ℹ️17:23:15.006 (FPS: 15):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Left
+ℹ️17:23:15.006 (FPS: 15):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Right
+ℹ️17:23:15.016 (FPS: 15):	Updated: 01.01.0001 00:00:00 -> 15.12.2026 16:23:14
+ℹ️17:23:15.016 (FPS: 15):	Updated:  -> <ACCOUNT> World 2
+ℹ️17:23:15.016 (FPS: 15):	Updated: False -> True
+ℹ️17:23:15.016 (FPS: 15):	Updated: 0 -> 5
+ℹ️17:23:15.016 (FPS: 15):	Updated:  -> <USER-ID-2>
+ℹ️17:23:15.016 (FPS: 15):	Updated:  -> <ACCOUNT>
+ℹ️17:23:15.016 (FPS: 15):	Updated:  -> <MACHINE-ID-1>
+ℹ️17:23:15.107 (FPS: 13):	Loading object from record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:15.107 (FPS: 13):	Source record: Record G-Resonite:R-1f68577c-7e4c-444b-8672-4d6fb18ed264, Name: VR_Glove_Right, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///890630992f8896f226b23f273349ee6b679f818f9cc80fc88ef2741bac1ec81c.brson, Deleted: False
+ℹ️17:23:15.107 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:15.107 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:15.107 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:15.107 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:15.107 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:15.107 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:15.107 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:15.107 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:15.132 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/ViewVisual
+ℹ️17:23:15.132 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Headset
+ℹ️17:23:15.132 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Glove_Left
+ℹ️17:23:15.132 (FPS: 13):	Loading object from record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:15.132 (FPS: 13):	Source record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:15.132 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:15.132 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:15.132 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:15.132 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:15.132 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:15.132 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:15.132 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:15.132 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:15.137 (FPS: 13):	Loading object from record: Record G-Resonite:R-8a2f06cc-6dcc-43cf-9fd5-44736f1282e2, Name: ViewVisual, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///baa3af2af46e6719526d230bb860474cb311afbe0a687bfd8c7d4b4d0570615e.brson, Deleted: False
+ℹ️17:23:15.137 (FPS: 13):	Source record: Record G-Resonite:R-8a2f06cc-6dcc-43cf-9fd5-44736f1282e2, Name: ViewVisual, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///baa3af2af46e6719526d230bb860474cb311afbe0a687bfd8c7d4b4d0570615e.brson, Deleted: False
+ℹ️17:23:15.137 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:15.137 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:15.137 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:15.137 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:15.137 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:15.137 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:15.137 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:15.137 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:15.142 (FPS: 13):	Loading object from record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:15.142 (FPS: 13):	Source record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:15.142 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:15.142 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:15.142 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:15.142 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:15.142 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:15.142 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:15.142 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:15.142 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:15.173 (FPS: 13):	Loading object from record: Record G-Resonite:R-8a2f06cc-6dcc-43cf-9fd5-44736f1282e2, Name: ViewVisual, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///baa3af2af46e6719526d230bb860474cb311afbe0a687bfd8c7d4b4d0570615e.brson, Deleted: False
+ℹ️17:23:15.173 (FPS: 13):	Source record: Record G-Resonite:R-8a2f06cc-6dcc-43cf-9fd5-44736f1282e2, Name: ViewVisual, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///baa3af2af46e6719526d230bb860474cb311afbe0a687bfd8c7d4b4d0570615e.brson, Deleted: False
+ℹ️17:23:15.173 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:15.173 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:15.173 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:15.173 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:15.173 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:15.173 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:15.173 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:15.173 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:15.179 (FPS: 13):	Loading object from record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:15.179 (FPS: 13):	Source record: Record G-Resonite:R-bf791406-f3f4-49ff-80f4-724a920e661e, Name: VR_Glove_Left, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///9d83b3a637a5a561655e01158851b6e308b11d5d5a295c46302c90643d9d7c03.brson, Deleted: False
+ℹ️17:23:15.179 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:15.179 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:15.179 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:15.179 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:15.179 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:15.179 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:15.179 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:15.179 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:15.184 (FPS: 13):	Loading from URI: resrec:///G-Resonite/Inventory/SpawnObjects/VR_Headset
+ℹ️17:23:15.184 (FPS: 13):	Loading object from record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:15.184 (FPS: 13):	Source record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:15.184 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:15.184 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:15.184 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:15.184 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:15.184 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:15.184 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:15.184 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:15.184 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:15.184 (FPS: 13):	World Saved! Name: Local. RecordId: M-<MACHINE-ID-1>:R-Home. Local: 8, Global: 0
+ℹ️17:23:15.332 (FPS: 13):	Finished save world: Local, currently being saved: 0
+ℹ️17:23:15.339 (FPS: 13):	Loading object from record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:15.339 (FPS: 13):	Source record: Record G-Resonite:R-9a9d09e5-0613-4635-aca9-4e2c3812ec61, Name: VR_Headset, Type: object, Path: Inventory\SpawnObjects, Version: Global: 1, Local: 1, UserId: <USER-ID-1>, MachineId: <MACHINE-ID-2>, AssetURI: resdb:///dd06db5a1274becb4474b6347cd0d95b497f7d277ed9fcb58058a8fcdf85c4af.brson, Deleted: False
+ℹ️17:23:15.339 (FPS: 13):	FeatureFlag: ColorManagement = 0
+ℹ️17:23:15.339 (FPS: 13):	FeatureFlag: ResetGUID = 0
+ℹ️17:23:15.339 (FPS: 13):	FeatureFlag: ProtoFlux = 0
+ℹ️17:23:15.339 (FPS: 13):	FeatureFlag: TEXTURE_QUALITY = 0
+ℹ️17:23:15.339 (FPS: 13):	FeatureFlag: TypeManagement = 0
+ℹ️17:23:15.339 (FPS: 13):	FeatureFlag: ALIGNER_FILTERING = 0
+ℹ️17:23:15.339 (FPS: 13):	FeatureFlag: PhotonDust = 0
+ℹ️17:23:15.339 (FPS: 13):	FeatureFlag: Awwdio = 0
+ℹ️17:23:15.802 (FPS: 13):	Sending EngineReady signal
+ℹ️17:23:15.969 (FPS: 13):	Sending EngineReady signal
+ℹ️17:23:16.902 (FPS: 13):	BroadcastKey changed: <USER-ID-2>:01a27a83-f0a6-7ae1-9464-1fefc6e0ef37
+ℹ️17:23:17.686 (FPS: 13):	Shutdown requested
+
+   at System.Environment.get_StackTrace()
+   at Elements.Core.UniLog.Log(String message, Boolean stackTrace)
+   at FrooxEngine.Engine.RequestShutdown() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Engine.cs:line 1428
+   at FrooxEngine.AppEnder.OnCommonUpdate() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Userspace/Userspace/AppEnder.cs:line 118
+   at FrooxEngine.UpdateManager.RunUpdates() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Data Model/Controllers/UpdateManager.cs:line 457
+   at FrooxEngine.World.RefreshStep() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/World.cs:line 1757
+   at FrooxEngine.World.Refresh() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/World.cs:line 1425
+   at FrooxEngine.WorldManager.UpdateWorld(World world) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/WorldManager.cs:line 555
+   at FrooxEngine.WorldManager.RunUpdateLoop() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/WorldManager.cs:line 390
+   at FrooxEngine.Engine.UpdateStep() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Engine.cs:line 1638
+   at FrooxEngine.Engine.RunUpdateLoop() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Engine.cs:line 1316
+   at Renderite.Host.GraphicalClientRunner.UpdateLoop() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/GraphicalClient/GraphicalClientRunner.cs:line 194
+   at System.Threading.Thread.StartCallback(Thread* pThread)
+ℹ️17:23:17.686 (FPS: 13):	Shutting down
+ℹ️17:23:17.686 (FPS: 13):	Shutting down audio system
+ℹ️17:23:17.686 (FPS: 13):	Stopping audio device: Lautsprecher (Steam Streaming Speakers) (Context: Default Output)
+ℹ️17:23:17.717 (FPS: 13):	Requesting environment shutdown
+❌17:23:17.847 (FPS: 13):	Exception when listening to connections:
+System.ObjectDisposedException: Cannot access a disposed object.
+Object name: 'System.Net.Quic.QuicListener'.
+   at System.Net.Quic.QuicListener.DisposeAsync()
+   at FrooxEngine.QUIC_Listener.<Close>b__32_0() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Networking/Realtime Networking/QUIC/QUIC_Listener.cs:line 140
+   at System.Threading.Tasks.Task`1.InnerInvoke()
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+   at System.Threading.Thread.StartCallback(Thread* pThread)
+--- End of stack trace from previous location ---
+   at System.Net.Quic.QuicListener.AcceptConnectionAsync(CancellationToken cancellationToken)
+   at FrooxEngine.QUIC_Listener.ListenToConnections(UInt16 port, QUICConfig config, CancellationToken cancellationToken) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Networking/Realtime Networking/QUIC/QUIC_Listener.cs:line 222
+
+   at System.Environment.get_StackTrace()
+   at Elements.Core.UniLog.Error(String message, Boolean stackTrace)
+   at FrooxEngine.QUIC_Listener.ListenToConnections(UInt16 port, QUICConfig config, CancellationToken cancellationToken) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Networking/Realtime Networking/QUIC/QUIC_Listener.cs:line 222
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+   at System.Threading.Thread.StartCallback(Thread* pThread)
+❌17:23:17.870 (FPS: 13):	Exception when listening to connections:
+System.ObjectDisposedException: Cannot access a disposed object.
+Object name: 'System.Net.Quic.QuicListener'.
+   at System.Net.Quic.QuicListener.DisposeAsync()
+   at FrooxEngine.QUIC_Listener.<Close>b__32_0() in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Networking/Realtime Networking/QUIC/QUIC_Listener.cs:line 140
+   at System.Threading.Tasks.Task`1.InnerInvoke()
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+   at System.Threading.Thread.StartCallback(Thread* pThread)
+--- End of stack trace from previous location ---
+   at System.Net.Quic.QuicListener.AcceptConnectionAsync(CancellationToken cancellationToken)
+   at FrooxEngine.QUIC_Listener.ListenToConnections(UInt16 port, QUICConfig config, CancellationToken cancellationToken) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Networking/Realtime Networking/QUIC/QUIC_Listener.cs:line 222
+
+   at System.Environment.get_StackTrace()
+   at Elements.Core.UniLog.Error(String message, Boolean stackTrace)
+   at FrooxEngine.QUIC_Listener.ListenToConnections(UInt16 port, QUICConfig config, CancellationToken cancellationToken) in /home/runner/work/FrooxEngine/FrooxEngine/FrooxEngine/FrooxEngine/Networking/Realtime Networking/QUIC/QUIC_Listener.cs:line 222
+   at System.Threading.ThreadPoolWorkQueue.Dispatch()
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerDoWork(PortableThreadPool threadPoolInstance)
+   at System.Threading.PortableThreadPool.WorkerThread.WorkerThreadStart()
+   at System.Threading.Thread.StartCallback(Thread* pThread)
+<<< LOG END >>>
