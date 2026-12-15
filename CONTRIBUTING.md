@@ -36,7 +36,7 @@ dotnet test dotnet/Resonite.Code.slnx
 cd editors/test; npm install; node run_grammar_tests.mjs
 ```
 
-`python checks/changed_tests.py` runs only the groups whose files changed.
+`python checks/changed_tests.py` runs only the groups whose files changed. It needs nothing outside the repository: the runner is `checks/test_runner.py`, and `CHANGED_TESTS_RUNNER` names another copy of it to run instead.
 
 ## Changelog
 
