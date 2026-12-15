@@ -5,15 +5,14 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.LanguageServer;
 
-// The Resonite Code language server: full document sync, diagnostics from the checker on every change,
-// completion and hover from the catalog. Modules declared in any open document are lent to every other.
-public sealed class Server
+public sealed partial class Server
 {
     private const int MethodNotFound = -32601;
     private const int InvalidRequest = -32600;
     private const int ServerNotInitialized = -32002;
     private const int FullSync = 1;
     private const int ErrorSeverity = 1;
+    private const string Source = "resonite-code";
     private const int WarningSeverity = 2;
 
     private readonly MessageStream stream;
@@ -87,11 +86,13 @@ public sealed class Server
                 shutdownRequested = true;
                 return null;
             case "textDocument/didOpen":
+                indexes.Remove(Uri(parameters, "textDocument"));
                 documents[Uri(parameters, "textDocument")] = parameters!["textDocument"]!["text"]!.GetValue<string>();
                 PublishAll();
                 return null;
             case "textDocument/didChange":
                 var changes = parameters!["contentChanges"]!.AsArray();
+                indexes.Remove(Uri(parameters, "textDocument"));
                 if (changes.Count > 0)
                     documents[Uri(parameters, "textDocument")] = changes[^1]!["text"]!.GetValue<string>();
                 PublishAll();
@@ -99,6 +100,7 @@ public sealed class Server
             case "textDocument/didClose":
                 var closed = Uri(parameters, "textDocument");
                 documents.Remove(closed);
+                indexes.Remove(closed);
                 Publish(closed, []);
                 PublishAll();
                 return null;
@@ -106,6 +108,8 @@ public sealed class Server
                 return Completions(parameters!);
             case "textDocument/hover":
                 return HoverAt(parameters!);
+            case var navigation when IsNavigation(navigation):
+                return Navigation(navigation, parameters!);
             default:
                 if (isRequest)
                     throw new RequestError(MethodNotFound, $"{method} is not supported");
@@ -113,16 +117,17 @@ public sealed class Server
         }
     }
 
-    private static JsonObject Capabilities() => new()
+    private static JsonObject Capabilities()
     {
-        ["capabilities"] = new JsonObject
+        var capabilities = new JsonObject
         {
             ["textDocumentSync"] = FullSync,
             ["completionProvider"] = new JsonObject { ["triggerCharacters"] = new JsonArray(".", "(", ",", "<", ":") },
             ["hoverProvider"] = true,
-        },
-        ["serverInfo"] = new JsonObject { ["name"] = "resonite-code" },
-    };
+        };
+        AddNavigationCapabilities(capabilities);
+        return new JsonObject { ["capabilities"] = capabilities, ["serverInfo"] = new JsonObject { ["name"] = Source } };
+    }
 
     private void PublishAll()
     {
@@ -168,7 +173,7 @@ public sealed class Server
                 ["range"] = FindingRange(text, finding.Position),
                 ["severity"] = finding.Severity == Severity.Error ? ErrorSeverity : WarningSeverity,
                 ["code"] = finding.Code,
-                ["source"] = "resonite-code",
+                ["source"] = Source,
                 ["message"] = finding.Message,
             });
         }

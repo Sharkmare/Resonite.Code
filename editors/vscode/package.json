@@ -1,8 +1,8 @@
 {
   "name": "resonite-code",
   "displayName": "Resonite Code",
-  "description": "Resonite Code (.rcode): highlighting, and checker diagnostics, completion and hover from the resonite-code language server.",
-  "version": "1.1.0",
+  "description": "Resonite Code (.rcode): highlighting, and from the resonite-code language server the checker's diagnostics, completion, hover, signature help, go to definition, references, rename, outline, folding, quick fixes and Resonite's own type colours.",
+  "version": "1.2.0",
   "publisher": "Sharkmare",
   "license": "MIT",
   "repository": {
@@ -52,6 +52,11 @@
           "type": "string",
           "default": "",
           "description": "The catalog to check against. Empty: RESONITE_CODE_CATALOG, else a catalog the server generates from the Resonite install."
+        },
+        "resoniteCode.typeColors": {
+          "type": "boolean",
+          "default": true,
+          "description": "Draw each type and literal in the colour Resonite gives its type on a ProtoFlux node, lifted to be readable on the theme's background."
         }
       }
     }

@@ -101,7 +101,21 @@ Syntax highlighting for VS Code, Visual Studio and Sublime Text, from one TextMa
 
 ## Language server
 
-`resonite-code lsp` serves the Language Server Protocol on standard input and output: the checker's findings as diagnostics while you type, completion of component types, members, enum values, node types and ports from the catalog, and hover with each member's kind and type, each node's ports and each type's engine name. Modules declared in one open file are lent to the others. The catalog is the client's `initializationOptions.catalog`, else `--catalog`, else `RESONITE_CODE_CATALOG`, else one the server generates from the Resonite install when it starts; with none at all it reports syntax errors only.
+`resonite-code lsp` serves the Language Server Protocol on standard input and output: the checker's findings as diagnostics while you type, completion of component types, members, enum values, node types and ports from the catalog, and hover with each member's kind and type, each node's ports and each type's engine name. Modules declared in one open file are lent to the others.
+
+It also answers, from the text's own structure so it keeps working while a file does not parse:
+
+| Request | What it gives |
+|---|---|
+| signature help | inside `Node(` or a module use, the ports with their types, and which one the place is writing: the port named before `=`, else the one whose name is being typed, else the first not yet given |
+| definition, references, rename | `as` ids (followed through `@id` and `@id.Member`, one object at a time), `let`, node and `in`/`out` names of a graph, modules and their ports in every open file, and dynamic variable paths. A rename to a keyword, to something that is not a name, or to a name already declared where the old one is, is refused |
+| document symbols | objects, slots, components, spaces, variables and externals; graphs with `runs`, `in`, `out`, `let`, `drive` and each `when` chain step by step; modules |
+| folding | every block, a call or list spread over lines, and runs of `//` comment lines |
+| quick fixes | a finding that names close matches (an unknown component, node, type, member, name or slot property) offers each of them; `missing-runner` offers `runs GetActiveUserSelf()` as the graph's first line |
+| semantic tokens | keywords, types, node calls, ports, ids and names, members, enum values, strings, numbers, operators and comments, in the standard token types every theme colours |
+| `resoniteCode/typeColors` | every type and literal with the colour Resonite draws its type in on a ProtoFlux node (`DatatypeColorHelper.GetTypeColor`: primitives by class and rank, vectors and matrices by their element, quaternions, `Slot`, `User`, a nullable at half alpha, any other type a hue from the CRC-32 of its engine name), lifted toward white or black only as far as a contrast of 4.5 on the given `background` needs. A literal takes the type of the value constructor it is an argument of (`float3(1, 2, 3)` holds floats), else its shape's |
+
+These were ported from our internal tools and their tests. The catalog is the client's `initializationOptions.catalog`, else `--catalog`, else `RESONITE_CODE_CATALOG`, else one the server generates from the Resonite install when it starts; with none at all it reports syntax errors only.
 
 The VS Code and Sublime Text packages start it (`install.py` publishes the server into the package). Any other editor with an LSP client runs `resonite-code lsp` for files ending in `.rcode`.
 

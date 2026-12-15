@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageId>Resonite.Code.LanguageServer</PackageId>
-    <Description>A Language Server Protocol server for Resonite Code: diagnostics from the checker, and completion and hover from the catalog.</Description>
+    <Description>A Language Server Protocol server for Resonite Code: diagnostics from the checker; completion, hover and signature help from the catalog; definition, references, rename, outline, folding, quick fixes, semantic tokens and Resonite's type colours from the text's structure.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Resonite.Code\Resonite.Code.csproj" />

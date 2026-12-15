@@ -4,9 +4,9 @@ Syntax highlighting for Resonite Code (`.rcode`) in VS Code, Visual Studio and S
 
 | Editor | Package | What it gives |
 |---|---|---|
-| VS Code | [vscode/](vscode/) | highlighting, `//` comment toggling, bracket matching and auto closing, indentation; diagnostics, completion and hover from the language server |
+| VS Code | [vscode/](vscode/) | highlighting, `//` comment toggling, bracket matching and auto closing, indentation; from the language server diagnostics, completion, hover, signature help, go to definition, references, rename, outline, folding, quick fixes, semantic tokens and Resonite's own type colours |
 | Visual Studio 2022 | [visualstudio/ResoniteCode/](visualstudio/ResoniteCode/) | highlighting |
-| Sublime Text 4 | [sublime/ResoniteCode/](sublime/ResoniteCode/) | highlighting, `//` comment toggling; diagnostics, completion and hover with the [LSP](https://packagecontrol.io/packages/LSP) package |
+| Sublime Text 4 | [sublime/ResoniteCode/](sublime/ResoniteCode/) | highlighting, `//` comment toggling; with the [LSP](https://packagecontrol.io/packages/LSP) package diagnostics, completion, hover, signature help, go to definition, references, rename, outline, folding, quick fixes and semantic tokens (the LSP package's `semantic_highlighting` setting turns those on) |
 
 ## Installing
 
@@ -55,4 +55,4 @@ The runner tokenizes with `vscode-textmate`, the engine of VS Code. It runs the 
 node editors/test/run_lsp_client_test.mjs
 ```
 
-It builds `resonite-code`, starts `resonite-code lsp` through the VS Code extension's protocol layer (`vscode/lsp-connection.js`) and checks initialize, a fixture's diagnostics, completion, hover, a refused request and a clean shutdown. The parts of `extension.js` that call VS Code itself run only inside VS Code; the test runner checks that the file parses.
+It builds `resonite-code`, starts `resonite-code lsp` through the VS Code extension's protocol layer (`vscode/lsp-connection.js`) and checks initialize, a fixture's diagnostics, completion, hover, definition, rename, the outline, folding, signature help, a quick fix, semantic tokens, the type colours, a refused request and a clean shutdown. The parts of `extension.js` that call VS Code itself run only inside VS Code; the test runner checks that the file parses.

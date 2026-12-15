@@ -125,6 +125,12 @@ public sealed class LanguageServerTests
             ["initializationOptions"] = new JsonObject { ["catalog"] = RepositoryPaths.TestCatalogPath },
         })!.AsObject();
 
+    private static JsonObject Document(string uri) => new()
+    {
+        ["textDocument"] = new JsonObject { ["uri"] = uri },
+        ["options"] = new JsonObject { ["tabSize"] = 2, ["insertSpaces"] = true },
+    };
+
     private static JsonObject At(string uri, int line, int character) => new()
     {
         ["textDocument"] = new JsonObject { ["uri"] = uri },
@@ -235,7 +241,7 @@ public sealed class LanguageServerTests
     {
         using var server = new LanguageServerProcess();
         Initialize(server);
-        Assert.Throws<InvalidOperationException>(() => server.Request("textDocument/definition", At("file:///x.rcode", 0, 0)));
+        Assert.Throws<InvalidOperationException>(() => server.Request("resoniteCode/noSuchRequest", Document("file:///x.rcode")));
         Assert.Equal(1, server.ExitWithoutShutdown());
     }
 }
