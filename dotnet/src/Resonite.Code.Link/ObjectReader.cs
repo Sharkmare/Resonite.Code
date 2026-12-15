@@ -148,7 +148,8 @@ public sealed class ObjectReader
                 continue;
             var text = member.Kind switch
             {
-                MemberKind.Field or MemberKind.List or MemberKind.Reference or MemberKind.ReferenceList or MemberKind.Drive => Value(data),
+                MemberKind.Field or MemberKind.List or MemberKind.Reference or MemberKind.ReferenceList or MemberKind.Drive
+                    or MemberKind.Type or MemberKind.TypeList or MemberKind.Array or MemberKind.Struct or MemberKind.StructList or MemberKind.Dictionary => Value(data),
                 _ => null,
             };
             if (text is null)
@@ -229,6 +230,20 @@ public sealed class ObjectReader
             return items.Any(item => item is null) ? null : "[" + string.Join(", ", items) + "]";
         }
 
+        if (type == "type")
+            return member["type"]?.GetValue<string>() is { } encodedType ? $"typeof({DecodeType(encodedType)})" : "null";
+        if (type == "syncObject")
+            return Block((member["members"] as JsonObject ?? []).Select(pair => (pair.Key, pair.Value as JsonObject)), " = ", key => key);
+        if (type.StartsWith("dictionary<", StringComparison.Ordinal))
+            return Block((member["elements"] as JsonObject ?? []).Select(pair => (pair.Key, pair.Value as JsonObject)), ": ",
+                key => type is "dictionary<enum>" ? key : type == "dictionary<string>" ? Quote(key) : key);
+        if (type.EndsWith("[]", StringComparison.Ordinal))
+        {
+            var elementType = type[..^2];
+            var values = (member["values"] as JsonArray ?? []).Select(element => Value(new JsonObject { ["$type"] = elementType, ["value"] = element?.DeepClone() })).ToList();
+            return values.Any(item => item is null) ? null : "[" + string.Join(", ", values) + "]";
+        }
+
         var value = member["value"];
         if (value is null)
             return type.EndsWith('?') || type is "string" or "Uri" or "enum?" ? "null" : null;
@@ -254,6 +269,19 @@ public sealed class ObjectReader
         }
 
         return null;
+    }
+
+    // A structure's members or a dictionary's entries; an entry the text cannot write is left out. The read-back
+    // holds every member of a structure, so this is the whole structure as the engine has it.
+    private string Block(IEnumerable<(string Key, JsonObject? Member)> entries, string separator, Func<string, string> keyText)
+    {
+        var written = entries
+            .Where(entry => entry.Member is not null && entry.Member["$type"]?.GetValue<string>() != "empty")
+            .Select(entry => (entry.Key, Text: Value(entry.Member!)))
+            .Where(entry => entry.Text is not null)
+            .Select(entry => keyText(entry.Key) + separator + entry.Text)
+            .ToList();
+        return written.Count == 0 ? "{}" : "{ " + string.Join(", ", written) + " }";
     }
 
     private static bool IsVector(string type) =>

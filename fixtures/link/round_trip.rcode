@@ -22,4 +22,12 @@ object "Link Round Trip" as kit {
     ValueCopy<float3> { Source = @source.Value; Target = @panel.Position }
     ValueCopy<float> { Source = @unset.Value; Target = @material.Smoothness }
   }
+
+  slot Structures {
+    slot Hips as hips
+    BipedRig { Bones = { Hips: @hips } }
+    DynamicTypeVariable { Value = typeof(float3) }
+    ValueGradientDriver<float> { Points = [{ Position = 0; Value = 1 }, { Position = 1; Value = 2.5 }] }
+    BoxArrayMesh { Points = [float3(0, 0, 0), float3(1, 2, 3)] }
+  }
 }

@@ -53,12 +53,20 @@ A value type's literal shape follows from its name: `float3` takes `float3(x, y,
 | `drive` | `FieldDrive<T>`, `DriveRef<T>` | `type`: the driven field's value type (`FieldDrive`); or `target`: the driven element (`DriveRef`) |
 | `list` | `SyncFieldList<T>` | `type`: the element type |
 | `referenceList` | `SyncRefList<T>`, `SyncAssetList<A>`, `AutoSyncRefList<T>`, `SyncRelayList<T>` | `target`: what each element points at |
-| `array` | `SyncArray<T>`, `RawArray<T>` | `type` |
-| `delegate` | `SyncDelegate<T>`, `SyncDelegateList<T>` | |
-| `dictionary` | `SyncDictionary<K, V>`, `SyncBag<T>` | |
-| `struct` | a member that is a structure of its own: `UserRef` and other `SyncObject`s, a `SyncList<T>` of them, `SyncTime`, `SyncPlayback`, `SyncVar`, `LinkTarget` | |
-| `type` | `SyncType`, `SyncTypeList` | |
+| `array` | `SyncArray<T>`, `RawArray<T>`, and `SyncLinear<T>` and `SyncCurve<T>` of keyframes | `type`: the element type (`float3`, `LinearKey<float>`) |
+| `delegate`, `delegateList` | `SyncDelegate<T>`, `SyncDelegateList<T>` | `type`: the delegate type; `signature`: its parameters, `(A,B)`, with `->R` for a return value |
+| `dictionary` | `SyncDictionary<K, V>` | `keyType`; `value`: each element, as a member entry with no name |
+| `bag` | `SyncBag<T>` and other `SyncBagBase` | `value` |
+| `struct` | a member that is a structure of its own (`UserRef` and other `SyncObject`s), or a `SyncTime`, `SyncPlayback`, `SyncVar` or `LinkTarget` | `type`: the `syncObjects` key of a `SyncObject`; none for the others |
+| `structList` | `SyncList<T>` | `value`: each element |
+| `type`, `typeList` | `SyncType`, `SyncTypeList` | |
 | `computed` | `RawOutput<T>` | |
+
+A component lists under `methods` its `[SyncMethod]` methods, the ones a delegate can name: name to the signatures of its overloads, written as a delegate's `signature` is.
+
+## SYNC OBJECT
+
+`syncObjects` holds the structures members are made of, keyed by their declaring types and name with every generic argument last (`ValueGradientDriver.Point<T>`, `ValueOverrideBase.Override<T>`), because nested structures of different components share short names. Each has `typeParameters` and `members`, read the way a component's are. A struct member's `type` names one with the component's type arguments in place: `ValueGradientDriver.Point<T>` in `ValueGradientDriver<T>`.
 
 A member the engine marks `[NonPersistent]` carries `"nonPersistent": true`: it is part of the component but a saved record leaves it out (`Worker.Save`).
 
@@ -94,6 +102,6 @@ resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
 
 The generator opens the install at `--resonite`, else at the `RESONITE_PATH` environment variable, else at Steam's default folder, and loads every assembly the engine treats as a data model assembly (`DataModelAssemblyAttribute`) as metadata: no engine code runs. Every concrete component goes into `components`, every ProtoFlux node component into `nodes`, and every type a member or port names into `types`. `engineVersion` is the install's `Build.version`.
 
-On standard error it reports what it could not place: a name two types share (the first, in order of full name, keeps it), a type the engine does not encode (written with an empty `encoded`), a member of no known kind, a node with no runtime type, and a generic node whose `IsValidGenericType` is more than one `Coder<T>` capability (written without `validTypes`). For the build of 2026.12.15.39 that is 41 shared names, 9 unencoded types and 61 validity rules not read, out of 1640 components, 6387 nodes and 693 types; 1943 nodes carry an `overload`.
+On standard error it reports what it could not place: a name two types share (the first, in order of full name, keeps it), a type the engine does not encode (written with an empty `encoded`), a member of no known kind, a node with no runtime type, and a generic node whose `IsValidGenericType` is more than one `Coder<T>` capability (written without `validTypes`). For the build of 2026.12.15.39 that is 41 shared names, 9 unencoded types and 61 validity rules not read, out of 1640 components, 6387 nodes, 759 types and 134 sync objects; 1943 nodes carry an `overload`.
 
 `validTypes` is read from IL: the `Coder<T>` static constructor is a switch on `typeof(T).Name`, each case setting the delegates (`_add`, `_sub`) a capability getter tests (`SupportsAddSub` is `_add != null && _sub != null`).

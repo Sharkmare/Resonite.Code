@@ -1,0 +1,17 @@
+object Rig as rig {
+  slot Hips as hips {}
+  slot Spine as spine {}
+  BipedRig { Bones = { Hips: @hips, Spine: @spine } }
+  DynamicTypeVariable { Value = typeof(float3) }
+  ValueGradientDriver<float> {
+    Points = [
+      { Position = 0; Value = 1 },
+      { Position = 1, Value = 2 }
+    ]
+  }
+  BoxArrayMesh { Points = [float3(0, 0, 0), float3(1, 1, 1)] }
+  AlphaOverLifetimeLinearGradient { AlphaOverLifetime = [key(0, 1), key(1, 0)] }
+  TouchButton as button {}
+  ArrowMesh as arrow {}
+  TouchButton { Pressed = @arrow.OnBakeMesh }
+}

@@ -85,11 +85,14 @@ public sealed class CatalogGeneratorTests(GeneratedCatalogFixture generated, ITe
     // The comparison can fail: a test catalog that disagrees with the engine in each way is caught.
     [Theory]
     [InlineData("\"type\": \"float3\"\n        },\n        \"UVScale\"", "\"type\": \"float2\"\n        },\n        \"UVScale\"", "component BoxMesh member Size")]
-    [InlineData("\"version\": 1,", "\"version\": 2,", "component BoxCollider version")]
+    [InlineData("FrooxEngine.BoxCollider\",\n      \"version\": 1,", "FrooxEngine.BoxCollider\",\n      \"version\": 2,", "component BoxCollider version")]
     [InlineData("\"OnTrue\",\n        \"OnFalse\"", "\"OnFalse\",\n        \"OnTrue\"", "node If impulseOutputs")]
     [InlineData("\"Trigger\",\n        \"StaticTrigger\",", "\"StaticTrigger\",\n        \"Trigger\",", "type ColliderType values")]
     [InlineData("\"runner\": \"UpdatingUser\"", "\"runner\": \"OnlyForUser\"", "node SecondsTimer fires")]
     [InlineData("\"overload\": \"Engine.Math.SmoothLerp\",\n      \"validTypes\": [\n        \"float\",", "\"overload\": \"Engine.Math.SmoothLerp\",\n      \"validTypes\": [\n        \"bool\",", "node ValueSmoothLerp<T> validTypes")]
+    [InlineData("\"type\": \"ButtonEventHandler\",\n          \"signature\": \"(IButton,ButtonEventData)\"", "\"type\": \"ButtonEventHandler\",\n          \"signature\": \"(IButton)\"", "component TouchButton member Pressed")]
+    [InlineData("\"keyType\": \"BodyNode\"", "\"keyType\": \"Slot\"", "component BipedRig member Bones")]
+    [InlineData("\"Position\": {\n          \"kind\": \"field\",\n          \"type\": \"float\"\n        },\n        \"Value\": {\n          \"kind\": \"field\",\n          \"type\": \"T\"", "\"Position\": {\n          \"kind\": \"field\",\n          \"type\": \"double\"\n        },\n        \"Value\": {\n          \"kind\": \"field\",\n          \"type\": \"T\"", "syncObject ValueGradientDriver.Point<T> member Position")]
     public void ADisagreementIsReported(string original, string changed, string expected)
     {
         var text = File.ReadAllText(RepositoryPaths.TestCatalogPath).ReplaceLineEndings("\n");

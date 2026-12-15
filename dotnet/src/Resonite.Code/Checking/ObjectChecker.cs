@@ -6,7 +6,7 @@ namespace Resonite.Code.Checking;
 // What a reference points at. FieldType is set for "@id.Member" when the field's value type is known.
 internal sealed record ResolvedReference(ObjectElement Element, bool IsMember, string? FieldType);
 
-internal sealed class ObjectChecker(Catalog catalog, FindingList findings, IReadOnlyDictionary<string, ModuleDeclaration> modules)
+internal sealed partial class ObjectChecker(Catalog catalog, FindingList findings, IReadOnlyDictionary<string, ModuleDeclaration> modules)
 {
     private const string ValueVariable = "DynamicValueVariable";
     private const string ReferenceVariable = "DynamicReferenceVariable";
@@ -318,58 +318,8 @@ internal sealed class ObjectChecker(Catalog catalog, FindingList findings, IRead
         }
 
         var value = assignment.Value;
-        switch (member.Kind)
-        {
-            case MemberKind.Computed:
-                findings.Error(FindingCodes.ComputedMember, assignment.Position, $"{owner} is computed by the engine and cannot be set");
-                return;
-            case MemberKind.Delegate or MemberKind.Dictionary or MemberKind.Struct or MemberKind.Array or MemberKind.Type:
-                findings.Error(FindingCodes.UnsupportedMember, assignment.Position, $"{owner} is a {member.Kind.ToString().ToLowerInvariant()} member, which version 1 cannot write");
-                return;
-            case MemberKind.Field:
-                if (!CheckValue(value, member.Type!, owner))
-                    return;
-                break;
-            case MemberKind.Reference:
-                if (!CheckReferenceValue(value, member.Target!, owner))
-                    return;
-                break;
-            case MemberKind.Drive:
-                if (value is LiteralExpression { Kind: LiteralKind.Null })
-                    break;
-                if (value is not ReferenceExpression { Members.Count: > 0 } driven)
-                {
-                    findings.Error(FindingCodes.MemberKind, assignment.Position, $"{owner} drives a field and takes @id.Member");
-                    return;
-                }
-
-                if (Resolve(driven) is not { } resolvedDrive)
-                    return;
-                CheckReferenceTarget(driven, resolvedDrive, member.Type is null ? member.Target! : $"IField<{member.Type}>", owner);
-                RecordDrive(driven, assignment.Position);
-                break;
-            case MemberKind.List:
-                if (value is not ListExpression values)
-                {
-                    findings.Error(FindingCodes.MemberKind, assignment.Position, $"{owner} is a list and takes [a, b, ...]");
-                    return;
-                }
-
-                if (!values.Items.All(item => CheckValue(item, member.Type!, owner)))
-                    return;
-                break;
-            case MemberKind.ReferenceList:
-                if (value is not ListExpression references)
-                {
-                    findings.Error(FindingCodes.MemberKind, assignment.Position, $"{owner} is a list of references and takes [@a, @b, ...]");
-                    return;
-                }
-
-                if (!references.Items.All(item => CheckReferenceValue(item, member.Target!, owner)))
-                    return;
-                break;
-        }
-
+        if (!CheckMemberValue(member, value, owner, assignment.Position))
+            return;
         component.Members.Add(new ObjectMemberValue(member, value, assignment.Position));
     }
 

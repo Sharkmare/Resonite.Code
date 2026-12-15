@@ -112,8 +112,15 @@ The type is the engine's type name without its namespace, with its type argument
 | colour | `colorX(r, g, b, a, <profile>)` with the profile `Linear`, `sRGB` or `sRGBAlpha` written out; `color(r, g, b, a)` |
 | enum | the value's name as an identifier: `Mode = Active`. A flags value is several names joined by `|`: `Flags = A | B`. |
 | null | `null`, for a nullable value, a string or a reference |
-| list | `[a, b, c]`: the whole list, replacing what the component had |
+| list, array | `[a, b, c]`: the whole list, replacing what the component had |
+| keyframes | an array of `LinearKey<T>` takes `[key(time, value), ...]`, of `CurveKey<T>` `[key(time, value, leftTangent, rightTangent), ...]`, the parts `SyncLinear` and `SyncCurve` save |
+| type | `typeof(float3)`, `typeof(ValueField<int>)`, or `null` |
+| structure | `{ Member = value; Other = value }`: the members of a structure the component holds (`ValueGradientDriver<float>.Points` holds `{ Position = 0; Value = 1 }`). A list of structures is `[{ ... }, { ... }]`. A member left out keeps its default. |
+| dictionary | `{ key: value, key: value }`: a key of the dictionary's key type (an enum name, a number, a string), each value as the dictionary's elements take it: `Bones = { Hips: @hips, Spine: @spine }` |
+| delegate | `@id.Method`: a `[SyncMethod]` of a component of the object whose parameters are the delegate's (`Pressed = @arrow.OnBakeMesh`), or `null`. A list of delegates is `[@a.M, @b.N]`. |
 | reference | see below |
+
+Inside a structure or dictionary, entries are separated by line breaks, `;` or `,`; inside a list `[ ]` a line break does not separate, so a list of structures over several lines puts its commas between the structures and may put line breaks inside them.
 
 ### References
 
@@ -305,7 +312,7 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 | `member-kind` | error | A value given to a reference member, a reference to a value member, a single value to a list. |
 | `computed-member` | error | A member the engine computes, which a text cannot set. |
 | `value-shape` | error | A literal of the wrong kind or shape for the member's type: text for a number, a `float2` for a `float3`, an enum name the enum does not have. |
-| `unsupported-member` | error | A member of a kind version 1 cannot write (a delegate, a dictionary, a structure, an array). |
+| `unsupported-member` | error | A member of a kind the language does not write: a bag (`SyncBag`, keyed by the engine's own ids), a `SyncPlayback`, `SyncTime`, `SyncVar` or link target, an array of a structure type other than keyframes. |
 | `slot-property` | error | A slot property that does not exist, or a value of the wrong shape for it. |
 | `duplicate-id` | error | An id given twice in one object, or a member set twice on one component. |
 | `undefined-reference` | error | `@id` names nothing in the object, or `@id.Member` names no member. |
@@ -326,6 +333,7 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 | `unused-input` | warning | A graph or module input nothing reads. |
 | `emit-outside-module` | error | `emit` in a graph that is not a module, or of an output the module does not declare. |
 | `type-mismatch` | error | A node input, a write or a drive given a value of a type it does not take. |
+| `delegate-target` | error | A delegate given a method the component does not have, one whose parameters are not the delegate's, or something other than a component. |
 | `unknown-operator` | error | An operator whose overload group has no node that takes its operands' types. |
 
 ## Grammar
@@ -363,7 +371,10 @@ sum           = product { ( "+" | "-" ) product } ;
 product       = unary { ( "*" | "/" | "%" ) unary } ;
 unary         = ( "!" | "-" ) unary | postfix ;
 postfix       = primary { "." ident } ;
-primary       = literal | call | ident | reference | variable | "(" expr ")" | list ;
+primary       = literal | call | ident | reference | variable | "(" expr ")" | list | typeof | block ;
+typeof        = "typeof" "(" type ")" ;
+block         = "{" { entry [ "," | ";" | line-end ] } "}" ;
+entry         = ident "=" expr | unary ":" expr ;
 call          = type "(" [ arg { "," arg } ] ")" ;
 arg           = ident "=" expr | expr ;
 value         = expr ;
@@ -380,6 +391,5 @@ A positional argument is allowed only in a value constructor (`float3(1, 2, 3)`)
 
 These are planned and refused by the checker until they land (code `unsupported-member` or `syntax`):
 
-- delegates, dictionaries, structured list items and `SyncArray` members of components;
 - saving graphs into a record (Resonite.Objects saves slots and components only in its first version);
 - reading a live object or a saved record back as text.

@@ -1,0 +1,9 @@
+object Panel as panel {
+  ArrowMesh as arrow {}
+  slot Lid as lid {}
+  TouchButton { Pressed = @arrow.OnBakeMesh }
+  TouchButton { Pressed = @arrow.Explode }
+  TouchButton { Pressed = @lid.Destroy }
+  TouchButton { Pressed = @arrow }
+  TouchButton { Pressed = @arrow.BakeMesh }
+}

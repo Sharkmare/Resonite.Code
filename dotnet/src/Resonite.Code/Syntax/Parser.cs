@@ -557,6 +557,9 @@ public sealed class Parser
             return inner;
         }
 
+        if (token.IsSymbol("{"))
+            return ParseBlockValue();
+
         if (token.IsSymbol("["))
         {
             Advance();
@@ -576,9 +579,48 @@ public sealed class Parser
     }
 
     // "Name<T>(" is a generic call; any other "<" after a name is a comparison.
+    private BlockExpression ParseBlockValue()
+    {
+        var open = ExpectSymbol("{");
+        var entries = new List<BlockEntry>();
+        SkipLineEnds();
+        while (!Current.IsSymbol("}"))
+        {
+            var start = Current;
+            Expression key = start.Kind == TokenKind.Identifier && (PeekToken(1).IsSymbol("=") || PeekToken(1).IsSymbol(":"))
+                ? new NameExpression(Advance().Text, start.Position)
+                : ParseUnary();
+            bool isAssignment;
+            if (TryAdvanceSymbol("="))
+                isAssignment = true;
+            else if (TryAdvanceSymbol(":"))
+                isAssignment = false;
+            else
+                throw Error(Current, "expected '=' (a member) or ':' (a dictionary entry)");
+            if (isAssignment && key is not NameExpression)
+                throw Error(start, "a member set with '=' is named by a word");
+            SkipLineEnds();
+            entries.Add(new BlockEntry(key, isAssignment, ParseExpressionItem(), start.Position));
+            TryAdvanceSymbol(",");
+            SkipLineEnds();
+        }
+
+        ExpectSymbol("}");
+        return new BlockExpression(entries, open.Position);
+    }
+
     private Expression ParseNameOrCall()
     {
         var token = Current;
+        if (token.Text == "typeof" && PeekToken(1).IsSymbol("("))
+        {
+            Advance();
+            Advance();
+            var type = ParseType();
+            ExpectSymbol(")");
+            return new TypeOfExpression(type, token.Position);
+        }
+
         if (PeekToken(1).IsSymbol("<"))
         {
             var saved = _index;

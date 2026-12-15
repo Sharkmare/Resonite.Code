@@ -39,6 +39,30 @@ public static partial class LinkValues
 
     public static JsonObject List(IEnumerable<JsonObject> elements) => new() { ["$type"] = "list", ["elements"] = new JsonArray([.. elements]) };
 
+    // Field_Type: the engine's encoded name of the type, null for none.
+    public static JsonObject TypeField(string? encoded) => new() { ["$type"] = "type", ["type"] = encoded };
+
+    // Array_T: "float3[]" with the element values, each as a field of that type would hold it.
+    public static JsonObject Array(string elementType, IEnumerable<Expression> values, Catalog catalog) => new()
+    {
+        ["$type"] = elementType + "[]",
+        ["values"] = new JsonArray([.. values.Select(value => Field(value, elementType, catalog)["value"]?.DeepClone())]),
+    };
+
+    public static JsonObject SyncObject(JsonObject members) => new() { ["$type"] = "syncObject", ["members"] = members };
+
+    // SyncDictionary_T for a key of value type T ("dictionary<int>"), SyncDictionary_Enum for an enum key, which
+    // WriteEnumDictionary checks against the encoded enum type.
+    public static JsonObject Dictionary(string keyType, Catalog catalog, IEnumerable<(string Key, JsonObject Value)> elements)
+    {
+        var entries = new JsonObject();
+        foreach (var (key, value) in elements)
+            entries[key] = value;
+        if (catalog.FindType(keyType) is { Kind: TypeKind.Enum } enumType)
+            return new JsonObject { ["$type"] = "dictionary<enum>", ["enumType"] = enumType.Encoded, ["elements"] = entries };
+        return new JsonObject { ["$type"] = $"dictionary<{keyType}>", ["elements"] = entries };
+    }
+
     // The engine's floatQ.Euler: degrees to radians, then FrooxEngine's own axis order (Elements.Core floatQ.EulerRad).
     public static double[] EulerQuaternion(double x, double y, double z)
     {

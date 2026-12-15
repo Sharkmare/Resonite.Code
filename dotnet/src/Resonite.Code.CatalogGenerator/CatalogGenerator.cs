@@ -59,6 +59,7 @@ public static class CatalogGenerator
         var coder = CoderCapabilities.Read(install, il);
         report.CoderUnread = coder is null;
         var usedTypes = new Dictionary<string, Type>(StringComparer.Ordinal);
+        var writer = new MemberWriter(names, reader, usedTypes);
         var component = install.RequireType(ComponentType);
         var nodeBinding = install.RequireType(NodeBindingType);
 
@@ -82,16 +83,17 @@ public static class CatalogGenerator
                     continue;
                 }
 
-                AddUnique(nodes, key, type, () => NodeEntry(type, NodeReader.Read(runtimeType, il), reader, bindingNames, names, usedTypes, coder, report), report);
+                AddUnique(nodes, key, type, () => NodeEntry(type, NodeReader.Read(runtimeType, il), reader, bindingNames, names, usedTypes, writer, coder, report), report);
                 continue;
             }
 
-            AddUnique(components, key, type, () => ComponentEntry(type, reader, baseNames, shared, names, usedTypes, report), report);
+            AddUnique(components, key, type, () => ComponentEntry(type, reader, baseNames, shared, names, usedTypes, writer, report), report);
         }
 
         var baseEntry = new JsonObject();
         foreach (var member in baseMembers)
-            baseEntry[member.Name] = MemberEntry(member, names, usedTypes);
+            baseEntry[member.Name] = writer.Entry(member);
+        var syncObjects = writer.SyncObjectEntries();
 
         var types = new SortedDictionary<string, JsonObject>(StringComparer.Ordinal);
         foreach (var (key, type) in usedTypes.OrderBy(pair => pair.Key, StringComparer.Ordinal))
@@ -111,6 +113,7 @@ public static class CatalogGenerator
             ["componentBase"] = new JsonObject { ["members"] = baseEntry },
             ["components"] = ToObject(components),
             ["nodes"] = ToObject(nodes),
+            ["syncObjects"] = ToObject(syncObjects),
         };
         return (catalog, report);
     }
@@ -119,7 +122,7 @@ public static class CatalogGenerator
         catalog.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n";
 
     private static JsonObject ComponentEntry(Type type, ComponentReader reader, HashSet<string> baseNames, HashSet<string> shared,
-        EngineTypeNames names, Dictionary<string, Type> usedTypes, GenerationReport report)
+        EngineTypeNames names, Dictionary<string, Type> usedTypes, MemberWriter writer, GenerationReport report)
     {
         var entry = new JsonObject { ["encoded"] = names.Encoded(type, withArguments: false) ?? "" };
         AddTypeParameters(entry, type);
@@ -134,9 +137,11 @@ public static class CatalogGenerator
         var members = new JsonObject();
         foreach (var member in reader.Members(type))
             if (!baseNames.Contains(member.Name))
-                members[member.Name] = MemberEntry(member, names, usedTypes);
+                members[member.Name] = writer.Entry(member);
         entry["members"] = members;
         entry["complete"] = true;
+        if (writer.Methods(type) is { Count: > 0 } methods)
+            entry["methods"] = methods;
         return entry;
     }
 
@@ -159,7 +164,7 @@ public static class CatalogGenerator
     }
 
     private static JsonObject NodeEntry(Type binding, GeneratedNode node, ComponentReader reader, HashSet<string> bindingNames,
-        EngineTypeNames names, Dictionary<string, Type> usedTypes, CoderCapabilities? coder, GenerationReport report)
+        EngineTypeNames names, Dictionary<string, Type> usedTypes, MemberWriter writer, CoderCapabilities? coder, GenerationReport report)
     {
         var entry = new JsonObject { ["encoded"] = names.Encoded(binding, withArguments: false) ?? "" };
         AddTypeParameters(entry, binding);
@@ -185,7 +190,7 @@ public static class CatalogGenerator
             .ToHashSet(StringComparer.Ordinal);
         var members = new JsonObject();
         foreach (var member in reader.Members(binding, ports))
-            members[member.Name] = MemberEntry(member, names, usedTypes);
+            members[member.Name] = writer.Entry(member);
         if (members.Count > 0)
             entry["members"] = members;
         return entry;
@@ -216,18 +221,6 @@ public static class CatalogGenerator
         entry["validTypes"] = new JsonArray(valid.Where(type => !unmanaged || type != "string").Select(type => (JsonNode)type).ToArray());
     }
 
-    private static JsonObject MemberEntry(GeneratedMember member, EngineTypeNames names, Dictionary<string, Type> usedTypes)
-    {
-        var entry = new JsonObject { ["kind"] = member.Kind };
-        if (member.ValueType is { } valueType)
-            entry["type"] = Use(valueType, names, usedTypes);
-        if (member.Target is { } target)
-            entry["target"] = Use(target, names, usedTypes);
-        if (member.NonPersistent)
-            entry["nonPersistent"] = true;
-        return entry;
-    }
-
     private static JsonObject TypeEntry(Type type, EngineTypeNames names, GenerationReport report)
     {
         var encoded = names.Encoded(type);
@@ -252,7 +245,7 @@ public static class CatalogGenerator
     }
 
     // Records every non-generic type a name uses, so the types section lists each one once.
-    private static string Use(Type type, EngineTypeNames names, Dictionary<string, Type> usedTypes)
+    internal static string Use(Type type, EngineTypeNames names, Dictionary<string, Type> usedTypes)
     {
         Collect(type, names, usedTypes);
         return names.Text(type);

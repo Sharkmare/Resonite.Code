@@ -123,6 +123,97 @@
     "ITexture2D": {
       "kind": "reference",
       "encoded": "[FrooxEngine]FrooxEngine.ITexture2D"
+    },
+    "BodyNode": {
+      "kind": "enum",
+      "encoded": "[Renderite.Shared]Renderite.Shared.BodyNode",
+      "values": [
+        "NONE",
+        "Root",
+        "View",
+        "LeftController",
+        "RightController",
+        "Hips",
+        "Spine",
+        "Chest",
+        "UpperChest",
+        "Neck",
+        "Head",
+        "Jaw",
+        "LeftEye",
+        "RightEye",
+        "LeftShoulder",
+        "LeftUpperArm",
+        "LeftLowerArm",
+        "LeftHand",
+        "LeftPalm",
+        "LeftThumb_Metacarpal",
+        "LEFT_FINGER_START",
+        "LeftThumb_Proximal",
+        "LeftThumb_Distal",
+        "LeftThumb_Tip",
+        "LeftIndexFinger_Metacarpal",
+        "LeftIndexFinger_Proximal",
+        "LeftIndexFinger_Intermediate",
+        "LeftIndexFinger_Distal",
+        "LeftIndexFinger_Tip",
+        "LeftMiddleFinger_Metacarpal",
+        "LeftMiddleFinger_Proximal",
+        "LeftMiddleFinger_Intermediate",
+        "LeftMiddleFinger_Distal",
+        "LeftMiddleFinger_Tip",
+        "LeftRingFinger_Metacarpal",
+        "LeftRingFinger_Proximal",
+        "LeftRingFinger_Intermediate",
+        "LeftRingFinger_Distal",
+        "LeftRingFinger_Tip",
+        "LeftPinky_Metacarpal",
+        "LeftPinky_Proximal",
+        "LeftPinky_Intermediate",
+        "LeftPinky_Distal",
+        "LeftPinky_Tip",
+        "LEFT_FINGER_END",
+        "RightShoulder",
+        "RightUpperArm",
+        "RightLowerArm",
+        "RightHand",
+        "RightPalm",
+        "RightThumb_Metacarpal",
+        "RIGHT_FINGER_START",
+        "RightThumb_Proximal",
+        "RightThumb_Distal",
+        "RightThumb_Tip",
+        "RightIndexFinger_Metacarpal",
+        "RightIndexFinger_Proximal",
+        "RightIndexFinger_Intermediate",
+        "RightIndexFinger_Distal",
+        "RightIndexFinger_Tip",
+        "RightMiddleFinger_Metacarpal",
+        "RightMiddleFinger_Proximal",
+        "RightMiddleFinger_Intermediate",
+        "RightMiddleFinger_Distal",
+        "RightMiddleFinger_Tip",
+        "RightRingFinger_Metacarpal",
+        "RightRingFinger_Proximal",
+        "RightRingFinger_Intermediate",
+        "RightRingFinger_Distal",
+        "RightRingFinger_Tip",
+        "RightPinky_Metacarpal",
+        "RightPinky_Proximal",
+        "RightPinky_Intermediate",
+        "RightPinky_Distal",
+        "RightPinky_Tip",
+        "RIGHT_FINGER_END",
+        "LeftUpperLeg",
+        "LeftLowerLeg",
+        "LeftFoot",
+        "LeftToes",
+        "RightUpperLeg",
+        "RightLowerLeg",
+        "RightFoot",
+        "RightToes",
+        "END"
+      ]
     }
   },
   "componentBase": {
@@ -268,7 +359,9 @@
           "type": "bool"
         },
         "Pressed": {
-          "kind": "delegate"
+          "kind": "delegate",
+          "type": "ButtonEventHandler",
+          "signature": "(IButton,ButtonEventData)"
         },
         "Label": {
           "kind": "reference",
@@ -372,6 +465,327 @@
         "VersionNumber": {
           "kind": "computed"
         }
+      }
+    },
+    "BipedRig": {
+      "encoded": "[FrooxEngine]FrooxEngine.BipedRig",
+      "version": 2,
+      "implements": [
+        "ICustomInspector"
+      ],
+      "members": {
+        "ForwardAxis": {
+          "kind": "field",
+          "type": "float3?"
+        },
+        "Bones": {
+          "kind": "dictionary",
+          "keyType": "BodyNode",
+          "value": {
+            "kind": "reference",
+            "target": "Slot"
+          }
+        }
+      },
+      "complete": true,
+      "methods": {
+        "ClearDebugVisual": [
+          "(IButton,ButtonEventData)"
+        ],
+        "GenerateDebugVisual": [
+          "(IButton,ButtonEventData)"
+        ],
+        "GetRigDiagnosticInfo": [
+          "(IButton,ButtonEventData)"
+        ],
+        "OnDetectHandRigs": [
+          "(IButton,ButtonEventData)"
+        ],
+        "OnDetectLeftHand": [
+          "(IButton,ButtonEventData)"
+        ],
+        "OnDetectRightHand": [
+          "(IButton,ButtonEventData)"
+        ]
+      }
+    },
+    "DynamicTypeVariable": {
+      "encoded": "[FrooxEngine]FrooxEngine.DynamicTypeVariable",
+      "implements": [
+        "DynamicVariableBase<Type>",
+        "IDynamicVariable",
+        "IDynamicVariable<Type>"
+      ],
+      "members": {
+        "VariableName": {
+          "kind": "field",
+          "type": "string"
+        },
+        "Value": {
+          "kind": "type"
+        },
+        "OverrideOnLink": {
+          "kind": "field",
+          "type": "bool"
+        }
+      },
+      "complete": true
+    },
+    "ValueGradientDriver<T>": {
+      "encoded": "[FrooxEngine]FrooxEngine.ValueGradientDriver",
+      "typeParameters": [
+        "T"
+      ],
+      "members": {
+        "Progress": {
+          "kind": "field",
+          "type": "float"
+        },
+        "Target": {
+          "kind": "drive",
+          "type": "T"
+        },
+        "Interpolate": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "Points": {
+          "kind": "structList",
+          "value": {
+            "kind": "struct",
+            "type": "ValueGradientDriver.Point<T>"
+          }
+        }
+      },
+      "complete": true
+    },
+    "BoxArrayMesh": {
+      "encoded": "[FrooxEngine]FrooxEngine.BoxArrayMesh",
+      "version": 1,
+      "implements": [
+        "AssetProvider<Mesh>",
+        "DynamicAssetProvider<Mesh>",
+        "IAssetProvider",
+        "IAssetProvider<Mesh>",
+        "ICustomInspector",
+        "ProceduralAssetProvider<Mesh>",
+        "ProceduralMesh"
+      ],
+      "members": {
+        "HighPriorityIntegration": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "OverrideBoundingBox": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "OverridenBoundingBox": {
+          "kind": "field",
+          "type": "BoundingBox"
+        },
+        "Profile": {
+          "kind": "field",
+          "type": "ColorProfile"
+        },
+        "Points": {
+          "kind": "array",
+          "type": "float3"
+        },
+        "Sizes": {
+          "kind": "array",
+          "type": "float3"
+        },
+        "Rotations": {
+          "kind": "array",
+          "type": "floatQ"
+        },
+        "Colors": {
+          "kind": "array",
+          "type": "color"
+        },
+        "ColorsProfile": {
+          "kind": "field",
+          "type": "ColorProfile"
+        },
+        "UV_Scales": {
+          "kind": "array",
+          "type": "float3"
+        }
+      },
+      "complete": true,
+      "methods": {
+        "BakeMesh": [
+          "()"
+        ],
+        "OnBakeMesh": [
+          "(IButton,ButtonEventData)"
+        ],
+        "OnSetupRenderer": [
+          "(IButton,ButtonEventData)"
+        ]
+      }
+    },
+    "AlphaOverLifetimeLinearGradient": {
+      "encoded": "[FrooxEngine]FrooxEngine.PhotonDust.AlphaOverLifetimeLinearGradient",
+      "implements": [
+        "ICustomInspector",
+        "IParticleSystemModule<AlphaOverLifetimeGradient>",
+        "IParticleSystemSubsystem",
+        "ParticleSystemModule<AlphaOverLifetimeGradient>"
+      ],
+      "members": {
+        "AlphaOverLifetime": {
+          "kind": "array",
+          "type": "LinearKey<float>"
+        }
+      },
+      "complete": true,
+      "methods": {
+        "ClearFadeEffects": [
+          "(IButton,ButtonEventData)"
+        ],
+        "SetupAlphaFadeIn": [
+          "(IButton,ButtonEventData)"
+        ],
+        "SetupAlphaFadeInFadeOut": [
+          "(IButton,ButtonEventData)"
+        ],
+        "SetupAlphaFadeOut": [
+          "(IButton,ButtonEventData)"
+        ]
+      }
+    },
+    "ArrowMesh": {
+      "encoded": "[FrooxEngine]FrooxEngine.ArrowMesh",
+      "implements": [
+        "AssetProvider<Mesh>",
+        "DynamicAssetProvider<Mesh>",
+        "IAssetProvider",
+        "IAssetProvider<Mesh>",
+        "ICustomInspector",
+        "ProceduralAssetProvider<Mesh>",
+        "ProceduralMesh"
+      ],
+      "members": {
+        "HighPriorityIntegration": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "OverrideBoundingBox": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "OverridenBoundingBox": {
+          "kind": "field",
+          "type": "BoundingBox"
+        },
+        "Profile": {
+          "kind": "field",
+          "type": "ColorProfile"
+        },
+        "Vector": {
+          "kind": "field",
+          "type": "float3"
+        },
+        "Sides": {
+          "kind": "field",
+          "type": "int"
+        },
+        "BodyRadius": {
+          "kind": "field",
+          "type": "float"
+        },
+        "HeadRadius": {
+          "kind": "field",
+          "type": "float"
+        },
+        "HeadLength": {
+          "kind": "field",
+          "type": "float"
+        },
+        "MinimalBodyLength": {
+          "kind": "field",
+          "type": "float"
+        },
+        "SphereOnZero": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "BodyUVScale": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "BodyUVOffset": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "HeadUVScale": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "HeadUVOffset": {
+          "kind": "field",
+          "type": "float2"
+        },
+        "BaseColor": {
+          "kind": "field",
+          "type": "colorX"
+        },
+        "TopColor": {
+          "kind": "field",
+          "type": "colorX"
+        },
+        "HeadColor": {
+          "kind": "field",
+          "type": "colorX"
+        }
+      },
+      "complete": true,
+      "methods": {
+        "BakeMesh": [
+          "()"
+        ],
+        "OnBakeMesh": [
+          "(IButton,ButtonEventData)"
+        ],
+        "OnSetupRenderer": [
+          "(IButton,ButtonEventData)"
+        ]
+      }
+    },
+    "AudioClipPlayer": {
+      "encoded": "[FrooxEngine]FrooxEngine.AudioClipPlayer",
+      "implements": [
+        "AudioClipPlayerBase",
+        "IAudioDataSource",
+        "IItemMetadataSource",
+        "IPlayable",
+        "IWorldAudioDataSource"
+      ],
+      "members": {
+        "playback": {
+          "kind": "struct"
+        },
+        "Clip": {
+          "kind": "reference",
+          "target": "IAssetProvider<AudioClip>"
+        }
+      },
+      "complete": true,
+      "methods": {
+        "Pause": [
+          "()"
+        ],
+        "Play": [
+          "()"
+        ],
+        "Resume": [
+          "()"
+        ],
+        "Stop": [
+          "()"
+        ]
       }
     }
   },
@@ -942,6 +1356,23 @@
       },
       "outputs": {
         "*": "bool"
+      }
+    }
+  },
+  "syncObjects": {
+    "ValueGradientDriver.Point<T>": {
+      "typeParameters": [
+        "T"
+      ],
+      "members": {
+        "Position": {
+          "kind": "field",
+          "type": "float"
+        },
+        "Value": {
+          "kind": "field",
+          "type": "T"
+        }
       }
     }
   }

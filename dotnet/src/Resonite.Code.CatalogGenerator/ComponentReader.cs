@@ -2,7 +2,9 @@ using System.Reflection;
 
 namespace Resonite.Code.CatalogGenerator;
 
-internal sealed record GeneratedMember(string Name, string Kind, Type? ValueType, Type? Target, bool NonPersistent);
+// ValueType: a field's value; a delegate's delegate type; a struct's sync object; the element member type of a
+// dictionary, bag or struct list. KeyType: a dictionary's key.
+internal sealed record GeneratedMember(string Name, string Kind, Type? ValueType, Type? Target, bool NonPersistent, Type? KeyType = null);
 
 // Reads a component the way the engine builds its member table (WorkerInitializer.GatherWorkerFields and
 // Initialize) and classifies each member by the sync element it is.
@@ -30,13 +32,13 @@ internal sealed class ComponentReader(EngineTypeNames names)
         ("FrooxEngine.SyncAssetList`1", "referenceList"),
         ("FrooxEngine.AutoSyncRefList`1", "referenceList"),
         ("FrooxEngine.SyncRelayList`1", "referenceList"),
-        ("FrooxEngine.SyncDelegateList`1", "delegate"),
-        ("FrooxEngine.SyncTypeList", "type"),
+        ("FrooxEngine.SyncDelegateList`1", "delegateList"),
+        ("FrooxEngine.SyncTypeList", "typeList"),
         ("FrooxEngine.SyncArrayBase`1", "array"),
         ("FrooxEngine.RawArray`1", "array"),
         ("FrooxEngine.SyncDictionary`2", "dictionary"),
-        ("FrooxEngine.SyncBagBase`2", "dictionary"),
-        ("FrooxEngine.SyncList`1", "struct"),
+        ("FrooxEngine.SyncBagBase`2", "bag"),
+        ("FrooxEngine.SyncList`1", "structList"),
         ("FrooxEngine.SyncObject", "struct"),
         ("FrooxEngine.SyncTime", "struct"),
         ("FrooxEngine.SyncPlayback", "struct"),
@@ -54,14 +56,14 @@ internal sealed class ComponentReader(EngineTypeNames names)
         {
             if (skip is not null && skip.Contains(MemberName(field)))
                 continue;
-            var (kind, valueType, target) = Classify(field.FieldType);
-            if (kind is null)
+            var member = Element(field.FieldType) with { Name = MemberName(field), NonPersistent = HasAttribute(field, NonPersistentAttribute) };
+            if (member.Kind.Length == 0)
             {
                 Unclassified.Add($"{names.Text(workerType)}.{field.Name}: {field.FieldType.FullName ?? field.FieldType.Name}");
-                kind = "struct";
+                member = member with { Kind = "struct" };
             }
 
-            members.Add(new GeneratedMember(MemberName(field), kind, valueType, target, HasAttribute(field, NonPersistentAttribute)));
+            members.Add(member);
         }
 
         return members;
@@ -108,26 +110,30 @@ internal sealed class ComponentReader(EngineTypeNames names)
     private static bool HasAttribute(MemberInfo member, string fullName) =>
         member.GetCustomAttributesData().Any(attribute => attribute.AttributeType.FullName == fullName);
 
-    private (string? Kind, Type? ValueType, Type? Target) Classify(Type memberType)
+    // A member type classified by the sync element it is, nameless. Kind is empty for a type of no known kind.
+    public GeneratedMember Element(Type memberType)
     {
         foreach (var (definition, kind) in Kinds)
         {
             if (FindBase(memberType, definition) is not { } found)
                 continue;
             var arguments = found.IsGenericType ? found.GetGenericArguments() : [];
+            var member = new GeneratedMember("", kind, null, null, false);
             return (definition, kind) switch
             {
-                ("FrooxEngine.FieldDrive`1", _) => (kind, arguments[0], null),
-                ("FrooxEngine.DriveRef`1", _) => (kind, null, arguments[0]),
-                ("FrooxEngine.SyncRef`1", _) => (kind, null, arguments[0]),
-                ("FrooxEngine.SyncRefList`1" or "FrooxEngine.AutoSyncRefList`1" or "FrooxEngine.SyncRelayList`1", _) => (kind, null, arguments[0]),
-                ("FrooxEngine.SyncAssetList`1", _) => (kind, null, AssetProvider(memberType, arguments[0])),
-                (_, "field" or "list" or "array") => (kind, arguments[0], null),
-                _ => (kind, null, null),
+                ("FrooxEngine.FieldDrive`1", _) => member with { ValueType = arguments[0] },
+                ("FrooxEngine.DriveRef`1" or "FrooxEngine.SyncRef`1", _) => member with { Target = arguments[0] },
+                ("FrooxEngine.SyncRefList`1" or "FrooxEngine.AutoSyncRefList`1" or "FrooxEngine.SyncRelayList`1", _) => member with { Target = arguments[0] },
+                ("FrooxEngine.SyncAssetList`1", _) => member with { Target = AssetProvider(memberType, arguments[0]) },
+                ("FrooxEngine.SyncDictionary`2", _) => member with { KeyType = arguments[0], ValueType = arguments[1] },
+                ("FrooxEngine.SyncBagBase`2", _) => member with { ValueType = arguments[1] },
+                ("FrooxEngine.SyncObject", _) => member with { ValueType = memberType },
+                (_, "field" or "list" or "array" or "delegate" or "delegateList" or "structList") => member with { ValueType = arguments[0] },
+                _ => member,
             };
         }
 
-        return (null, null, null);
+        return new GeneratedMember("", "", null, null, false);
     }
 
     private static Type? FindBase(Type type, string definition)

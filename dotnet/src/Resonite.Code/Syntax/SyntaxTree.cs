@@ -106,3 +106,12 @@ public sealed record BinaryExpression(string Operator, Expression Left, Expressi
 public sealed record ConditionalExpression(Expression Condition, Expression WhenTrue, Expression WhenFalse, SourcePosition Position) : Expression(Position);
 
 public sealed record ListExpression(IReadOnlyList<Expression> Items, SourcePosition Position) : Expression(Position);
+
+// typeof(float3): a type, the value of a type member.
+public sealed record TypeOfExpression(TypeName Type, SourcePosition Position) : Expression(Position);
+
+// { A = 1; B = @x } sets the members of a structure; { Hips: @hips, Spine: @spine } gives a dictionary's entries.
+public sealed record BlockExpression(IReadOnlyList<BlockEntry> Entries, SourcePosition Position) : Expression(Position);
+
+// Key is a NameExpression for a member (IsAssignment, written with '='), any key value for a dictionary (':').
+public sealed record BlockEntry(Expression Key, bool IsAssignment, Expression Value, SourcePosition Position);

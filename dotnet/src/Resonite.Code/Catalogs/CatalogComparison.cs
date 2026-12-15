@@ -50,6 +50,23 @@ public static class CatalogComparison
             if (component.Complete)
                 foreach (var name in other.Members.Keys.Where(name => !component.Members.ContainsKey(name)))
                     differences.Add($"component {key} is marked complete and lacks member {name}");
+            foreach (var (method, signatures) in component.Methods ?? new Dictionary<string, IReadOnlyList<string>>())
+                Same(differences, $"component {key} method {method}", string.Join(" | ", signatures),
+                    other.Methods?.TryGetValue(method, out var engineSignatures) == true ? string.Join(" | ", engineSignatures) : "none");
+        }
+
+        foreach (var (key, syncObject) in partial.SyncObjects)
+        {
+            if (!full.SyncObjects.TryGetValue(key, out var other))
+            {
+                differences.Add($"syncObject {key}: not in the engine");
+                continue;
+            }
+
+            Same(differences, $"syncObject {key} typeParameters", string.Join(",", syncObject.TypeParameters), string.Join(",", other.TypeParameters));
+            foreach (var (name, member) in syncObject.Members)
+                Same(differences, $"syncObject {key} member {name}", Describe(member),
+                    other.Members.TryGetValue(name, out var otherMember) ? Describe(otherMember) : "none");
         }
 
         foreach (var (key, node) in partial.Nodes)
@@ -79,7 +96,8 @@ public static class CatalogComparison
     }
 
     private static string Describe(CatalogMember member) =>
-        $"{member.Kind} type={member.Type ?? "-"} target={member.Target ?? "-"}";
+        $"{member.Kind} type={member.Type ?? "-"} target={member.Target ?? "-"} key={member.KeyType ?? "-"} signature={member.Signature ?? "-"}"
+        + (member.Value is { } value ? $" value=({Describe(value)})" : "");
 
     private static void ComparePorts(List<string> differences, string label, IReadOnlyDictionary<string, string> partial, IReadOnlyDictionary<string, string> full)
     {

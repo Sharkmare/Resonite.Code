@@ -1,0 +1,16 @@
+object Rig as rig {
+  slot Hips as hips {}
+  BipedRig { Bones = { Hips: @hips, Elbow: @hips } }
+  BipedRig { Bones = [@hips] }
+  DynamicTypeVariable { Value = typeof(Nothing) }
+  DynamicTypeVariable { Value = float3(0, 0, 0) }
+  ValueGradientDriver<float> {
+    Points = [
+      { Position = 0; Value = 1 },
+      { Place = 1, Value = 2 }
+    ]
+  }
+  ValueGradientDriver<float> { Points = { Position = 0 } }
+  BoxArrayMesh { Points = [float3(0, 0, 0), 4] }
+  AlphaOverLifetimeLinearGradient { AlphaOverLifetime = [key(0, 1), key(1)] }
+}

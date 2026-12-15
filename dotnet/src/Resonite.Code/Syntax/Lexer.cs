@@ -64,7 +64,9 @@ public static class Lexer
             throw new SyntaxException(new SourcePosition(1, 1), "the file starts with a byte order mark");
         var tokens = new List<Token>();
         var scanner = new Scanner(source);
-        var groupDepth = 0;
+        // Open brackets, innermost last. Inside ( or [ a line end or ';' is not a statement end; inside { it is again,
+        // so a value block in a list ([ { A = 1; B = 2 } ]) separates its entries the way a body does.
+        var open = new Stack<char>();
         var pathNext = false;
         while (true)
         {
@@ -80,7 +82,7 @@ public static class Lexer
             if (current is '\n' or '\r')
             {
                 scanner.ReadLineBreak();
-                if (groupDepth == 0)
+                if (open.Count == 0 || open.Peek() == '{')
                     tokens.Add(new Token(TokenKind.LineEnd, "\n", null, position));
                 continue;
             }
@@ -118,17 +120,15 @@ public static class Lexer
             scanner.Advance(symbol.Length);
             if (symbol is ";")
             {
-                if (groupDepth == 0)
+                if (open.Count == 0 || open.Peek() == '{')
                     tokens.Add(new Token(TokenKind.LineEnd, ";", null, position));
                 continue;
             }
 
-            groupDepth += symbol switch
-            {
-                "(" or "[" => 1,
-                ")" or "]" => groupDepth > 0 ? -1 : 0,
-                _ => 0,
-            };
+            if (symbol is "(" or "[" or "{")
+                open.Push(symbol[0]);
+            else if (symbol is ")" or "]" or "}" && open.Count > 0)
+                open.Pop();
             tokens.Add(new Token(TokenKind.Symbol, symbol, null, position));
             if (symbol == "$")
                 pathNext = true;

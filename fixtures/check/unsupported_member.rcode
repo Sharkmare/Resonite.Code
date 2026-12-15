@@ -1,3 +1,4 @@
 object Thing {
+  AudioClipPlayer { playback = null }
   TouchButton { Pressed = null }
 }

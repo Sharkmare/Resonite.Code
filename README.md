@@ -115,7 +115,7 @@ resonite-code link push examples/sliding_door.rcode
 resonite-code link read RCode_1a2b3c4d_door --prefix RCode_1a2b3c4d
 ```
 
-`push` checks the file and refuses one with errors, then builds each object under `--parent` (the world root by default) in one batch, every slot, component and referenced member under an ID it chooses; references to a member the text leaves alone follow in a second batch once the engine has named that member. A push that fails is removed again. `read` prints a slot as an object in text, every persistent member the catalog knows; given the prefix a push printed, the read text keeps the original ids. One running session connects alone; with several, `--session NAME` picks one, and `--port` skips listening. A push does not create graphs yet: they are named on standard error and left out.
+`push` checks the file and refuses one with errors, then builds each object under `--parent` (the world root by default) in one batch, every slot, component and referenced member under an ID it chooses; references to a member the text leaves alone follow in a second batch once the engine has named that member. A push that fails is removed again. `read` prints a slot as an object in text, every persistent member the catalog knows; given the prefix a push printed, the read text keeps the original ids. One running session connects alone; with several, `--session NAME` picks one, and `--port` skips listening. A push does not create graphs yet: they are named on standard error and left out. A push refuses a delegate, because ResoniteLink writes a delegate as a reference, which sets its target and never its method (`ResoniteLinkTranslator.WriteMemberData`), and an array of keyframes, which ResoniteLink has no array for.
 
 ## Requirements
 

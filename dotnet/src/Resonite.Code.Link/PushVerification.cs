@@ -68,21 +68,46 @@ public static class PushVerification
                 continue;
             }
 
-            var same = member.Member.Kind switch
-            {
-                MemberKind.Field => JsonEquals(LinkValues.Field(member.Value, member.Member.Type!, catalog), LinkValues.Field(read.Value, member.Member.Type!, catalog)),
-                MemberKind.List => JsonEquals(
-                    LinkValues.List(((ListExpression)member.Value).Items.Select(item => LinkValues.Field(item, member.Member.Type!, catalog))),
-                    LinkValues.List(((ListExpression)read.Value).Items.Select(item => LinkValues.Field(item, member.Member.Type!, catalog)))),
-                _ => Describe(member.Value) == Describe(read.Value),
-            };
-            if (!same)
+            if (!Same(member.Member, member.Value, read.Value, catalog))
                 differences.Add($"{path}.{member.Member.Name}: written {Describe(member.Value)}, read {Describe(read.Value)}");
         }
     }
 
+    // A structure read back holds all its members, so a written structure is the same when every member the text
+    // set reads back the same. A dictionary or list must have exactly the written entries.
+    private static bool Same(CatalogMember member, Expression written, Expression read, Catalog catalog)
+    {
+        switch (member.Kind)
+        {
+            case MemberKind.Field:
+                return JsonEquals(LinkValues.Field(written, member.Type!, catalog), LinkValues.Field(read, member.Type!, catalog));
+            case MemberKind.List or MemberKind.Array when written is ListExpression writtenItems && read is ListExpression readItems:
+                return writtenItems.Items.Count == readItems.Items.Count
+                    && writtenItems.Items.Zip(readItems.Items).All(pair => JsonEquals(LinkValues.Field(pair.First, member.Type!, catalog), LinkValues.Field(pair.Second, member.Type!, catalog)));
+            case MemberKind.StructList when written is ListExpression writtenStructures && read is ListExpression readStructures:
+                return writtenStructures.Items.Count == readStructures.Items.Count
+                    && writtenStructures.Items.Zip(readStructures.Items).All(pair => Same(member.Value!, pair.First, pair.Second, catalog));
+            case MemberKind.Struct when written is BlockExpression writtenBlock && read is BlockExpression readBlock:
+                var members = catalog.SyncObjectMembers(member.Type!)!;
+                return writtenBlock.Entries.All(entry =>
+                    readBlock.Entries.FirstOrDefault(candidate => KeyOf(candidate) == KeyOf(entry)) is { } readEntry
+                    && Same(members[KeyOf(entry)], entry.Value, readEntry.Value, catalog));
+            case MemberKind.Dictionary when written is BlockExpression writtenDictionary && read is BlockExpression readDictionary:
+                return writtenDictionary.Entries.Count == readDictionary.Entries.Count
+                    && writtenDictionary.Entries.All(entry =>
+                        readDictionary.Entries.FirstOrDefault(candidate => KeyOf(candidate) == KeyOf(entry)) is { } readEntry
+                        && Same(member.Value!, entry.Value, readEntry.Value, catalog));
+            default:
+                return Describe(written) == Describe(read);
+        }
+    }
+
+    private static string KeyOf(BlockEntry entry) => Describe(entry.Key);
+
     private static string Describe(Expression value) => value switch
     {
+        TypeOfExpression typeOf => $"typeof({TypeText.Format(typeOf.Type)})",
+        BlockExpression block => "{ " + string.Join(", ", block.Entries.Select(entry => Describe(entry.Key) + (entry.IsAssignment ? " = " : ": ") + Describe(entry.Value))) + " }",
         ReferenceExpression reference => reference.ToString(),
         ListExpression list => "[" + string.Join(", ", list.Items.Select(Describe)) + "]",
         LiteralExpression { Kind: LiteralKind.Null } => "null",

@@ -161,7 +161,7 @@ public sealed class ObjectPush
         foreach (var member in component.Members)
         {
             _memberTargets.Clear();
-            var written = Member(member);
+            var written = Member(member.Member, member.Value);
             if (_referencedMembers.Contains((component, member.Member.Name)))
                 written["id"] = MemberId(componentId, member.Member.Name);
             if (_memberTargets.Count > 0)
@@ -178,23 +178,61 @@ public sealed class ObjectPush
         });
     }
 
-    private JsonObject Member(ObjectMemberValue member)
+    // The checker has held the value to the member's kind, so each case reads the shape it was given.
+    private JsonObject Member(CatalogMember definition, Expression value)
     {
-        var definition = member.Member;
         switch (definition.Kind)
         {
             case MemberKind.Field:
-                return LinkValues.Field(member.Value, definition.Type!, _catalog);
+                return LinkValues.Field(value, definition.Type!, _catalog);
             case MemberKind.List:
-                return LinkValues.List(((ListExpression)member.Value).Items.Select(item => LinkValues.Field(item, definition.Type!, _catalog)));
+                return LinkValues.List(((ListExpression)value).Items.Select(item => LinkValues.Field(item, definition.Type!, _catalog)));
             case MemberKind.Reference or MemberKind.Drive:
-                return ReferenceMember(member.Value);
+                return ReferenceMember(value);
             case MemberKind.ReferenceList:
-                return LinkValues.List(((ListExpression)member.Value).Items.Select(ReferenceMember).ToList());
+                return LinkValues.List(((ListExpression)value).Items.Select(ReferenceMember).ToList());
+            case MemberKind.Type:
+                return TypeMember(value);
+            case MemberKind.TypeList:
+                return LinkValues.List(((ListExpression)value).Items.Select(TypeMember).ToList());
+            case MemberKind.Array when ValueShapes.IsValueTypeName(definition.Type!, _catalog):
+                return LinkValues.Array(definition.Type!, ((ListExpression)value).Items, _catalog);
+            case MemberKind.Struct:
+                var structMembers = _catalog.SyncObjectMembers(definition.Type!)!;
+                var written = new JsonObject();
+                foreach (var entry in ((BlockExpression)value).Entries)
+                {
+                    var name = ((NameExpression)entry.Key).Name;
+                    written[name] = Member(structMembers[name], entry.Value);
+                }
+
+                return LinkValues.SyncObject(written);
+            case MemberKind.StructList:
+                return LinkValues.List(((ListExpression)value).Items.Select(item => Member(definition.Value!, item)).ToList());
+            case MemberKind.Dictionary:
+                return LinkValues.Dictionary(definition.KeyType!, _catalog,
+                    ((BlockExpression)value).Entries.Select(entry => (KeyText(entry.Key), Member(definition.Value!, entry.Value))).ToList());
+            case MemberKind.Delegate or MemberKind.DelegateList:
+                throw new LinkException($"{definition.Name} is a delegate: ResoniteLink writes a delegate as a reference, which sets its target and never its method "
+                    + "(ResoniteLinkTranslator.WriteMemberData, SyncDelegate's ISyncRef.Target), so a push cannot write one");
+            case MemberKind.Array:
+                throw new LinkException($"{definition.Name} is an array of {definition.Type}, and ResoniteLink has arrays of plain values only (Array_T)");
             default:
-                throw new LinkException($"{definition.Name} is a {definition.Kind.ToString().ToLowerInvariant()} member, which a push cannot write yet");
+                throw new LinkException($"{definition.Name} is a {definition.Kind.ToString().ToLowerInvariant()} member, which a push cannot write");
         }
     }
+
+    private JsonObject TypeMember(Expression value) =>
+        LinkValues.TypeField(value is TypeOfExpression typeOf ? EncodeType(typeOf.Type) : null);
+
+    // Coder<K>.EncodeToString writes an enum key by its name and a number in invariant form.
+    private static string KeyText(Expression key) => key switch
+    {
+        NameExpression name => name.Name,
+        LiteralExpression { Value: IFormattable number } => number.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
+        LiteralExpression literal => literal.Value?.ToString() ?? "",
+        _ => throw new LinkException($"a dictionary key at {key.Position} is not a value"),
+    };
 
     private JsonObject ReferenceMember(Expression value)
     {

@@ -24,13 +24,33 @@ public enum MemberKind
     Struct,
     Type,
     Computed,
+    StructList,
+    Bag,
+    DelegateList,
+    TypeList,
 }
 
 public sealed record CatalogType(string Name, TypeKind Kind, string Encoded, IReadOnlyList<string> Values, bool Flags);
 
 // Type and Target are written with the component's type parameters, substituted by Bind. A drive has a Type when
 // it drives a field (FieldDrive<T>) and a Target when it drives another element (DriveRef<T>).
-public sealed record CatalogMember(string Name, MemberKind Kind, string? Type, string? Target, bool NonPersistent = false);
+// A struct's Type names its sync object; a delegate's Type is its delegate type and Signature its parameters.
+// A dictionary, bag or struct list describes each element as Value, a member with no name; a dictionary has a KeyType.
+public sealed record CatalogMember(string Name, MemberKind Kind, string? Type, string? Target, bool NonPersistent = false,
+    string? KeyType = null, CatalogMember? Value = null, string? Signature = null)
+{
+    public CatalogMember Map(Func<string?, string?> substitute) => this with
+    {
+        Type = substitute(Type),
+        Target = substitute(Target),
+        KeyType = substitute(KeyType),
+        Signature = substitute(Signature),
+        Value = Value?.Map(substitute),
+    };
+}
+
+// A structure of members inside a component (SyncObject): a UserRef, a gradient point, a blendshape entry.
+public sealed record CatalogSyncObject(string Name, IReadOnlyList<string> TypeParameters, IReadOnlyDictionary<string, CatalogMember> Members);
 
 public sealed record CatalogComponent(
     string Name,
@@ -39,7 +59,8 @@ public sealed record CatalogComponent(
     int Version,
     IReadOnlyList<string> Implements,
     IReadOnlyDictionary<string, CatalogMember> Members,
-    bool Complete = false);
+    bool Complete = false,
+    IReadOnlyDictionary<string, IReadOnlyList<string>>? Methods = null);
 
 public sealed record RunnerBinding(string By, string Port);
 
@@ -65,12 +86,27 @@ public sealed class Catalog
     public const string Format = "resonite-code-catalog";
     public const int FormatVersion = 1;
 
-    private Catalog(string engineVersion, Dictionary<string, CatalogType> types, Dictionary<string, CatalogComponent> components, Dictionary<string, CatalogNode> nodes)
+    private Catalog(string engineVersion, Dictionary<string, CatalogType> types, Dictionary<string, CatalogComponent> components, Dictionary<string, CatalogNode> nodes,
+        Dictionary<string, CatalogSyncObject> syncObjects)
     {
         EngineVersion = engineVersion;
         Types = types;
         Components = components;
         Nodes = nodes;
+        SyncObjects = syncObjects;
+    }
+
+    // Keyed by declaring types and name, generic arguments last: "ValueGradientDriver.Point<T>".
+    public IReadOnlyDictionary<string, CatalogSyncObject> SyncObjects { get; }
+
+    // The members of the sync object a struct member's Type names, with its type arguments bound.
+    public IReadOnlyDictionary<string, CatalogMember>? SyncObjectMembers(string type)
+    {
+        var (name, arguments) = TypeText.Split(type);
+        if (FindGeneric(SyncObjects, name, arguments.Count, entry => entry.TypeParameters.Count) is not { } syncObject)
+            return null;
+        return syncObject.Members.ToDictionary(pair => pair.Key,
+            pair => pair.Value.Map(text => text is null ? null : TypeText.Substitute(text, syncObject.TypeParameters, arguments)), StringComparer.Ordinal);
     }
 
     public string EngineVersion { get; }
@@ -125,7 +161,7 @@ public sealed class Catalog
             var parameters = Strings(entry, "typeParameters");
             CheckKey(key, parameters);
             components[key] = new CatalogComponent(key, Text(entry, "encoded", key), parameters, entry["version"]?.GetValue<int>() ?? 0, Strings(entry, "implements"), members,
-                entry["complete"]?.GetValue<bool>() ?? false);
+                entry["complete"]?.GetValue<bool>() ?? false, Methods(entry));
         }
 
         var nodes = new Dictionary<string, CatalogNode>(StringComparer.Ordinal);
@@ -142,7 +178,23 @@ public sealed class Catalog
                 entry["typeConstraints"] is null ? null : Ports(entry, "typeConstraints"));
         }
 
-        return new Catalog(root["engineVersion"]?.GetValue<string>() ?? "", types, components, nodes);
+        var syncObjects = new Dictionary<string, CatalogSyncObject>(StringComparer.Ordinal);
+        foreach (var (key, entry) in Entries(root, "syncObjects"))
+        {
+            var parameters = Strings(entry, "typeParameters");
+            CheckKey(key, parameters);
+            syncObjects[key] = new CatalogSyncObject(key, parameters, ReadMembers(entry["members"] as JsonObject, key));
+        }
+
+        return new Catalog(root["engineVersion"]?.GetValue<string>() ?? "", types, components, nodes, syncObjects);
+    }
+
+    private static IReadOnlyDictionary<string, IReadOnlyList<string>>? Methods(JsonObject entry)
+    {
+        if (entry["methods"] is not JsonObject methods)
+            return null;
+        return methods.ToDictionary(pair => pair.Key,
+            pair => (IReadOnlyList<string>)(pair.Value as JsonArray ?? []).Select(signature => signature!.GetValue<string>()).ToList(), StringComparer.Ordinal);
     }
 
     public static string KeyBaseName(string key)
@@ -194,6 +246,15 @@ public sealed class Catalog
         {
             if (node is not JsonObject member)
                 throw new CatalogException($"member {owner}.{name} is not an object");
+            members[name] = ReadMember(member, name, owner);
+        }
+
+        return members;
+    }
+
+    private static CatalogMember ReadMember(JsonObject member, string name, string owner)
+    {
+        {
             var kind = Text(member, "kind", $"{owner}.{name}") switch
             {
                 "field" => MemberKind.Field,
@@ -207,6 +268,10 @@ public sealed class Catalog
                 "struct" => MemberKind.Struct,
                 "type" => MemberKind.Type,
                 "computed" => MemberKind.Computed,
+                "structList" => MemberKind.StructList,
+                "bag" => MemberKind.Bag,
+                "delegateList" => MemberKind.DelegateList,
+                "typeList" => MemberKind.TypeList,
                 var other => throw new CatalogException($"member {owner}.{name} has the unknown kind {other}"),
             };
             var type = member["type"]?.GetValue<string>();
@@ -217,10 +282,12 @@ public sealed class Catalog
                 throw new CatalogException($"member {owner}.{name} of kind {kind} needs a target");
             if (kind is MemberKind.Drive && type is null && target is null)
                 throw new CatalogException($"member {owner}.{name} of kind {kind} needs a type or a target");
-            members[name] = new CatalogMember(name, kind, type, target, member["nonPersistent"]?.GetValue<bool>() ?? false);
+            var value = member["value"] is JsonObject element ? ReadMember(element, "", $"{owner}.{name}") : null;
+            if (kind is MemberKind.Dictionary or MemberKind.StructList && value is null)
+                throw new CatalogException($"member {owner}.{name} of kind {kind} needs a value");
+            return new CatalogMember(name, kind, type, target, member["nonPersistent"]?.GetValue<bool>() ?? false,
+                member["keyType"]?.GetValue<string>(), value, member["signature"]?.GetValue<string>());
         }
-
-        return members;
     }
 
     private static IEnumerable<(string Name, JsonObject Entry)> Entries(JsonObject root, string section)
@@ -256,7 +323,7 @@ public sealed record BoundComponent(CatalogComponent Definition, IReadOnlyList<T
 
     public CatalogMember? Member(string name) =>
         Definition.Members.TryGetValue(name, out var member)
-            ? member with { Type = Substitute(member.Type), Target = Substitute(member.Target) }
+            ? member.Map(Substitute)
             : null;
 
     public IEnumerable<string> MemberNames => Definition.Members.Keys;
@@ -275,6 +342,28 @@ public static class TypeText
     {
         var text = type.Arguments.Count == 0 ? type.Name : $"{type.Name}<{string.Join(",", type.Arguments.Select(Format))}>";
         return type.Nullable ? text + "?" : text;
+    }
+
+    // "A.B<x,C<y>>" is ("A.B", ["x", "C<y>"]): a name and its top-level type arguments.
+    public static (string Name, IReadOnlyList<string> Arguments) Split(string text)
+    {
+        var open = text.IndexOf('<');
+        if (open < 0 || !text.EndsWith('>'))
+            return (text, []);
+        var arguments = new List<string>();
+        var depth = 0;
+        var start = open + 1;
+        for (var index = start; index < text.Length - 1; index++)
+        {
+            depth += text[index] switch { '<' => 1, '>' => -1, _ => 0 };
+            if (text[index] != ',' || depth != 0)
+                continue;
+            arguments.Add(text[start..index]);
+            start = index + 1;
+        }
+
+        arguments.Add(text[start..^1]);
+        return (text[..open], arguments);
     }
 
     // Replaces whole-word parameter names: "IField<T>" with T = float3 is "IField<float3>".
