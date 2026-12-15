@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Saving an object as a package or record
+    url: https://github.com/Sharkmare/Resonite.Objects/issues
+    about: Problems with resonite-objects (save, read, import-gltf) belong in Resonite.Objects.
+  - name: A mesh, texture, animation or package file
+    url: https://github.com/Sharkmare/Resonite.Assets/issues
+    about: Asset files that are read, written or converted wrongly belong in Resonite.Assets.
+  - name: Resonite itself
+    url: https://github.com/Yellow-Dog-Man/Resonite-Issues/issues
+    about: When the engine, not these tools, does something wrong, report it to Resonite.

@@ -2,6 +2,12 @@
 
 You may use AI tools, but you must review and understand every commit and pull request you submit. [AI_POLICY.md](AI_POLICY.md) sets out what that means.
 
+## Reporting a file we handle wrong
+
+Resonite Code the checker gets wrong is the most useful report you can send: a finding the engine would not raise, one it misses, text the parser refuses, or an object the text cannot describe. Open an issue with the **A file we handle wrong** form: it asks for the text (or the package or record it came from), the command you ran, the checker's findings, what Resonite does with the same object, the catalog you used and the versions. Paste short text into the form; zip longer files and packages, since GitHub refuses `.rcode`, `.resonitepackage` and `.brson` as they are, and link them instead when they are over 25 MB. Issues are public: share only what you have the right to share.
+
+Problems that no particular file shows go in a bug report, and new constructs and findings in a feature request.
+
 ## Changing the language
 
 1. Find what the construct does in the engine and name the engine type in the specification and in a code comment.

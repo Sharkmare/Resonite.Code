@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in the command line, the library, the editor support or the docs is wrong, and no particular file shows it.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If a piece of Resonite Code shows the problem, use **A file we handle wrong** instead: the text is what lets us reproduce it.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Command line
+        - .NET library
+        - Language server
+        - Editor syntax highlighting
+        - Specification or documentation
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did and what went wrong. Paste output and stack traces as text.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The shortest steps that show it.
+  - type: input
+    id: library-version
+    attributes:
+      label: Resonite.Code version
+      description: The commit you built (`git rev-parse --short HEAD`).
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, .NET SDK version, and the editor and its version if it is about editor support.
+labels: ["bug"]

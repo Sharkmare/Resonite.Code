@@ -1,0 +1,26 @@
+name: Feature request
+description: Ask for a language construct, a finding, an editor feature or a change to the command line.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [spec/LANGUAGE.md](https://github.com/Sharkmare/Resonite.Code/blob/main/spec/LANGUAGE.md) is the language as it stands, and [ROADMAP.md](https://github.com/Sharkmare/Resonite.Code/blob/main/ROADMAP.md) the planned work. Check there first; if your request is already planned, say what you need from it.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: What you are trying to write or check, and what the language or the tools do not let you do yet.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would solve it
+      description: The construct, finding or option you have in mind. For a construct, show how you would like to write it.
+      render: text
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: An object in Resonite that you want to describe in text helps us most. Zip its package and attach it, or link it. Issues are public, so share only what you have the right to share.
+labels: ["enhancement"]
