@@ -1,0 +1,11 @@
+{
+  "name": "resonite-code-grammar-tests",
+  "private": true,
+  "description": "Runs the Resonite Code grammar tests with the TextMate engine VS Code uses.",
+  "type": "module",
+  "scripts": { "test": "node run_grammar_tests.mjs" },
+  "devDependencies": {
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.2.0"
+  }
+}

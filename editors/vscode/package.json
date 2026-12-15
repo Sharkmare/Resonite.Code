@@ -1,0 +1,28 @@
+{
+  "name": "resonite-code",
+  "displayName": "Resonite Code",
+  "description": "Syntax highlighting for Resonite Code (.rcode): Resonite objects, components, dynamic variables and ProtoFlux graphs as text.",
+  "version": "1.0.0",
+  "publisher": "Sharkmare",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/Sharkmare/Resonite.Code" },
+  "engines": { "vscode": "^1.60.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "rcode",
+        "aliases": ["Resonite Code", "rcode"],
+        "extensions": [".rcode"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rcode",
+        "scopeName": "source.rcode",
+        "path": "./syntaxes/rcode.tmLanguage.json"
+      }
+    ]
+  }
+}

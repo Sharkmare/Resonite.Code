@@ -12,6 +12,7 @@
 | `fixtures/check/` | One `.rcode` file per case and the findings (`code`, `line`) the checker must give for it. Every language implementation runs these. |
 | `fixtures/catalog/` | The test catalog the fixtures are checked against. |
 | `examples/` | Files that must give no finding. |
+| `editors/` | One TextMate grammar and language configuration in `editors/grammar/`, the VS Code, Visual Studio and Sublime Text packages generated from them by `build_editors.py`, and the grammar tests in `editors/test/`. |
 | `checks/` | Test groups for the Hive change-aware runner. |
 
 ## Layers

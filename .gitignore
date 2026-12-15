@@ -6,6 +6,8 @@ obj/
 .vscode/
 TestResults/
 
+node_modules/
+
 __pycache__/
 *.py[cod]
 

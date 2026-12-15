@@ -1,0 +1,197 @@
+// SYNTAX TEST "Packages/ResoniteCode/ResoniteCode.tmLanguage"
+
+   // a comment line
+// ^^ comment.line.double-slash punctuation.definition.comment
+//    ^^^^^^^^^ comment.line.double-slash
+
+   object "Sliding Door" as door {
+// ^^^^^^ storage.type.object
+//        ^^^^^^^^^^^^^^ entity.name.section string.quoted.double
+//                       ^^ keyword.other.as
+//                          ^^^^ entity.name.variable
+//                               ^ punctuation.section.block.begin
+
+   object Crate {
+//        ^^^^^ entity.name.section
+
+     Rotation = euler(0, 90, 0)
+//   ^^^^^^^^ variable.other.property
+//            ^ keyword.operator.assignment
+//              ^^^^^ entity.name.function
+//                       ^^ constant.numeric.integer
+
+     Scale = 0.5; Tag = "crate\n\u00e9"
+//   ^^^^^ variable.other.property
+//           ^^^ constant.numeric.float
+//              ^ punctuation.terminator.statement
+//                ^^^ variable.other.property
+//                            ^^ string.quoted.double constant.character.escape
+//                              ^^^^^^ constant.character.escape
+
+     Note = "bad \q escape"
+//               ^^ string.quoted.double invalid.illegal.unknown-escape
+
+     Small = 1e-3; Big = 2.5E+2; Count = -4
+//           ^^^^ constant.numeric.float
+//                       ^^^^^^ constant.numeric.float
+//                                       ^ keyword.operator.arithmetic
+//                                        ^ constant.numeric.integer
+
+     BoxCollider { Size = float3(1, 1, 1); Type = Static }
+//   ^^^^^^^^^^^ entity.name.type
+//                 ^^^^ variable.other.property
+//                        ^^^^^^ entity.name.function
+//                                         ^^^^ variable.other.property
+//                                                ^^^^^^ source.rcode - entity - variable - keyword
+
+     ValueField<int> as count { Value = true }
+//   ^^^^^^^^^^ entity.name.type
+//             ^ punctuation.definition.type-arguments.begin
+//              ^^^ entity.name.type
+//                 ^ punctuation.definition.type-arguments.end
+//                      ^^^^^ entity.name.variable
+//                                      ^^^^ constant.language.boolean
+
+     ValueCopy<int> { Source = @count.Value; Target = null }
+//                             ^ punctuation.definition.reference
+//                              ^^^^^ variable.other.reference
+//                                   ^^^^^^ variable.other.member
+//                                                    ^^^^ constant.language.null
+
+     Dictionary<string, List<int>>
+//   ^^^^^^^^^^ entity.name.type
+//              ^^^^^^ entity.name.type
+//                      ^^^^ entity.name.type
+//                    ^ punctuation.separator.comma
+//                           ^^^ entity.name.type
+
+     TouchButton as press
+//   ^^^^^^^^^^^ entity.name.type
+//                  ^^^^^ entity.name.variable
+
+     MeshRenderer { Materials = [@paint, @trim] }
+//   ^^^^^^^^^^^^ entity.name.type
+//                              ^ punctuation.section.brackets.begin
+//                                ^^^^^ variable.other.reference
+//                                            ^ punctuation.section.brackets.end
+
+     space Door
+//   ^^^^^ storage.type.space
+//         ^^^^ entity.name.variable.dynamic
+
+     var Door/Is-Open.Now: bool = false as is_open
+//   ^^^ storage.type.var
+//       ^^^^^^^^^^^^^^^^ entity.name.variable.dynamic
+//                       ^ punctuation.separator.type
+//                         ^^^^ entity.name.type
+//                                ^^^^^ constant.language.boolean
+//                                         ^^^^^^^ entity.name.variable
+
+     var "Door/Is Open": float3
+//       ^^^^^^^^^^^^^^ entity.name.variable.dynamic string.quoted.double
+//                       ^^^^^^ entity.name.type
+
+     external floor: Slot = "World/Floor" where Tag = "ground" index 0
+//   ^^^^^^^^ storage.type.external
+//            ^^^^^ entity.name.variable
+//                   ^^^^ entity.name.type
+//                                        ^^^^^ keyword.other.where
+//                                                             ^^^^^ keyword.other.index
+
+     slot "Toggle Button" as button {
+//   ^^^^ storage.type.slot
+//        ^^^^^^^^^^^^^^^ entity.name.section string.quoted.double
+//                           ^^^^^^ entity.name.variable
+
+     graph "Door Logic" {
+//   ^^^^^ storage.type.graph
+//         ^^^^^^^^^^^^ meta.graph entity.name.function string.quoted.double
+//                      ^ meta.graph punctuation.section.block.begin
+
+       runs HostUser()
+//     ^^^^ meta.graph keyword.control.runs
+//          ^^^^^^^^ meta.graph entity.name.function
+
+       let speed = 6 * 2
+//     ^^^ keyword.other.let
+//         ^^^^^ entity.name.variable
+//                   ^ keyword.operator.arithmetic
+
+       when ButtonEvents(Button = @press).Pressed {
+//     ^^^^ keyword.control.when
+//          ^^^^^^^^^^^^ entity.name.function
+//                       ^^^^^^ variable.other.property
+//                                       ^ punctuation.accessor
+//                                        ^^^^^^^ variable.other.member
+
+         $Door/IsOpen := !$Door/IsOpen && $(Game/Score: int) >= 3
+//       ^ punctuation.definition.variable
+//        ^^^^^^^^^^^ variable.other.dynamic
+//                    ^^ keyword.operator.assignment.write
+//                       ^ keyword.operator.logical
+//                                     ^^ keyword.operator.logical
+//                                          ^^^^^^^^^^ variable.other.dynamic
+//                                                      ^^^ entity.name.type
+//                                                           ^^ keyword.operator.comparison
+
+         StartAsyncTask() via * as task {
+//       ^^^^^^^^^^^^^^ entity.name.function
+//                        ^^^ keyword.control.via
+//                            ^ keyword.operator.arithmetic
+//                                 ^^^^ entity.name.variable
+
+           Next { fire reset }
+//         ^^^^ meta.graph entity.name.label
+//                ^^^^ keyword.control.fire
+
+         }
+//       ^ meta.graph punctuation.section.block.end
+
+         if $Door/IsOpen { emit Opened } else { fire close }
+//       ^^ keyword.control.if
+//                         ^^^^ keyword.control.emit
+//                                       ^^^^ keyword.control.else
+
+       }
+//     ^ meta.graph punctuation.section.block.end
+
+       drive @panel.Position = $Door/IsOpen ? float3(-1.05, 1, 0) : float3(0, 1, 0)
+//     ^^^^^ keyword.control.drive
+//            ^^^^^ variable.other.reference
+//                 ^^^^^^^^^ variable.other.member
+//                                          ^ keyword.operator.ternary
+//                                                    ^^^^ constant.numeric.float
+//                                                                ^ meta.graph
+
+     }
+//   ^ meta.graph punctuation.section.block.end
+
+     ValueField<bool> as after_graph
+//   ^^^^^^^^^^ source.rcode entity.name.type - meta.graph
+
+   }
+// ^ punctuation.section.block.end
+
+   module Toggle {
+// ^^^^^^ storage.type.module
+//        ^^^^^^ meta.graph entity.name.function
+
+     in Trigger: impulse
+//   ^^ keyword.other.in
+//      ^^^^^^^ variable.parameter
+//               ^^^^^^^ keyword.other.impulse
+
+     in state: bool = unwired
+//      ^^^^^ variable.parameter
+//             ^^^^ entity.name.type
+
+     out Changed: impulse
+//   ^^^ keyword.other.out
+//       ^^^^^^^ variable.parameter
+
+     out value: bool = !state | false
+//       ^^^^^ variable.parameter
+//                            ^ keyword.operator.bitwise
+
+   }
+// ^ meta.graph punctuation.section.block.end

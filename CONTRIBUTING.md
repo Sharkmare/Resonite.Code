@@ -8,6 +8,7 @@ You may use AI tools, but you must review and understand every commit and pull r
 2. Change [spec/LANGUAGE.md](spec/LANGUAGE.md) first: the construct, its meaning and its grammar.
 3. Change the .NET implementation.
 4. Add a fixture to `fixtures/check/` for every new finding, and an example to `examples/` for every new construct that checks clean.
+5. Teach the editor grammar the new construct and add syntax test assertions for it ([editors/README.md](editors/README.md#changing-the-grammar)). A new keyword fails `EditorGrammarTests` until the grammar has it.
 
 ## Adding a finding
 
@@ -23,6 +24,10 @@ Add the code to `FindingCodes`, the table in the specification and a fixture tha
 
 ```powershell
 dotnet test dotnet/Resonite.Code.slnx
+```
+
+```powershell
+cd editors/test; npm install; node run_grammar_tests.mjs
 ```
 
 `python checks/changed_tests.py` runs only the groups whose files changed.

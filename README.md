@@ -53,9 +53,14 @@ The checker needs a catalog of the engine build the object is for. This reposito
 | `fixtures/catalog/` | the test catalog |
 | `fixtures/check/` | conformance fixtures: a file and the findings the checker must report for it |
 | `examples/` | files that must check clean |
+| `editors/` | syntax highlighting for VS Code, Visual Studio and Sublime Text, from one grammar |
 | `checks/` | test groups: `python checks/changed_tests.py` runs the tests for what changed |
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how the code is layered, [CONTRIBUTING.md](CONTRIBUTING.md) for how to change the language and [AI_POLICY.md](AI_POLICY.md) for using AI tools.
+
+## Editor support
+
+Syntax highlighting for VS Code, Visual Studio and Sublime Text, from one TextMate grammar. Install with `python editors/install.py vscode` (or `visualstudio`, `sublime`). See [editors/README.md](editors/README.md).
 
 ## Requirements
 

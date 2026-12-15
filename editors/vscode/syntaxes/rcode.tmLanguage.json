@@ -1,0 +1,561 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Resonite Code",
+  "scopeName": "source.rcode",
+  "fileTypes": [
+    "rcode"
+  ],
+  "comment": "Resonite Code version 1 (spec/LANGUAGE.md). The single source of every editor's grammar: edit this file, then run python editors/build_editors.py.",
+  "patterns": [
+    {
+      "include": "#graph-declaration"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#annotations"
+    },
+    {
+      "include": "#member-assignment"
+    },
+    {
+      "include": "#component"
+    },
+    {
+      "include": "#call"
+    },
+    {
+      "include": "#common"
+    }
+  ],
+  "repository": {
+    "common": {
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#dynamic-variable"
+        },
+        {
+          "include": "#reference"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#constants"
+        },
+        {
+          "include": "#numbers"
+        },
+        {
+          "include": "#member-access"
+        },
+        {
+          "include": "#type-arguments"
+        },
+        {
+          "include": "#operators"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "comment": {
+      "match": "(//).*$",
+      "name": "comment.line.double-slash.rcode",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.comment.rcode"
+        }
+      }
+    },
+    "string": {
+      "begin": "\"",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.begin.rcode"
+        }
+      },
+      "end": "\"|$",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.string.end.rcode"
+        }
+      },
+      "name": "string.quoted.double.rcode",
+      "patterns": [
+        {
+          "match": "\\\\(?:[\"\\\\nrt]|u[0-9A-Fa-f]{4})",
+          "name": "constant.character.escape.rcode"
+        },
+        {
+          "match": "\\\\.?",
+          "name": "invalid.illegal.unknown-escape.rcode"
+        }
+      ]
+    },
+    "graph-declaration": {
+      "comment": "A graph or module whose block opens on its own line: its body is read as graph steps.",
+      "begin": "\\b(graph|module)\\b\\s+(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}_][\\p{L}\\p{N}_]*))\\s*(\\{)",
+      "beginCaptures": {
+        "1": {
+          "name": "storage.type.$1.rcode"
+        },
+        "2": {
+          "name": "entity.name.function.rcode string.quoted.double.rcode"
+        },
+        "3": {
+          "name": "entity.name.function.rcode"
+        },
+        "4": {
+          "name": "punctuation.section.block.begin.rcode"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.block.end.rcode"
+        }
+      },
+      "name": "meta.graph.rcode",
+      "patterns": [
+        {
+          "include": "#graph-body"
+        }
+      ]
+    },
+    "graph-body": {
+      "patterns": [
+        {
+          "include": "#graph-block"
+        },
+        {
+          "include": "#annotations"
+        },
+        {
+          "include": "#as-declaration"
+        },
+        {
+          "include": "#output-block"
+        },
+        {
+          "include": "#member-assignment"
+        },
+        {
+          "include": "#call"
+        },
+        {
+          "include": "#common"
+        }
+      ]
+    },
+    "graph-block": {
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.block.begin.rcode"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.block.end.rcode"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#graph-body"
+        }
+      ]
+    },
+    "output-block": {
+      "comment": "An impulse output followed by the block of what it fires: Pressed { ... }.",
+      "match": "(?:^\\s*|(?<=[{;])\\s*)(?!(?:if|else|when)\\b)([\\p{L}_][\\p{L}\\p{N}_]*)(?=\\s*\\{)",
+      "captures": {
+        "1": {
+          "name": "entity.name.label.rcode"
+        }
+      }
+    },
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(object|slot)\\b\\s+(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}_][\\p{L}\\p{N}_]*))",
+          "captures": {
+            "1": {
+              "name": "storage.type.$1.rcode"
+            },
+            "2": {
+              "name": "entity.name.section.rcode string.quoted.double.rcode"
+            },
+            "3": {
+              "name": "entity.name.section.rcode"
+            }
+          }
+        },
+        {
+          "match": "\\b(graph|module)\\b\\s+(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}_][\\p{L}\\p{N}_]*))",
+          "captures": {
+            "1": {
+              "name": "storage.type.$1.rcode"
+            },
+            "2": {
+              "name": "entity.name.function.rcode string.quoted.double.rcode"
+            },
+            "3": {
+              "name": "entity.name.function.rcode"
+            }
+          }
+        },
+        {
+          "match": "\\b(external)\\b\\s+([\\p{L}_][\\p{L}\\p{N}_]*)(?:\\s*(:)\\s*([\\p{L}_][\\p{L}\\p{N}_]*))?",
+          "captures": {
+            "1": {
+              "name": "storage.type.external.rcode"
+            },
+            "2": {
+              "name": "entity.name.variable.rcode"
+            },
+            "3": {
+              "name": "punctuation.separator.type.rcode"
+            },
+            "4": {
+              "name": "entity.name.type.rcode"
+            }
+          }
+        },
+        {
+          "match": "\\b(var|space)\\b\\s+(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}\\p{N}/._-]+))(?:\\s*(:)\\s*([\\p{L}_][\\p{L}\\p{N}_]*))?",
+          "captures": {
+            "1": {
+              "name": "storage.type.$1.rcode"
+            },
+            "2": {
+              "name": "entity.name.variable.dynamic.rcode string.quoted.double.rcode"
+            },
+            "3": {
+              "name": "entity.name.variable.dynamic.rcode"
+            },
+            "4": {
+              "name": "punctuation.separator.type.rcode"
+            },
+            "5": {
+              "name": "entity.name.type.rcode"
+            }
+          }
+        },
+        {
+          "include": "#as-declaration"
+        }
+      ]
+    },
+    "as-declaration": {
+      "match": "\\b(as)\\b\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.as.rcode"
+        },
+        "2": {
+          "name": "entity.name.variable.rcode"
+        }
+      }
+    },
+    "annotations": {
+      "patterns": [
+        {
+          "match": "\\b(let)\\b\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.let.rcode"
+            },
+            "2": {
+              "name": "entity.name.variable.rcode"
+            }
+          }
+        },
+        {
+          "match": "\\b(in|out)\\b\\s+([\\p{L}_][\\p{L}\\p{N}_]*)\\s*(:)\\s*(?:(impulse)\\b|([\\p{L}_][\\p{L}\\p{N}_]*))",
+          "captures": {
+            "1": {
+              "name": "keyword.other.$1.rcode"
+            },
+            "2": {
+              "name": "variable.parameter.rcode"
+            },
+            "3": {
+              "name": "punctuation.separator.type.rcode"
+            },
+            "4": {
+              "name": "keyword.other.impulse.rcode"
+            },
+            "5": {
+              "name": "entity.name.type.rcode"
+            }
+          }
+        }
+      ]
+    },
+    "member-assignment": {
+      "comment": "A member set in a component block, or a named argument of a call: Size = ...",
+      "match": "([\\p{L}_][\\p{L}\\p{N}_]*)\\s*(?==(?!=))",
+      "captures": {
+        "1": {
+          "name": "variable.other.property.rcode"
+        }
+      }
+    },
+    "component": {
+      "comment": "A component on a slot: its type at the start of a statement, followed by its block, an id, or the end of the statement.",
+      "match": "(?:^\\s*|(?<=[{;])\\s*)(?!(?:object|slot|graph|module|external|space|var|in|out|let|when|if|else|runs|drive|fire|emit)\\b)([\\p{L}_][\\p{L}\\p{N}_]*)(?=(?:<[^<>()]*(?:<[^<>()]*>[^<>()]*)*>)?\\s*(?:\\{|\\bas\\b|;|\\}|//|$))",
+      "captures": {
+        "1": {
+          "name": "entity.name.type.rcode"
+        }
+      }
+    },
+    "call": {
+      "match": "([\\p{L}_][\\p{L}\\p{N}_]*)(?=(?:<[^<>()]*(?:<[^<>()]*>[^<>()]*)*>)?\\s*\\()",
+      "captures": {
+        "1": {
+          "name": "entity.name.function.rcode"
+        }
+      }
+    },
+    "type-arguments": {
+      "begin": "(?<=[\\p{L}\\p{N}_])(<)(?=[\\p{L}\\p{N}_\\s,<>?]*>)",
+      "beginCaptures": {
+        "1": {
+          "name": "punctuation.definition.type-arguments.begin.rcode"
+        }
+      },
+      "end": ">",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.type-arguments.end.rcode"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#type-arguments"
+        },
+        {
+          "match": "[\\p{L}_][\\p{L}\\p{N}_]*",
+          "name": "entity.name.type.rcode"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.rcode"
+        },
+        {
+          "match": "\\?",
+          "name": "keyword.operator.nullable.rcode"
+        }
+      ]
+    },
+    "dynamic-variable": {
+      "patterns": [
+        {
+          "begin": "(\\$)(\\()\\s*(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}\\p{N}/._-]+))",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.variable.rcode"
+            },
+            "2": {
+              "name": "punctuation.section.parens.begin.rcode"
+            },
+            "3": {
+              "name": "variable.other.dynamic.rcode string.quoted.double.rcode"
+            },
+            "4": {
+              "name": "variable.other.dynamic.rcode"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.parens.end.rcode"
+            }
+          },
+          "patterns": [
+            {
+              "match": "(:)\\s*([\\p{L}_][\\p{L}\\p{N}_]*)",
+              "captures": {
+                "1": {
+                  "name": "punctuation.separator.type.rcode"
+                },
+                "2": {
+                  "name": "entity.name.type.rcode"
+                }
+              }
+            },
+            {
+              "include": "#type-arguments"
+            }
+          ]
+        },
+        {
+          "match": "(\\$)(?:(\"(?:[^\"\\\\]|\\\\.)*\")|([\\p{L}\\p{N}/._-]+))",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.variable.rcode"
+            },
+            "2": {
+              "name": "variable.other.dynamic.rcode string.quoted.double.rcode"
+            },
+            "3": {
+              "name": "variable.other.dynamic.rcode"
+            }
+          }
+        }
+      ]
+    },
+    "reference": {
+      "match": "(@)([\\p{L}_][\\p{L}\\p{N}_]*)((?:\\.[\\p{L}_][\\p{L}\\p{N}_]*)*)",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.reference.rcode"
+        },
+        "2": {
+          "name": "variable.other.reference.rcode"
+        },
+        "3": {
+          "name": "variable.other.member.rcode"
+        }
+      }
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\b(when|if|else|runs|drive|fire|emit|via)\\b",
+          "name": "keyword.control.$1.rcode"
+        },
+        {
+          "match": "\\b(in|out|let|as|where|index|impulse)\\b",
+          "name": "keyword.other.$1.rcode"
+        },
+        {
+          "match": "\\b(object|slot|graph|module|external|space|var)\\b",
+          "name": "storage.type.$1.rcode"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "match": "\\b(?:true|false)\\b",
+          "name": "constant.language.boolean.rcode"
+        },
+        {
+          "match": "\\b(?:null)\\b",
+          "name": "constant.language.null.rcode"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "match": "\\b\\d+(?:\\.\\d+(?:[eE][+-]?\\d+)?|[eE][+-]?\\d+)\\b",
+          "name": "constant.numeric.float.rcode"
+        },
+        {
+          "match": "\\b\\d+\\b",
+          "name": "constant.numeric.integer.rcode"
+        }
+      ]
+    },
+    "member-access": {
+      "match": "(\\.)([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "captures": {
+        "1": {
+          "name": "punctuation.accessor.rcode"
+        },
+        "2": {
+          "name": "variable.other.member.rcode"
+        }
+      }
+    },
+    "operators": {
+      "patterns": [
+        {
+          "match": ":=",
+          "name": "keyword.operator.assignment.write.rcode"
+        },
+        {
+          "match": "==|!=|<=|>=|<|>",
+          "name": "keyword.operator.comparison.rcode"
+        },
+        {
+          "match": "&&|\\|\\||!",
+          "name": "keyword.operator.logical.rcode"
+        },
+        {
+          "match": "\\|",
+          "name": "keyword.operator.bitwise.rcode"
+        },
+        {
+          "match": "[-+*/%]",
+          "name": "keyword.operator.arithmetic.rcode"
+        },
+        {
+          "match": "[?:]",
+          "name": "keyword.operator.ternary.rcode"
+        },
+        {
+          "match": "=",
+          "name": "keyword.operator.assignment.rcode"
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "match": "\\{",
+          "name": "punctuation.section.block.begin.rcode"
+        },
+        {
+          "match": "\\}",
+          "name": "punctuation.section.block.end.rcode"
+        },
+        {
+          "match": "\\(",
+          "name": "punctuation.section.parens.begin.rcode"
+        },
+        {
+          "match": "\\)",
+          "name": "punctuation.section.parens.end.rcode"
+        },
+        {
+          "match": "\\[",
+          "name": "punctuation.section.brackets.begin.rcode"
+        },
+        {
+          "match": "\\]",
+          "name": "punctuation.section.brackets.end.rcode"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.comma.rcode"
+        },
+        {
+          "match": ";",
+          "name": "punctuation.terminator.statement.rcode"
+        },
+        {
+          "match": "@",
+          "name": "invalid.illegal.reference.rcode"
+        },
+        {
+          "match": "\\$",
+          "name": "invalid.illegal.variable.rcode"
+        }
+      ]
+    }
+  }
+}

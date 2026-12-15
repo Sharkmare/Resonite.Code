@@ -6,3 +6,10 @@ The code in this repository is MIT licensed (see `LICENSE`). It contains no thir
 |---|---|---|
 | Microsoft.NET.Test.Sdk | tests | MIT |
 | xunit, xunit.runner.visualstudio | tests | Apache-2.0 |
+
+The editor grammar tests in `editors/test` use these npm packages, which are not part of any editor package:
+
+| Package | Used by | License |
+|---|---|---|
+| vscode-textmate | grammar tests | MIT |
+| vscode-oniguruma | grammar tests | MIT |

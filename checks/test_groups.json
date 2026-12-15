@@ -3,7 +3,8 @@
     "**/bin/**",
     "**/obj/**",
     "**/__pycache__/**",
-    "checks/.test_state.json"
+    "checks/.test_state.json",
+    "**/node_modules/**"
   ],
   "must_be_run": [
     "dotnet/tests/*/*.csproj"
@@ -21,13 +22,39 @@
         "dotnet/tests/**",
         "fixtures/**",
         "examples/**",
-        "spec/**"
+        "spec/**",
+        "editors/grammar/**"
       ],
       "run": [
         [
           "dotnet",
           "test",
           "{root}/dotnet/tests/Resonite.Code.Tests/Resonite.Code.Tests.csproj"
+        ]
+      ]
+    },
+    {
+      "id": "editors",
+      "watch": [
+        "editors/grammar/**",
+        "editors/build_editors.py",
+        "editors/vscode/**",
+        "editors/visualstudio/**",
+        "editors/sublime/**",
+        "editors/test/*.mjs",
+        "editors/test/package*.json",
+        "examples/**",
+        "fixtures/check/**"
+      ],
+      "run": [
+        [
+          "python",
+          "{root}/editors/build_editors.py",
+          "--check"
+        ],
+        [
+          "node",
+          "{root}/editors/test/run_grammar_tests.mjs"
         ]
       ]
     }
