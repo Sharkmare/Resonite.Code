@@ -2,6 +2,13 @@
 
 A text language for Resonite objects: slots, components and their members, dynamic variables, ProtoFlux graphs and reusable graph modules, in one file. This repository holds the language specification, a parser and a checker that holds a file to a catalog of the engine's components and nodes.
 
+## Related repositories
+
+- [Resonite.Objects](https://github.com/Sharkmare/Resonite.Objects) authors complete objects in Resonite Code and saves them as ResonitePackages or BRSON records the engine loads. It uses this repository for the text, the parser and the checker.
+- [Resonite.Assets](https://github.com/Sharkmare/Resonite.Assets) reads, writes and converts Resonite asset files (meshes, animations, textures, data trees, packages) from .NET, Python and Rust. Resonite.Objects uses it for every file it reads and writes.
+
+This repository stays at the level of the text: what a file may say and whether it holds against the engine. Building or saving an object is the work of Resonite.Objects.
+
 ```rcode
 object "Sliding Door" as door {
   space Door
@@ -29,8 +36,6 @@ object "Sliding Door" as door {
 - [spec/LANGUAGE.md](spec/LANGUAGE.md): the language, version 1.
 - [spec/CATALOG.md](spec/CATALOG.md): the catalog format the checker reads.
 - [examples/](examples/): checked examples.
-
-Building or saving an object is not done here. [Resonite.Objects](https://github.com/Sharkmare/Resonite.Objects) saves a checked object as a ResonitePackage or a BRSON record.
 
 ## Checking a file
 
