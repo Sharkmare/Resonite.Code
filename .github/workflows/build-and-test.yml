@@ -29,4 +29,4 @@ jobs:
       - name: Grammar test packages
         run: npm ci --prefix editors/test
       - name: Test groups
-        run: python checks/changed_tests.py --all --only dotnet editors test-runner
+        run: python checks/changed_tests.py --all --only dotnet editors test-runner typescript
