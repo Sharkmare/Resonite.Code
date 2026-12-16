@@ -4,6 +4,7 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- Splice a nested ui into its object through a caller-supplied fragment writer (b0258bf)
 - Nest a ui block in an object: parse it as a slot item, share the object's id scope and let graphs name its elements (3c12ae7)
 - Language server: complete element types, props, style keys, value types, bind targets and press kinds inside a ui block (170ed11)
 - ui blocks: check type, prop, style key and value type names against the UIX vocabulary (7d41c77)
