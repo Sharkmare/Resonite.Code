@@ -34,7 +34,7 @@ public static class UiPrinter
         if (spec["spec"] is JsonObject root)
             Element(text, root, 1);
         text.AppendLine("}");
-        return text.ToString();
+        return text.ToString().ReplaceLineEndings("\n");
     }
 
     private static string NameOf(JsonObject spec)

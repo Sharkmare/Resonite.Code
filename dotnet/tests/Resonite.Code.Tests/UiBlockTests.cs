@@ -46,6 +46,10 @@ public sealed class UiBlockTests
         Assert.Equal(printed, UiPrinter.Print(lowered.Spec));
     }
 
+    [Theory]
+    [MemberData(nameof(Twins))]
+    public void ThePrinterEndsEveryLineWithLineFeed(string name) => Assert.DoesNotContain('\r', UiPrinter.Print(Json(name)));
+
     [Fact]
     public void ADifferentPropGivesADifferentSpec()
     {
