@@ -4,6 +4,9 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- Press action parity: short hex and colour array cases captured from the engine builder (72cb371)
+- Write UIX button press actions as Button components (f2472e4)
+- Replace the ResoniteLink package with a client of our own (0e14b2a)
 - CI: run the TypeScript transpiler's tests (50a78af)
 - TypeScript transpiler: comments meet the comment rules, twins of engine_adds and nested_enums (0212e6e)
 - TypeScript transpiler: list element references, nested types, twins of main's new fixtures (f890431)
