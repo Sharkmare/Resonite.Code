@@ -4,6 +4,8 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- Language server: complete element types, props, style keys, value types, bind targets and press kinds inside a ui block (170ed11)
+- ui blocks: check type, prop, style key and value type names against the UIX vocabulary (7d41c77)
 - UI fixtures: say where the spec copies and the engine capture come from (5530f1b)
 - ui printer: end every line with a line feed on every platform (5176a2c)
 - Read and write UIX interfaces as ui blocks (6051a7e)
