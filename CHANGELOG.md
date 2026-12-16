@@ -4,6 +4,7 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- Nest a ui block in an object: parse it as a slot item, share the object's id scope and let graphs name its elements (3c12ae7)
 - Language server: complete element types, props, style keys, value types, bind targets and press kinds inside a ui block (170ed11)
 - ui blocks: check type, prop, style key and value type names against the UIX vocabulary (7d41c77)
 - UI fixtures: say where the spec copies and the engine capture come from (5530f1b)
