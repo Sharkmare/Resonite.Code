@@ -70,7 +70,7 @@ public sealed class ExampleTwinTests
             Assert.True(File.Exists(Path.Combine(Paths.Examples, Path.GetFileNameWithoutExtension(path) + ".rcode")), $"{path} twins no example");
     }
 
-    // The comparison can fail: a twin that sets one member differently does not build what the example builds.
+    // A twin that sets one member differently must build something else.
     [Fact]
     public void ATwinThatDiffersInOneValueBuildsSomethingElse()
     {
@@ -86,7 +86,7 @@ public sealed class ExampleTwinTests
 
 public sealed class FixtureTwinTests
 {
-    // TypeScript has no '@', so a misspelt id reads as an enum name and gives member-kind, not undefined-reference.
+    // Without '@' a misspelt id reads as an enum name, so the checker says member-kind.
     private static readonly Dictionary<string, string> CodesDifferByDesign = new(StringComparer.Ordinal)
     {
         ["undefined_reference"] = "an unbound identifier is an enum name in TypeScript",

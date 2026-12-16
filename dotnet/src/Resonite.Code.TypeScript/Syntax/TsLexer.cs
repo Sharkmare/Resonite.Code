@@ -23,7 +23,7 @@ public enum TsTokenKind
     End,
 }
 
-/// <summary>NewlineBefore drives automatic semicolon insertion; Comments carries the `//` lines above into the .rcode.</summary>
+/// <summary>NewlineBefore ends a statement the way automatic semicolon insertion does.</summary>
 public sealed record TsToken(TsTokenKind Kind, string Text, string? Value, TsPosition Position, bool NewlineBefore, IReadOnlyList<string> Comments,
     bool TemplateHasSubstitution = false)
 {
@@ -41,7 +41,7 @@ public sealed record TsToken(TsTokenKind Kind, string Text, string? Value, TsPos
 
 public static class TsLexer
 {
-    // No ">>": nested type arguments (Map<K, List<V>>) need each '>' alone; the parser joins a shift back.
+    // Each '>' stays alone so nested type arguments can close.
     private static readonly string[] Punctuators =
     [
         "...", "===", "!==", "**=", "<<=", "&&=", "||=", "??=",

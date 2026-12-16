@@ -1,6 +1,6 @@
 namespace Resonite.Code.TypeScript.Syntax;
 
-/// <summary>Parses beyond the subset and keeps what it cannot translate as refused nodes, so every one is reported.</summary>
+/// <summary>Constructs outside the subset parse as refused nodes, so each one is reported.</summary>
 public sealed class TsParser
 {
     private readonly List<TsToken> _tokens;
@@ -672,7 +672,7 @@ public sealed class TsParser
                 bool isArrow = Current.Is("=>");
                 if (Current.Is(":"))
                 {
-                    // A ':' after ')' is a return type only if '=>' follows; otherwise it ends a conditional.
+                    // A ':' after ')' is a return type only when '=>' follows.
                     int typeStart = _index;
                     Advance();
                     try

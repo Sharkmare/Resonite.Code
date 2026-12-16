@@ -1,11 +1,11 @@
 namespace Resonite.Code.TypeScript;
 
-/// <summary>Only what ProtoFlux cannot say is refused here; a graph it can say but gets wrong is the checker's.</summary>
+/// <summary>Only what ProtoFlux cannot say is refused here, the rest is the checker's.</summary>
 public static class RefusalCodes
 {
     public const string Syntax = "syntax";
 
-    /// <summary>A loop with no count ProtoFlux could give a For node: while, do, for-in, for-of, a for of any other shape.</summary>
+    /// <summary>A loop with no count a For node could take.</summary>
     public const string UnboundedLoop = "unbounded-loop";
 
     /// <summary>A module use is a copy of its nodes, so a module that reaches itself would copy without end.</summary>
@@ -28,7 +28,7 @@ public static class RefusalCodes
     /// <summary>A slot, component or graph added to something that is not an object or slot declared above.</summary>
     public const string UnknownReceiver = "unknown-receiver";
 
-    /// <summary>An id of another object, or of any object from a graph outside one: ids only reach inside their own object.</summary>
+    /// <summary>Ids reach only inside their own object.</summary>
     public const string ForeignReference = "foreign-reference";
 
     public static readonly IReadOnlyList<string> All =

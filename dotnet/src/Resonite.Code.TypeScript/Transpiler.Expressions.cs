@@ -225,7 +225,7 @@ public static partial class Transpiler
                 var list = Expression(index.Target, scope);
                 if (list is null)
                     return null;
-                // Only a reference has elements in Resonite Code (`@id.List[N].Member`); a graph reads a list with a node.
+                // A graph reads a list element with a node, so only a reference is indexed.
                 if (list.Text.StartsWith('@'))
                     return new Rendered($"{list.Text}[{elementIndex}]", Precedence.Postfix);
             }

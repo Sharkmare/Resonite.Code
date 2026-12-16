@@ -17,7 +17,7 @@ public sealed record TypeScriptCheckResult(TranspileResult Transpiled, CheckResu
 
 public static class TypeScriptCheck
 {
-    /// <summary>The checker is the one backend every language shares: a TypeScript file holds when its Resonite Code holds.</summary>
+    /// <summary>The checker is the backend every language shares.</summary>
     public static TypeScriptCheckResult Check(string source, Catalog catalog, IEnumerable<ModuleDeclaration>? libraryModules = null)
     {
         var transpiled = Transpiler.Transpile(source);

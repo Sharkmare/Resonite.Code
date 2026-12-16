@@ -24,7 +24,7 @@ public static partial class Transpiler
         LoopIndex,
     }
 
-    /// <summary>Graph names are graph-wide, as in Resonite Code, so a node named in one when block can be fired from another.</summary>
+    /// <summary>Names are graph-wide, so one when block can fire a node named in another.</summary>
     private sealed record Scope(ObjectBuild? Object, bool IsModule)
     {
         public ExpressionMode Mode { get; init; } = ExpressionMode.Graph;

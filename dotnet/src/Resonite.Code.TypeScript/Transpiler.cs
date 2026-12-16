@@ -16,7 +16,7 @@ public sealed record TranspileResult(string? Rcode, IReadOnlyList<TranspileFindi
         LineSources.Count == 0 ? new TsPosition(1, 1) : LineSources[Math.Clamp(rcodeLine - 1, 0, LineSources.Count - 1)];
 }
 
-/// <summary>Objects are written flat, one receiver per statement, so every id is a top-level const as .rcode ids are object-wide.</summary>
+/// <summary>Each id is a top-level const, because .rcode ids are object-wide.</summary>
 public static partial class Transpiler
 {
     public static TranspileResult Transpile(string source)
@@ -475,7 +475,7 @@ public static partial class Transpiler
             return new GraphEntry(name.Value, id, body, call.Position, comments);
         }
 
-        /// <summary>A body runs once, when the graph is built, so it is no closure; one that takes parameters would be.</summary>
+        /// <summary>A body runs once at build time, so it is no closure unless it takes parameters.</summary>
         private bool IsBodyFunction(TsFunctionExpression function, string what)
         {
             if (function.Parameters.Count > 0)

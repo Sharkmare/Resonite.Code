@@ -1,4 +1,5 @@
 const tabs = object("Tabs");
+tabs.add(RectTransform);
 const tab = tabs.add(Button, { ColorDrivers: [{ NormalColor: colorX(1, 1, 1, 1, sRGB) }] });
 tabs.add(BooleanValueDriver<colorX>, { TargetField: tab.ColorDrivers[0].NormalColor });
 tabs.add(BooleanValueDriver<colorX>, { TargetField: tab.ColorDrivers[1].NormalColor });

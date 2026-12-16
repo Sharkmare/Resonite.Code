@@ -1,4 +1,3 @@
-// A door that slides open when its button is pressed.
 const door = object("Sliding Door");
 door.space("Door");
 const is_open = door.variable<bool>("Door/IsOpen", false);

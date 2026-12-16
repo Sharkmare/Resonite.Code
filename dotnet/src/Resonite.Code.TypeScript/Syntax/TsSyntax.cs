@@ -14,7 +14,7 @@ public sealed record TsUnionType(IReadOnlyList<TsType> Options, TsPosition Posit
 
 public sealed record TsArrayType(TsType Element, TsPosition Position) : TsType(Position);
 
-/// <summary>A type the subset does not write: a function type, a literal type, a tuple. Construct names it.</summary>
+/// <summary>A type the subset does not write.</summary>
 public sealed record TsUnsupportedType(string Construct, TsPosition Position) : TsType(Position);
 
 public sealed record TsParameter(string Name, TsType? Type, TsExpression? Default, bool Optional, bool Rest, TsPosition Position);
@@ -46,7 +46,7 @@ public sealed record TsImport(TsPosition Position) : TsStatement(Position);
 
 public sealed record TsEmpty(TsPosition Position) : TsStatement(Position);
 
-/// <summary>A statement parsed only to be refused: Code is the refusal, Construct what it is (`while`, `try`, `class`).</summary>
+/// <summary>A statement parsed only to be refused.</summary>
 public sealed record TsRefusedStatement(string Code, string Construct, TsPosition Position) : TsStatement(Position);
 
 public abstract record TsExpression(TsPosition Position);

@@ -1,0 +1,15 @@
+const panels = object("Panels");
+const written = panels.slot("Written");
+written.add(RectTransform);
+written.add(Button);
+const missing = panels.slot("Missing");
+missing.add(Button);
+const after = panels.slot("After");
+after.add(Button);
+after.add(RectTransform);
+const always = panels.slot("Always");
+always.add(RectTransform);
+always.add(Canvas);
+const maybe = panels.slot("Maybe");
+maybe.add(RectTransform);
+maybe.add(Mask);

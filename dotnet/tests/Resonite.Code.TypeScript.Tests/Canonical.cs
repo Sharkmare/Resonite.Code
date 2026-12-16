@@ -10,7 +10,7 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.TypeScript.Tests;
 
-/// <summary>Positions are left out, so a file and its TypeScript twin compare equal exactly when they build the same thing.</summary>
+/// <summary>Positions are left out, so a file and its twin compare equal when they build the same.</summary>
 internal static class Canonical
 {
     public static string Dump(object? value)
@@ -41,7 +41,7 @@ internal static class Canonical
         return text.ToString();
     }
 
-    // Lowering does not take module uses yet; Build compares those graphs by their checked syntax instead.
+    // Lowering does not take module uses yet, so Build compares their checked syntax.
     private static string Lowered(GraphDeclaration graph, CheckResult result, Catalog catalog, ObjectModel? owner)
     {
         try
