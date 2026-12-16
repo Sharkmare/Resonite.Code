@@ -4,6 +4,9 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- UI fixtures: say where the spec copies and the engine capture come from (5530f1b)
+- ui printer: end every line with a line feed on every platform (5176a2c)
+- Read and write UIX interfaces as ui blocks (6051a7e)
 - Press action parity: short hex and colour array cases captured from the engine builder (72cb371)
 - Write UIX button press actions as Button components (f2472e4)
 - Replace the ResoniteLink package with a client of our own (0e14b2a)
