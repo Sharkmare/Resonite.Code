@@ -275,6 +275,10 @@
         "Circle",
         "Cluster"
       ]
+    },
+    "ColorDialogInterface": {
+      "kind": "reference",
+      "encoded": "[FrooxEngine]FrooxEngine.ColorDialogInterface"
     }
   },
   "componentBase": {
@@ -1634,6 +1638,132 @@
           "when": "conditional"
         }
       ]
+    },
+    "ButtonToggle": {
+      "encoded": "[FrooxEngine]FrooxEngine.ButtonToggle",
+      "implements": [
+        "IButtonPressReceiver"
+      ],
+      "members": {
+        "TargetValue": {
+          "kind": "reference",
+          "target": "IField<bool>"
+        }
+      },
+      "complete": true
+    },
+    "ButtonValueSet<T>": {
+      "encoded": "[FrooxEngine]FrooxEngine.ButtonValueSet",
+      "typeParameters": [
+        "T"
+      ],
+      "validWhen": "IsEnginePrimitive",
+      "implements": [
+        "IButtonPressReceiver"
+      ],
+      "members": {
+        "TargetValue": {
+          "kind": "reference",
+          "target": "IField<T>"
+        },
+        "SetValue": {
+          "kind": "field",
+          "type": "T"
+        }
+      },
+      "complete": true
+    },
+    "ButtonValueCycle<T>": {
+      "encoded": "[FrooxEngine]FrooxEngine.ButtonValueCycle",
+      "typeParameters": [
+        "T"
+      ],
+      "validWhen": "IsEnginePrimitive",
+      "implements": [
+        "IButtonPressReceiver"
+      ],
+      "members": {
+        "TargetValue": {
+          "kind": "reference",
+          "target": "IField<T>"
+        },
+        "Values": {
+          "kind": "list",
+          "type": "T"
+        }
+      },
+      "complete": true
+    },
+    "ButtonDynamicImpulseTrigger": {
+      "encoded": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+      "implements": [
+        "IButtonHoverReceiver",
+        "IButtonPressReceiver"
+      ],
+      "members": {
+        "Target": {
+          "kind": "reference",
+          "target": "Slot"
+        },
+        "ExcludeDisabled": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "PressedTag": {
+          "kind": "field",
+          "type": "string"
+        },
+        "PressingTag": {
+          "kind": "field",
+          "type": "string"
+        },
+        "ReleasedTag": {
+          "kind": "field",
+          "type": "string"
+        },
+        "HoverEnterTag": {
+          "kind": "field",
+          "type": "string"
+        },
+        "HoverStayTag": {
+          "kind": "field",
+          "type": "string"
+        },
+        "HoverLeaveTag": {
+          "kind": "field",
+          "type": "string"
+        }
+      },
+      "complete": true
+    },
+    "ButtonEditColorX": {
+      "encoded": "[FrooxEngine]FrooxEngine.ButtonEditColorX",
+      "implements": [
+        "IButtonPressReceiver"
+      ],
+      "members": {
+        "Target": {
+          "kind": "reference",
+          "target": "IField<colorX>"
+        },
+        "_colorPicker": {
+          "kind": "reference",
+          "target": "ColorDialogInterface"
+        },
+        "Continuous": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "Alpha": {
+          "kind": "field",
+          "type": "bool"
+        },
+        "HDR": {
+          "kind": "field",
+          "type": "bool"
+        }
+      },
+      "complete": true
     }
   },
   "nodes": {

@@ -1,0 +1,17 @@
+{
+  "elements": [
+    { "id": "section", "type": "panel" },
+    { "id": "count", "type": "slider", "props": { "valueType": "int", "min": 0, "max": 5, "value": 1 } },
+    { "id": "swatch", "type": "image", "props": { "color": "#336699" } },
+    { "id": "label", "type": "text", "props": { "content": "x" } }
+  ],
+  "cases": [
+    { "name": "toggle", "action": { "kind": "toggleField", "targetId": "#section:slot", "member": "ActiveSelf" } },
+    { "name": "set_int", "action": { "kind": "setValue", "targetId": "#count", "member": "Value", "value": 2 } },
+    { "name": "set_string", "action": { "kind": "setValue", "targetId": "#label", "member": "Content", "value": "a \"b\"" } },
+    { "name": "set_color", "action": { "kind": "setValue", "targetId": "#swatch", "member": "Tint", "value": "#ff8000" } },
+    { "name": "cycle_int", "action": { "kind": "cycleValue", "targetId": "#count", "member": "Value", "values": [0, 1, 2] } },
+    { "name": "edit_color", "action": { "kind": "editColor", "targetId": "#swatch", "member": "Tint", "alpha": true, "continuous": false } },
+    { "name": "impulse", "action": { "kind": "dynamicImpulse", "tag": "Open", "releasedTag": "Close", "excludeDisabled": true, "target": "#section:slot" } }
+  ]
+}

@@ -92,6 +92,10 @@ var result = GraphLayout.LayOut(graph, new LayoutOptions { Relays = true, Inputs
 
 The layout takes a graph of nodes and wires (`FluxGraph`). Turning a graph written in Resonite Code into engine nodes is planned (see [ROADMAP.md](ROADMAP.md)).
 
+## Press actions
+
+`Resonite.Code.Ui.PressActions.Write(action, targets, catalog, label)` writes what a UI button does when pressed as the components the engine's UIX builder attaches for it: `ButtonToggle` for `toggleField`, `ButtonValueSet<T>` for `setValue`, `ButtonValueCycle<T>` for `cycleValue`, `ButtonEditColorX` for `editColor` and `ButtonDynamicImpulseTrigger` for `dynamicImpulse`. The action is one object or an array. `targets` resolves the fields and slots the action names to the caller's own references, and what comes back is the component type and its members in order, a member holding either Code text or a reference from `targets`. An action the catalog or the field types refuse throws a `PressActionException` listing every problem with the element and the place in the action.
+
 ## Layout
 
 | Path | Contents |

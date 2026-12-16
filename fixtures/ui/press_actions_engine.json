@@ -1,0 +1,179 @@
+{
+  "build": {
+    "warnings": []
+  },
+  "captured": {
+    "toggle": {
+      "slotId": "ID18D0000",
+      "components": [
+        {
+          "type": "ButtonToggle",
+          "data": {
+            "id": "ID18D8A00",
+            "type": "[FrooxEngine]FrooxEngine.ButtonToggle",
+            "shortType": "ButtonToggle",
+            "members": {
+              "persistent": true,
+              "UpdateOrder": 0,
+              "Enabled": true,
+              "TargetValue": "ID18B4300"
+            },
+            "slotId": "ID18D0000",
+            "slotName": "Button"
+          }
+        }
+      ]
+    },
+    "set_int": {
+      "slotId": "ID18D8F00",
+      "components": [
+        {
+          "type": "ButtonValueSet<int>",
+          "data": {
+            "id": "ID18E1900",
+            "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<int>",
+            "shortType": "ButtonValueSet`1",
+            "members": {
+              "persistent": true,
+              "UpdateOrder": 0,
+              "Enabled": true,
+              "TargetValue": "ID18B9F00",
+              "SetValue": 2
+            },
+            "slotId": "ID18D8F00",
+            "slotName": "Button"
+          }
+        }
+      ]
+    },
+    "set_string": {
+      "slotId": "ID18E1F00",
+      "components": [
+        {
+          "type": "ButtonValueSet<string>",
+          "data": {
+            "id": "ID18EA900",
+            "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<string>",
+            "shortType": "ButtonValueSet`1",
+            "members": {
+              "persistent": true,
+              "UpdateOrder": 0,
+              "Enabled": true,
+              "TargetValue": "ID18CD100",
+              "SetValue": "a \"b\""
+            },
+            "slotId": "ID18E1F00",
+            "slotName": "Button"
+          }
+        }
+      ]
+    },
+    "set_color": {
+      "slotId": "ID18EAF00",
+      "components": [
+        {
+          "type": "ButtonValueSet<colorX>",
+          "data": {
+            "id": "ID18F3900",
+            "type": "[FrooxEngine]FrooxEngine.ButtonValueSet<colorX>",
+            "shortType": "ButtonValueSet`1",
+            "members": {
+              "persistent": true,
+              "UpdateOrder": 0,
+              "Enabled": true,
+              "TargetValue": "ID18C9700",
+              "SetValue": {
+                "r": 1,
+                "g": 0.5019608,
+                "b": 0,
+                "a": 1,
+                "profile": "sRGB"
+              }
+            },
+            "slotId": "ID18EAF00",
+            "slotName": "Button"
+          }
+        }
+      ]
+    },
+    "cycle_int": {
+      "slotId": "ID18F3F00",
+      "components": [
+        {
+          "type": "ButtonValueCycle<int>",
+          "data": {
+            "id": "ID18FC900",
+            "type": "[FrooxEngine]FrooxEngine.ButtonValueCycle<int>",
+            "shortType": "ButtonValueCycle`1",
+            "members": {
+              "persistent": true,
+              "UpdateOrder": 0,
+              "Enabled": true,
+              "TargetValue": "ID18B9F00",
+              "Values": [
+                0,
+                1,
+                2
+              ]
+            },
+            "slotId": "ID18F3F00",
+            "slotName": "Button"
+          }
+        }
+      ]
+    },
+    "edit_color": {
+      "slotId": "ID18FD200",
+      "components": [
+        {
+          "type": "ButtonEditColorX",
+          "data": {
+            "id": "ID1905C00",
+            "type": "[FrooxEngine]FrooxEngine.ButtonEditColorX",
+            "shortType": "ButtonEditColorX",
+            "members": {
+              "persistent": true,
+              "UpdateOrder": 0,
+              "Enabled": true,
+              "Target": "ID18C9700",
+              "_colorPicker": "ID0",
+              "Continuous": false,
+              "Alpha": true,
+              "HDR": true
+            },
+            "slotId": "ID18FD200",
+            "slotName": "Button"
+          }
+        }
+      ]
+    },
+    "impulse": {
+      "slotId": "ID1906500",
+      "components": [
+        {
+          "type": "ButtonDynamicImpulseTrigger",
+          "data": {
+            "id": "ID190EF00",
+            "type": "[FrooxEngine]FrooxEngine.ButtonDynamicImpulseTrigger",
+            "shortType": "ButtonDynamicImpulseTrigger",
+            "members": {
+              "persistent": true,
+              "UpdateOrder": 0,
+              "Enabled": true,
+              "Target": "ID18B3E00",
+              "ExcludeDisabled": true,
+              "PressedTag": "Open",
+              "PressingTag": null,
+              "ReleasedTag": "Close",
+              "HoverEnterTag": null,
+              "HoverStayTag": null,
+              "HoverLeaveTag": null
+            },
+            "slotId": "ID1906500",
+            "slotName": "Button"
+          }
+        }
+      ]
+    }
+  }
+}
