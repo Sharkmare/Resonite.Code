@@ -122,7 +122,7 @@ public sealed class LanguageServerTests
             ["processId"] = null,
             ["rootUri"] = null,
             ["capabilities"] = new JsonObject(),
-            ["initializationOptions"] = new JsonObject { ["catalog"] = RepositoryPaths.TestCatalogPath },
+            ["initializationOptions"] = new JsonObject { ["catalog"] = RepositoryPaths.TestCatalogPath, ["uiVocabulary"] = UiVocabularyFile.Path },
         })!.AsObject();
 
     private static JsonObject Document(string uri) => new()

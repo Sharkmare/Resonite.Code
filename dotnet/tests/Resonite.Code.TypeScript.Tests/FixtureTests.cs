@@ -138,7 +138,7 @@ public sealed class FixtureTwinTests
         // TypeScript refuses a repeated const first, and has no ui, so those codes have no twin.
         var unreachable = new HashSet<string>(StringComparer.Ordinal)
         {
-            FindingCodes.Syntax, FindingCodes.DuplicateId, FindingCodes.UiStructure, FindingCodes.UiValue, FindingCodes.UiPlacement,
+            FindingCodes.Syntax, FindingCodes.DuplicateId, FindingCodes.UiStructure, FindingCodes.UiValue, FindingCodes.UiPlacement, FindingCodes.UiVocabulary,
         };
         var covered = Directory.EnumerateFiles(Paths.Twins, "*.expected.json").SelectMany(path => Paths.Expected(path)).Select(finding => finding.Code).ToHashSet();
         var all = typeof(FindingCodes).GetFields().Select(field => (string)field.GetValue(null)!).Where(code => !unreachable.Contains(code));

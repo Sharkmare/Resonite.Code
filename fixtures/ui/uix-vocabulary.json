@@ -1,0 +1,531 @@
+{
+  "format": "resonite-objects-uix-vocabulary",
+  "formatVersion": 1,
+  "types": {
+    "canvas": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "size",
+        "scale",
+        "grabbable",
+        "collider",
+        "billboard",
+        "title",
+        "titleHeight",
+        "backstop",
+        "fallbackFonts"
+      ],
+      "container": false,
+      "bind": false,
+      "action": false
+    },
+    "panel": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "color",
+        "sprite",
+        "nineSlice"
+      ],
+      "container": true,
+      "bind": false,
+      "action": false
+    },
+    "vstack": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "spacing",
+        "padding",
+        "childAlignment",
+        "forceExpandWidth",
+        "forceExpandHeight"
+      ],
+      "container": true,
+      "bind": false,
+      "action": false
+    },
+    "hstack": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "spacing",
+        "padding",
+        "childAlignment",
+        "forceExpandWidth",
+        "forceExpandHeight"
+      ],
+      "container": true,
+      "bind": false,
+      "action": false
+    },
+    "grid": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "cellSize",
+        "spacing",
+        "childAlignment"
+      ],
+      "container": true,
+      "bind": false,
+      "action": false
+    },
+    "scroll": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "alignment",
+        "lockIn",
+        "fit"
+      ],
+      "container": true,
+      "bind": false,
+      "action": false
+    },
+    "overlay": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "padding",
+        "childAlignment"
+      ],
+      "container": true,
+      "bind": false,
+      "action": false
+    },
+    "spacer": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "size"
+      ],
+      "container": false,
+      "bind": false,
+      "action": false
+    },
+    "text": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "content",
+        "fontSize",
+        "align",
+        "color",
+        "richText",
+        "autoSize",
+        "nullContent",
+        "font"
+      ],
+      "container": false,
+      "bind": false,
+      "action": false
+    },
+    "image": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "color",
+        "url",
+        "preserveAspect",
+        "sprite",
+        "nineSlice",
+        "interactionTarget",
+        "flipHorizontal",
+        "flipVertical"
+      ],
+      "container": false,
+      "bind": false,
+      "action": false
+    },
+    "rawImage": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "color",
+        "url",
+        "preserveAspect",
+        "interactionTarget",
+        "filterMode"
+      ],
+      "container": false,
+      "bind": false,
+      "action": false
+    },
+    "button": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "label",
+        "tint",
+        "icon",
+        "iconTint",
+        "colors",
+        "labelColor",
+        "textSplit"
+      ],
+      "container": false,
+      "bind": false,
+      "action": true
+    },
+    "slider": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "valueType",
+        "value",
+        "min",
+        "max",
+        "integers",
+        "height"
+      ],
+      "container": false,
+      "bind": true,
+      "action": false
+    },
+    "checkbox": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "label",
+        "state",
+        "labelFirst"
+      ],
+      "container": false,
+      "bind": true,
+      "action": true
+    },
+    "textField": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "text",
+        "prompt",
+        "password",
+        "richText"
+      ],
+      "container": false,
+      "bind": true,
+      "action": false
+    },
+    "progressBar": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "value",
+        "color",
+        "fillColor",
+        "height",
+        "power"
+      ],
+      "container": false,
+      "bind": true,
+      "action": false
+    },
+    "radio": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "valueType",
+        "value",
+        "label"
+      ],
+      "container": false,
+      "bind": true,
+      "action": false
+    },
+    "repeat": {
+      "props": [
+        "count",
+        "start",
+        "var"
+      ],
+      "container": false,
+      "bind": false,
+      "action": false
+    },
+    "tabs": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "labels",
+        "selected",
+        "tabHeight",
+        "tabSpacing",
+        "tabColor",
+        "selectedColor",
+        "tabTextColor"
+      ],
+      "container": true,
+      "bind": false,
+      "action": false
+    },
+    "dropdown": {
+      "props": [
+        "name",
+        "active",
+        "anchorMin",
+        "anchorMax",
+        "offsetMin",
+        "offsetMax",
+        "pivot",
+        "ignoreLayout",
+        "fitContent",
+        "options",
+        "valueType",
+        "value",
+        "height",
+        "optionHeight",
+        "optionSpacing",
+        "listGap",
+        "color",
+        "optionColor",
+        "selectedColor",
+        "open"
+      ],
+      "container": false,
+      "bind": true,
+      "action": false
+    }
+  },
+  "topKeys": [
+    "name",
+    "stylePreset",
+    "styles",
+    "spec"
+  ],
+  "stylePresets": [
+    "radiant",
+    "none"
+  ],
+  "elementKeys": [
+    "type",
+    "id",
+    "props",
+    "style",
+    "children",
+    "bind",
+    "action"
+  ],
+  "repeatKeys": [
+    "type",
+    "props",
+    "children"
+  ],
+  "bindKeys": [
+    "targetId",
+    "member",
+    "dynvar"
+  ],
+  "styleKeys": [
+    "minWidth",
+    "minHeight",
+    "preferredWidth",
+    "preferredHeight",
+    "flexibleWidth",
+    "flexibleHeight",
+    "width",
+    "height",
+    "forceExpandWidth",
+    "forceExpandHeight",
+    "textColor",
+    "buttonColor",
+    "sliderFillColor",
+    "highlightColor",
+    "textAlignment",
+    "childAlignment",
+    "buttonTextAlignment",
+    "textAutoSizeMin",
+    "textAutoSizeMax",
+    "textLineHeight",
+    "buttonTextPadding",
+    "buttonIconPadding",
+    "requireLockIn",
+    "font",
+    "nineSlice",
+    "buttonSpriteColor"
+  ],
+  "valueTypes": {
+    "slider": [
+      "float",
+      "double",
+      "int",
+      "long"
+    ],
+    "radio": [
+      "bool",
+      "int",
+      "long",
+      "float",
+      "double",
+      "string"
+    ],
+    "dropdown": [
+      "bool",
+      "int",
+      "long",
+      "float",
+      "double",
+      "string"
+    ]
+  },
+  "colors": {
+    "names": [
+      "background",
+      "black",
+      "button",
+      "clear",
+      "cyan",
+      "dark",
+      "darklight",
+      "disabled",
+      "green",
+      "header",
+      "heading",
+      "highlight",
+      "label",
+      "light",
+      "mid",
+      "midlight",
+      "orange",
+      "purple",
+      "red",
+      "text",
+      "white",
+      "yellow"
+    ],
+    "hexForms": [
+      "#rgb",
+      "#rgba",
+      "#rrggbb",
+      "#rrggbbaa"
+    ]
+  }
+}

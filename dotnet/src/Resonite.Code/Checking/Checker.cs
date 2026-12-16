@@ -6,7 +6,7 @@ namespace Resonite.Code.Checking;
 
 public static class Checker
 {
-    public static CheckResult Check(string source, Catalog catalog, IEnumerable<ModuleDeclaration>? libraryModules = null)
+    public static CheckResult Check(string source, Catalog catalog, IEnumerable<ModuleDeclaration>? libraryModules = null, UiVocabulary? uiVocabulary = null)
     {
         CodeFile file;
         try
@@ -18,10 +18,10 @@ public static class Checker
             return new CheckResult(null, [new Finding(FindingCodes.Syntax, Severity.Error, exception.Position, exception.Message)], []);
         }
 
-        return Check(file, catalog, libraryModules);
+        return Check(file, catalog, libraryModules, uiVocabulary);
     }
 
-    public static CheckResult Check(CodeFile file, Catalog catalog, IEnumerable<ModuleDeclaration>? libraryModules = null)
+    public static CheckResult Check(CodeFile file, Catalog catalog, IEnumerable<ModuleDeclaration>? libraryModules = null, UiVocabulary? uiVocabulary = null)
     {
         var findings = new FindingList();
         var modules = new Dictionary<string, ModuleDeclaration>(StringComparer.Ordinal);
@@ -42,7 +42,7 @@ public static class Checker
             new GraphChecker(catalog, findings, modules, null).CheckGraph(graph);
         foreach (var module in file.Modules)
             new GraphChecker(catalog, findings, modules, null).CheckModule(module);
-        var uis = file.Uis.Select(ui => UiChecker.Check(ui, findings)).OfType<LoweredUi>().ToList();
+        var uis = file.Uis.Select(ui => UiChecker.Check(ui, findings, uiVocabulary)).OfType<LoweredUi>().ToList();
 
         var ordered = findings.Items.OrderBy(finding => finding.Position.Line).ThenBy(finding => finding.Position.Column).ToList();
         return new CheckResult(file, ordered, objects, findings.Operators, uis);

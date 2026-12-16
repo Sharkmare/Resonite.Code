@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "code": "ui-vocabulary",
+      "line": 4
+    },
+    {
+      "code": "ui-vocabulary",
+      "line": 6
+    }
+  ]
+}

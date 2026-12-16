@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
 using Resonite.Code.Syntax;
+using Resonite.Code.Ui;
 
 namespace Resonite.Code.LanguageServer;
 
@@ -19,6 +20,7 @@ public sealed partial class Server
     private readonly Func<JsonObject?, Catalog?> loadCatalog;
     private readonly Dictionary<string, string> documents = new(StringComparer.Ordinal);
     private Catalog? catalog;
+    private UiVocabulary? uiVocabulary;
     private bool initialized;
     private bool shutdownRequested;
 
@@ -77,6 +79,7 @@ public sealed partial class Server
             case "initialize":
                 initialized = true;
                 catalog = loadCatalog(parameters?["initializationOptions"] as JsonObject);
+                uiVocabulary = LoadUiVocabulary(parameters?["initializationOptions"] as JsonObject);
                 Log.WriteLine(catalog is null ? "no catalog: syntax only" : $"catalog of engine {catalog.EngineVersion}");
                 return Capabilities();
             case "initialized":
@@ -146,10 +149,16 @@ public sealed partial class Server
             Publish(uri, Diagnose(text, library));
     }
 
+    private static UiVocabulary? LoadUiVocabulary(JsonObject? options)
+    {
+        string? path = options?["uiVocabulary"]?.GetValue<string>();
+        return string.IsNullOrEmpty(path) ? null : UiVocabulary.Load(path);
+    }
+
     private IReadOnlyList<Finding> Diagnose(string text, List<ModuleDeclaration> library)
     {
         if (catalog is not null)
-            return Checker.Check(text, catalog, library).Findings;
+            return Checker.Check(text, catalog, library, uiVocabulary).Findings;
         try
         {
             Parser.Parse(text);

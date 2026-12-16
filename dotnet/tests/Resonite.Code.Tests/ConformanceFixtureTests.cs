@@ -32,7 +32,7 @@ public sealed class ConformanceFixtureTests
         var source = File.ReadAllText(Path.Combine(RepositoryPaths.CheckFixtures, name + ".rcode"));
         var expected = Expected(Path.Combine(RepositoryPaths.CheckFixtures, name + ".expected.json"))
             .Select(finding => $"{finding.Code}@{finding.Line}").Order(StringComparer.Ordinal).ToList();
-        var result = Checker.Check(source, TestCatalog.Instance);
+        var result = Checker.Check(source, TestCatalog.Instance, uiVocabulary: UiVocabularyFile.Instance);
         var actual = result.Findings.Select(finding => $"{finding.Code}@{finding.Position.Line}").Order(StringComparer.Ordinal).ToList();
         Assert.Equal(expected, actual);
     }
@@ -87,6 +87,13 @@ internal static class RepositoryPaths
                 return directory.FullName;
         throw new InvalidOperationException("the tests run from inside the Resonite.Code repository");
     }
+}
+
+internal static class UiVocabularyFile
+{
+    public static string Path { get; } = System.IO.Path.Combine(RepositoryPaths.Root, "fixtures", "ui", "uix-vocabulary.json");
+
+    public static Resonite.Code.Ui.UiVocabulary Instance { get; } = Resonite.Code.Ui.UiVocabulary.Load(Path);
 }
 
 internal static class TestCatalog

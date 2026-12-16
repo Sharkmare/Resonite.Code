@@ -1,0 +1,8 @@
+ui Page {
+  canvas {
+    panel {
+      sparkle = 1
+    }
+    glowbox
+  }
+}

@@ -11,7 +11,7 @@ internal static class UiChecker
 
     private sealed record Declared(UiElement Element, int Order, bool InRepeatTemplate);
 
-    public static LoweredUi? Check(UiDeclaration ui, FindingList findings)
+    public static LoweredUi? Check(UiDeclaration ui, FindingList findings, UiVocabulary? vocabulary = null)
     {
         var problems = new List<UiProblem>();
         var lowered = UiLowering.Lower(ui, problems);
@@ -32,7 +32,49 @@ internal static class UiChecker
             Declare(root, false, declared, orders, ref order, findings);
         foreach (var root in ui.Roots)
             CheckReferences(root, declared, orders, findings);
+        if (vocabulary is not null)
+            CheckNames(ui, vocabulary, findings);
         return lowered;
+    }
+
+    private static void CheckNames(UiDeclaration ui, UiVocabulary vocabulary, FindingList findings)
+    {
+        foreach (var sheet in ui.Styles)
+            CheckStyleKeys(sheet.Entries, vocabulary, findings);
+        foreach (var root in ui.Roots)
+            CheckElementNames(root, vocabulary, findings);
+    }
+
+    private static void CheckStyleKeys(IReadOnlyList<UiProp> entries, UiVocabulary vocabulary, FindingList findings)
+    {
+        foreach (var entry in entries.Where(entry => entry.Name != "use" && !vocabulary.StyleKeys.Contains(entry.Name)))
+            findings.Error(FindingCodes.UiVocabulary, entry.Position, $"{entry.Name} is not a style key; keys: {string.Join(", ", vocabulary.StyleKeys)}");
+    }
+
+    private static void CheckElementNames(UiElement element, UiVocabulary vocabulary, FindingList findings)
+    {
+        if (!vocabulary.Types.TryGetValue(element.Type, out var names))
+        {
+            findings.Error(FindingCodes.UiVocabulary, element.Position, $"{element.Type} is not a UIX element type; types: {string.Join(", ", vocabulary.Types.Keys)}");
+        }
+        else
+        {
+            foreach (var prop in element.Props.Where(prop => !names.Props.Contains(prop.Name)))
+                findings.Error(FindingCodes.UiVocabulary, prop.Position, $"{prop.Name} is not a prop of {element.Type}; props: {string.Join(", ", names.Props)}");
+            if (element.Bind is not null && !names.Bind)
+                findings.Error(FindingCodes.UiPlacement, element.Bind.Position, $"a {element.Type} takes no bind");
+            if (element.Children.Count > 0 && !names.Container && element.Type is not ("canvas" or "repeat"))
+                findings.Error(FindingCodes.UiStructure, element.Children[0].Position, $"a {element.Type} holds no children");
+            if (vocabulary.ValueTypes.TryGetValue(element.Type, out var valid)
+                && element.Props.FirstOrDefault(prop => prop.Name == "valueType") is { Value: LiteralExpression { Kind: LiteralKind.String } literal } valueType
+                && !valid.Contains((string)literal.Value!))
+                findings.Error(FindingCodes.UiVocabulary, valueType.Position, $"{literal.Value} is not a {element.Type} value type; types: {string.Join(", ", valid)}");
+        }
+
+        if (element.Style?.Inline is { } inline)
+            CheckStyleKeys(inline, vocabulary, findings);
+        foreach (var child in element.Children)
+            CheckElementNames(child, vocabulary, findings);
     }
 
     private static void Declare(UiElement element, bool inTemplate, Dictionary<string, Declared> declared, Dictionary<UiElement, int> orders, ref int order, FindingList findings)

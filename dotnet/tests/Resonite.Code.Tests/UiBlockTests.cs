@@ -185,3 +185,62 @@ public sealed class UiBlockTests
         Assert.Single(file.Objects);
     }
 }
+
+public sealed class UiVocabularyTests
+{
+    private static readonly UiVocabulary Names = UiVocabularyFile.Instance;
+
+    private static string[] Messages(string source) =>
+        UiText.Read(source, Names).Findings.Select(finding => finding.Message).ToArray();
+
+    private static string[] Unaccepted(string source) =>
+        UiText.Read(source, Names).Findings.Where(finding => finding.Code is FindingCodes.Syntax or FindingCodes.UiVocabulary).Select(finding => finding.Message).ToArray();
+
+    [Fact]
+    public void EveryListedTypePropAndStyleKeyIsAccepted()
+    {
+        foreach (var (type, names) in Names.Types)
+        {
+            string props = string.Join("\n", names.Props.Select(prop => $"{prop} = 1"));
+            string element = type == "canvas" ? $"canvas {{ {props} }}" : $"canvas {{ {type} {{ {props} }} }}";
+            Assert.Empty(Unaccepted($"ui Names {{ {element} }}"));
+        }
+        string keys = string.Join("\n", Names.StyleKeys.Select(key => $"{key} = 1"));
+        Assert.Empty(Unaccepted($"ui Names {{ styles {{ all {{ {keys} }} }}\n canvas }}"));
+    }
+
+    [Fact]
+    public void AnUnlistedNameIsRefusedWithTheListedOnes()
+    {
+        Assert.Contains(Messages("ui N { canvas { glowbox\n } }"), message => message.Contains("glowbox is not a UIX element type", StringComparison.Ordinal));
+        Assert.Contains(Messages("ui N { canvas { panel { sparkle = 1 } } }"), message => message.Contains("sparkle is not a prop of panel; props: name", StringComparison.Ordinal));
+        Assert.Contains(Messages("ui N { styles { s { glow = 1 } }\n canvas }"), message => message.Contains("glow is not a style key", StringComparison.Ordinal));
+        Assert.Contains(Messages("ui N { canvas { slider { valueType = \"bigint\" } } }"), message => message.Contains("not a slider value type", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ABindOrPressOnATypeThatTakesNoneIsRefused()
+    {
+        Assert.Contains(Messages("ui N { canvas { panel as a\n text { bind @a.Value } } }"), message => message.Contains("a text takes no bind", StringComparison.Ordinal));
+        Assert.Contains(Messages("ui N { canvas { text { panel } } }"), message => message.Contains("a text holds no children", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void TheSpecFixturesPassTheVocabularyChecks()
+    {
+        foreach (var path in Directory.GetFiles(Path.Combine(RepositoryPaths.Root, "fixtures", "ui", "specs"), "*.rcode"))
+            Assert.Empty(UiText.Read(File.ReadAllText(path), Names).Findings);
+    }
+
+    [Fact]
+    public void WithoutAVocabularyNoNameIsHeldToIt()
+    {
+        Assert.Empty(UiText.Read("ui N { canvas { glowbox } }").Findings);
+    }
+
+    [Fact]
+    public void AFileOfAnotherFormatIsRefused()
+    {
+        Assert.Throws<InvalidDataException>(() => UiVocabulary.Parse("""{"format":"other","formatVersion":1}"""));
+    }
+}

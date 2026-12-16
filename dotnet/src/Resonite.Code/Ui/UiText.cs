@@ -12,7 +12,7 @@ public sealed record UiTextResult(IReadOnlyList<Finding> Findings, IReadOnlyList
 /// <summary>Reads the ui blocks of a text without a catalog: a host that only writes UIX needs none.</summary>
 public static class UiText
 {
-    public static UiTextResult Read(string source)
+    public static UiTextResult Read(string source, UiVocabulary? vocabulary = null)
     {
         CodeFile file;
         try
@@ -25,7 +25,7 @@ public static class UiText
         }
 
         var findings = new FindingList();
-        var uis = file.Uis.Select(ui => UiChecker.Check(ui, findings)).OfType<LoweredUi>().ToList();
+        var uis = file.Uis.Select(ui => UiChecker.Check(ui, findings, vocabulary)).OfType<LoweredUi>().ToList();
         return new UiTextResult(findings.Items.OrderBy(finding => finding.Position.Line).ThenBy(finding => finding.Position.Column).ToList(), uis);
     }
 }

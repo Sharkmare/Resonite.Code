@@ -19,7 +19,7 @@ public static partial class Program
           resonite-code check FILE... [--catalog CATALOG.json] [--modules FILE]... [--json]
           resonite-code parse FILE
           resonite-code transpile FILE.ts [--out FILE.rcode] [--catalog CATALOG.json] [--modules FILE]... [--json]
-          resonite-code ui lower FILE [--out SPEC.json]
+          resonite-code ui lower FILE [--out SPEC.json] [--vocabulary VOCABULARY.json]
           resonite-code ui print SPEC.json [--out FILE]
           resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
           resonite-code lsp [--catalog CATALOG.json] [--resonite DIRECTORY]
@@ -38,7 +38,8 @@ public static partial class Program
                checker's findings are printed at the TypeScript line they come from; a refused file writes
                nothing. Exit 0: no errors; 1: refused or errors; 2: misuse.
         ui     lower reads the one ui block of FILE, checks what the text alone decides and writes the UIX spec
-               JSON it stands for to --out or standard output; print writes a spec JSON as a ui block. Exit 0:
+               JSON it stands for to --out or standard output, holding the names to --vocabulary or the file the
+               RESONITE_CODE_UI_VOCABULARY environment variable names when there is one; print writes a spec JSON as a ui block. Exit 0:
                done; 1: findings or a spec the text cannot hold; 2: misuse.
         catalog
                writes the catalog of a Resonite install: --resonite, else the RESONITE_PATH environment

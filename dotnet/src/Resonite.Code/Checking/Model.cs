@@ -52,6 +52,7 @@ public static class FindingCodes
     public const string UiStructure = "ui-structure";
     public const string UiValue = "ui-value";
     public const string UiPlacement = "ui-placement";
+    public const string UiVocabulary = "ui-vocabulary";
 }
 
 // A slot property, with the value type the engine's Slot holds it as (FrooxEngine.Slot).
