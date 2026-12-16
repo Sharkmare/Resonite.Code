@@ -314,7 +314,7 @@ A module's body is a graph body otherwise. A file may use the modules it declare
 
 A `ui` block writes a UIX user interface as text. It stands at the top of a file, beside `object`, or as an item of an object or a slot, and lowers to the JSON spec the UIX reader takes (`resonite-code ui lower FILE`), so the text and the JSON of the same interface give one record. `resonite-code ui print SPEC.json` writes a spec as text. A `ui` inside another `ui` is refused.
 
-Inside an object the ui shares the object's id scope. An element id, outside a `repeat` template, names the element's component (`@gain.Value`) and `<id>_slot` names its slot (`@card_slot.Active`), so a graph in the object can read and drive them. An element id that the object already uses is `duplicate-id`, and an id of a ui element does not end in `_slot`. A ui in an object checks and carries its references; building its slots into an object waits on the UIX writer's fragment form.
+Inside an object the ui shares the object's id scope. An element id, outside a `repeat` template, names the element's component (`@gain.Value`) and `<id>_slot` names its slot (`@card_slot.Active`), so a graph in the object can read and drive them. An element id that the object already uses is `duplicate-id`, and an id of a ui element does not end in `_slot`. `UiSplice.Expand(source, writer)` replaces each nested ui by the slot item the caller's `UiFragmentWriter` makes of its lowered spec (a UIX writer, which this library does not reference), with a generated-id prefix `uiN_` that no name in the file starts with, and the expanded object checks and builds as any other.
 
 ```rcode
 ui "Mixer Tabs" preset none {

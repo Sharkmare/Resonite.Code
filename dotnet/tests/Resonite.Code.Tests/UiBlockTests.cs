@@ -339,3 +339,73 @@ public sealed class NestedUiTests
         Assert.Throws<SyntaxException>(() => Parser.Parse("object A {\n  ui U { canvas { ui V { canvas } } }\n}\n"));
     }
 }
+
+public sealed class UiSpliceTests
+{
+    private const string Source = """
+        object Panel {
+          slot Display {
+            ui Hud {
+              canvas {
+                slider as gain
+              }
+            }
+          }
+          graph Follow {
+            drive @gain.Value = 1
+          }
+        }
+        """;
+
+    private static readonly UiFragmentWriter FakeWriter = (ui, prefix, indent) =>
+        $"{indent}slot {ui.Name} as {prefix}0 {{\n{indent}  Slider as gain\n{indent}  slot Frame as gain_slot\n{indent}}}\n";
+
+    [Fact]
+    public void ANestedUiBecomesTheWritersSlotItemAtItsIndent()
+    {
+        string expanded = UiSplice.Expand(Source, FakeWriter);
+        Assert.DoesNotContain("canvas", expanded);
+        var parsed = Parser.Parse(expanded);
+        Assert.Empty(parsed.Uis);
+        var display = Assert.IsType<SlotDeclaration>(parsed.Objects[0].Items[0]);
+        var hud = Assert.IsType<SlotDeclaration>(Assert.Single(display.Items));
+        Assert.Equal("ui1_0", hud.Id);
+        Assert.Contains("    slot Hud as ui1_0 {\n      Slider as gain", expanded);
+    }
+
+    [Fact]
+    public void TheExpandedObjectChecksWithItsGraphReferences()
+    {
+        var result = Checker.Check(UiSplice.Expand(Source, FakeWriter), TestCatalog.Instance);
+        Assert.DoesNotContain(result.Findings, finding => finding.Code is FindingCodes.UndefinedReference or FindingCodes.DuplicateId or FindingCodes.Syntax);
+    }
+
+    [Fact]
+    public void ThePrefixSkipsOneAnIdAlreadyStartsWith()
+    {
+        string source = Source.Replace("slot Display {", "slot Display as ui1_taken {");
+        string seen = "";
+        UiSplice.Expand(source, (ui, prefix, indent) => { seen = prefix; return FakeWriter(ui, prefix, indent); });
+        Assert.Equal("ui2_", seen);
+    }
+
+    [Fact]
+    public void EachUiGetsItsOwnPrefixAndASourceWithoutOneIsUnchanged()
+    {
+        var prefixes = new List<string>();
+        string two = Source.Replace("  graph Follow {", "  ui Side { canvas { slider as other } }\n  graph Follow {");
+        string expanded = UiSplice.Expand(two.Replace("@gain.Value", "@other.Value"), (ui, prefix, indent) => { prefixes.Add(prefix); return $"{indent}slot {ui.Name} as {prefix}0\n"; });
+        var items = Parser.Parse(expanded).Objects[0].Items;
+        Assert.Equal(["Display", "Side"], items.OfType<SlotDeclaration>().Select(slot => slot.Name));
+        Assert.Equal("Hud", Assert.IsType<SlotDeclaration>(Assert.Single(items.OfType<SlotDeclaration>().First().Items)).Name);
+        Assert.Equal(["ui1_", "ui2_"], prefixes);
+        Assert.Equal("object A {\n}\n", UiSplice.Expand("object A {\n}\n", FakeWriter));
+    }
+
+    [Fact]
+    public void AUiThatDoesNotCheckIsRefusedWithItsFindings()
+    {
+        var failure = Assert.Throws<UiSpliceException>(() => UiSplice.Expand("object A {\n  ui U { panel }\n}\n", FakeWriter));
+        Assert.Contains(failure.Findings, finding => finding.Code == FindingCodes.UiStructure);
+    }
+}
