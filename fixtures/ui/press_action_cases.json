@@ -1,17 +1,156 @@
 {
   "elements": [
-    { "id": "section", "type": "panel" },
-    { "id": "count", "type": "slider", "props": { "valueType": "int", "min": 0, "max": 5, "value": 1 } },
-    { "id": "swatch", "type": "image", "props": { "color": "#336699" } },
-    { "id": "label", "type": "text", "props": { "content": "x" } }
+    {
+      "id": "section",
+      "type": "panel"
+    },
+    {
+      "id": "count",
+      "type": "slider",
+      "props": {
+        "valueType": "int",
+        "min": 0,
+        "max": 5,
+        "value": 1
+      }
+    },
+    {
+      "id": "swatch",
+      "type": "image",
+      "props": {
+        "color": "#336699"
+      }
+    },
+    {
+      "id": "label",
+      "type": "text",
+      "props": {
+        "content": "x"
+      }
+    }
   ],
   "cases": [
-    { "name": "toggle", "action": { "kind": "toggleField", "targetId": "#section:slot", "member": "ActiveSelf" } },
-    { "name": "set_int", "action": { "kind": "setValue", "targetId": "#count", "member": "Value", "value": 2 } },
-    { "name": "set_string", "action": { "kind": "setValue", "targetId": "#label", "member": "Content", "value": "a \"b\"" } },
-    { "name": "set_color", "action": { "kind": "setValue", "targetId": "#swatch", "member": "Tint", "value": "#ff8000" } },
-    { "name": "cycle_int", "action": { "kind": "cycleValue", "targetId": "#count", "member": "Value", "values": [0, 1, 2] } },
-    { "name": "edit_color", "action": { "kind": "editColor", "targetId": "#swatch", "member": "Tint", "alpha": true, "continuous": false } },
-    { "name": "impulse", "action": { "kind": "dynamicImpulse", "tag": "Open", "releasedTag": "Close", "excludeDisabled": true, "target": "#section:slot" } }
+    {
+      "name": "toggle",
+      "action": {
+        "kind": "toggleField",
+        "targetId": "#section:slot",
+        "member": "ActiveSelf"
+      }
+    },
+    {
+      "name": "set_int",
+      "action": {
+        "kind": "setValue",
+        "targetId": "#count",
+        "member": "Value",
+        "value": 2
+      }
+    },
+    {
+      "name": "set_string",
+      "action": {
+        "kind": "setValue",
+        "targetId": "#label",
+        "member": "Content",
+        "value": "a \"b\""
+      }
+    },
+    {
+      "name": "set_color",
+      "action": {
+        "kind": "setValue",
+        "targetId": "#swatch",
+        "member": "Tint",
+        "value": "#ff8000"
+      }
+    },
+    {
+      "name": "cycle_int",
+      "action": {
+        "kind": "cycleValue",
+        "targetId": "#count",
+        "member": "Value",
+        "values": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "name": "edit_color",
+      "action": {
+        "kind": "editColor",
+        "targetId": "#swatch",
+        "member": "Tint",
+        "alpha": true,
+        "continuous": false
+      }
+    },
+    {
+      "name": "impulse",
+      "action": {
+        "kind": "dynamicImpulse",
+        "tag": "Open",
+        "releasedTag": "Close",
+        "excludeDisabled": true,
+        "target": "#section:slot"
+      }
+    },
+    {
+      "name": "set_color_short_hex",
+      "action": {
+        "kind": "setValue",
+        "targetId": "#swatch",
+        "member": "Tint",
+        "value": "#f80"
+      }
+    },
+    {
+      "name": "set_color_short_hex_alpha",
+      "action": {
+        "kind": "setValue",
+        "targetId": "#swatch",
+        "member": "Tint",
+        "value": "#f808"
+      }
+    },
+    {
+      "name": "set_color_long_hex_alpha",
+      "action": {
+        "kind": "setValue",
+        "targetId": "#swatch",
+        "member": "Tint",
+        "value": "#11223344"
+      }
+    },
+    {
+      "name": "set_color_array",
+      "action": {
+        "kind": "setValue",
+        "targetId": "#swatch",
+        "member": "Tint",
+        "value": [
+          0.25,
+          0.5,
+          0.75,
+          0.5
+        ]
+      }
+    },
+    {
+      "name": "set_color_array_rgb",
+      "action": {
+        "kind": "setValue",
+        "targetId": "#swatch",
+        "member": "Tint",
+        "value": [
+          0.25,
+          0.5,
+          0.75
+        ]
+      }
+    }
   ]
 }
