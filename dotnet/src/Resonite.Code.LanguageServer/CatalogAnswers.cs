@@ -21,7 +21,7 @@ public sealed record Completion(string Label, CompletionItemKind Kind, string? D
 // What the catalog says about a place: the completions it offers and the hover text for a word.
 public sealed class CatalogAnswers(Catalog catalog)
 {
-    private static readonly string[] TopLevelKeywords = ["object", "graph", "module"];
+    private static readonly string[] TopLevelKeywords = ["object", "graph", "module", "ui"];
     private static readonly string[] SlotKeywords = ["slot", "space", "var", "external", "graph"];
     private static readonly string[] GraphKeywords = ["runs", "in", "out", "let", "when", "drive", "if", "else", "fire", "emit", "true", "false", "null"];
 

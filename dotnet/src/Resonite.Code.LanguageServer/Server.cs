@@ -198,7 +198,13 @@ public sealed partial class Server
     {
         var (text, line, column) = Place(parameters);
         var items = new JsonArray();
-        if (catalog is not null && CursorContexts.At(text, line, column) is { } context)
+        var uiCompletions = uiVocabulary is null ? null : UiCompletions.At(text, line, column, uiVocabulary);
+        if (uiCompletions is not null)
+        {
+            foreach (var completion in uiCompletions)
+                items.Add(new JsonObject { ["label"] = completion.Label, ["kind"] = (int)completion.Kind, ["detail"] = completion.Detail });
+        }
+        else if (catalog is not null && CursorContexts.At(text, line, column) is { } context)
         {
             foreach (var completion in new CatalogAnswers(catalog).Complete(context).DistinctBy(completion => completion.Label))
             {

@@ -188,6 +188,73 @@ public sealed class LanguageServerTests
     }
 
     [Theory]
+    [InlineData("ui U {\n  \n}\n", 1, 2, "styles|canvas|slider", "toggle")]
+    [InlineData("ui U {\n  canvas {\n    \n  }\n}\n", 2, 4, "size|vstack|repeat", "bind|press|count")]
+    [InlineData("ui U {\n  canvas {\n    text {\n      \n    }\n  }\n}\n", 3, 6, "content", "vstack|bind|press")]
+    [InlineData("ui U {\n  canvas {\n    slider {\n      \n    }\n  }\n}\n", 3, 6, "value|bind", "press")]
+    [InlineData("ui U {\n  canvas {\n    button {\n      \n    }\n  }\n}\n", 3, 6, "press", "bind")]
+    [InlineData("ui U {\n  canvas {\n    repeat {\n      \n    }\n  }\n}\n", 3, 6, "count|var|panel", "bind")]
+    [InlineData("ui U {\n  styles {\n    label {\n      \n    }\n  }\n  canvas\n}\n", 3, 6, "use|textColor|preferredHeight", "size")]
+    [InlineData("ui U {\n  canvas {\n    text style {\n      \n    }\n  }\n}\n", 3, 6, "textColor", "content")]
+    [InlineData("ui U {\n  canvas {\n    slider {\n      valueType = \n    }\n  }\n}\n", 3, 18, "\"float\"|\"long\"", "\"string\"")]
+    [InlineData("ui U {\n  canvas {\n    slider as gain\n    slider {\n      bind \n    }\n  }\n}\n", 4, 11, "@gain", "@later")]
+    [InlineData("ui U {\n  canvas {\n    slider as gain\n    slider {\n      bind @\n    }\n  }\n}\n", 4, 12, "gain", "@gain")]
+    [InlineData("ui U {\n  canvas {\n    button {\n      press \n    }\n  }\n}\n", 3, 12, "toggle|cycle|impulse", "bind")]
+    [InlineData("ui U {\n  canvas {\n    panel as flag\n    button {\n      press toggle \n    }\n    slider as later\n  }\n}\n", 4, 19, "@flag|@later", "toggle")]
+    [InlineData("ui U {\n  styles {\n    label { textColor = \"text\" }\n  }\n  canvas {\n    text style \n  }\n}\n", 5, 15, "label", "textColor")]
+    public void CompletionInsideAUiBlockComesFromTheVocabulary(string text, int line, int character, string expectedLabels, string? absentLabels)
+    {
+        using var server = new LanguageServerProcess();
+        Initialize(server);
+        const string uri = "file:///ui-completion.rcode";
+        server.Open(uri, text);
+        var labels = server.Request("textDocument/completion", At(uri, line, character))!["items"]!.AsArray()
+            .Select(item => item!["label"]!.GetValue<string>()).ToList();
+        foreach (var expected in expectedLabels.Split('|'))
+            Assert.Contains(expected, labels);
+        foreach (var absent in absentLabels?.Split('|') ?? [])
+            Assert.DoesNotContain(absent, labels);
+        Assert.Equal(0, server.Exit());
+    }
+
+    [Fact]
+    public void EveryListedPropAndStyleKeyIsOffered()
+    {
+        var vocabulary = UiVocabularyFile.Instance;
+        using var server = new LanguageServerProcess();
+        Initialize(server);
+        const string uri = "file:///ui-all.rcode";
+        List<string> LabelsFor(string text, int line, int character)
+        {
+            server.Open(uri, text);
+            return server.Request("textDocument/completion", At(uri, line, character))!["items"]!.AsArray().Select(item => item!["label"]!.GetValue<string>()).ToList();
+        }
+
+        Assert.Empty(vocabulary.StyleKeys.Except(LabelsFor("ui U {\n  styles {\n    s {\n      \n    }\n  }\n  canvas\n}\n", 3, 6)));
+        foreach (var (type, names) in vocabulary.Types.Where(entry => entry.Key != "canvas"))
+        {
+            var offered = LabelsFor($"ui U {{\n  canvas {{\n    {type} {{\n      \n    }}\n  }}\n}}\n", 3, 6);
+            Assert.Empty(names.Props.Except(offered));
+            Assert.Equal(names.Bind, offered.Contains("bind"));
+            Assert.Equal(names.Action, offered.Contains("press"));
+        }
+
+        Assert.Equal(0, server.Exit());
+    }
+
+    [Fact]
+    public void ATopLevelPlaceOffersUi()
+    {
+        using var server = new LanguageServerProcess();
+        Initialize(server);
+        server.Open("file:///top.rcode", "\n");
+        var labels = server.Request("textDocument/completion", At("file:///top.rcode", 0, 0))!["items"]!.AsArray()
+            .Select(item => item!["label"]!.GetValue<string>()).ToList();
+        Assert.Contains("ui", labels);
+        Assert.Equal(0, server.Exit());
+    }
+
+    [Theory]
     [InlineData("object X {\n  BoxCollider { Size = float3(1, 1, 1) }\n}\n", 1, 4, "[FrooxEngine]FrooxEngine.BoxCollider")]
     [InlineData("object X {\n  BoxCollider {\n    Size = float3(1, 1, 1)\n  }\n}\n", 2, 5, "field `float3`")]
     [InlineData("graph G {\n  when ButtonEvents(Button = @b).Pressed {\n  }\n}\n", 1, 10, "impulse output Pressed")]

@@ -121,7 +121,7 @@ Syntax highlighting for VS Code, Visual Studio and Sublime Text, from one TextMa
 
 ## Language server
 
-`resonite-code lsp` serves the Language Server Protocol on standard input and output: the checker's findings as diagnostics while you type, completion of component types, members, enum values, node types and ports from the catalog, and hover with each member's kind and type, each node's ports and each type's engine name. Modules declared in one open file are lent to the others.
+`resonite-code lsp` serves the Language Server Protocol on standard input and output: the checker's findings as diagnostics while you type, completion of component types, members, enum values, node types and ports from the catalog, inside a `ui` block the element types, props, style keys, value types, bind targets and press kinds of the UIX vocabulary (given `uiVocabulary` in the initialization options), and hover with each member's kind and type, each node's ports and each type's engine name. Modules declared in one open file are lent to the others.
 
 It also answers, from the text's own structure so it keeps working while a file does not parse:
 
