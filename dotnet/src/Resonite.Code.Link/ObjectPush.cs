@@ -52,6 +52,7 @@ public sealed partial class ObjectPush
     private readonly List<MemberTarget> _memberTargets = [];
     private readonly List<string> _skippedGraphs = [];
     private readonly List<PushedGraph> _pushedGraphs = [];
+    private IReadOnlyDictionary<string, string> _idOverrides = new Dictionary<string, string>();
     private int _unnamed;
 
     private ObjectPush(Catalog catalog, ObjectModel model, string prefix)
@@ -81,7 +82,8 @@ public sealed partial class ObjectPush
         return new PushPlan(push._slotIds[model.Root], push._operations, push._linkIds, push._deferred, push._skippedGraphs, push._pushedGraphs);
     }
 
-    private string LinkId(string? textId) => textId is null ? $"{_prefix}__{++_unnamed}" : $"{_prefix}_{textId}";
+    private string LinkId(string? textId) =>
+        textId is null ? $"{_prefix}__{++_unnamed}" : _idOverrides.TryGetValue(textId, out var existing) ? existing : $"{_prefix}_{textId}";
 
     private static string MemberId(string ownerId, string member) => ownerId + "." + member;
 
@@ -189,7 +191,7 @@ public sealed partial class ObjectPush
     }
 
     /// <summary>The checker has held the value to the member's kind, so each case reads the shape it was given.</summary>
-    private JsonObject Member(CatalogMember definition, Expression value)
+    internal JsonObject Member(CatalogMember definition, Expression value)
     {
         switch (definition.Kind)
         {
@@ -212,8 +214,7 @@ public sealed partial class ObjectPush
                 var values = ((ListExpression)value).Items;
                 if (values.Count > 0)
                     throw new LinkException($"{definition.Name} holds {values.Count} value(s), and a push writes arrays only as long as the component's own, which "
-                        + "starts empty: SyncArray.SetFrom writes the element at Count through this[Count] where it should append (it tests Count < index), "
-                        + "so a longer write throws in the engine");
+                        + "starts empty: " + GrowingArrayReason);
                 return LinkValues.Array(definition.Type!, values, _catalog);
             case MemberKind.Playback:
                 // ResoniteLinkTranslator.WritePlayback sets loop, speed and position, then plays or pauses

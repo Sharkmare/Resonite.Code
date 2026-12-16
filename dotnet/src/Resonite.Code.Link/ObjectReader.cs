@@ -6,7 +6,7 @@ using Resonite.Code.Catalogs;
 namespace Resonite.Code.Link;
 
 /// <summary>Writes every writable member, since a read cannot tell a default from a set value.</summary>
-public sealed class ObjectReader
+public sealed partial class ObjectReader
 {
     private static readonly HashSet<string> VectorElements = ["bool", "byte", "sbyte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double"];
 
@@ -18,7 +18,10 @@ public sealed class ObjectReader
     private readonly HashSet<string> _treeIds = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CatalogComponent> _byEncoded = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _typesByEncoded = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, CatalogNode> _nodesByEncoded = new(StringComparer.Ordinal);
+    private readonly List<LiveGraph> _graphs = [];
     private readonly StringBuilder _text = new();
+    private readonly Dictionary<string, string> _parents = new(StringComparer.Ordinal);
     private int _generated;
 
     private ObjectReader(Catalog catalog, string? prefix)
@@ -29,15 +32,20 @@ public sealed class ObjectReader
             _byEncoded.TryAdd(component.Encoded, component);
         foreach (var type in catalog.Types.Values)
             _typesByEncoded.TryAdd(type.Encoded, type.Name);
+        foreach (var node in catalog.Nodes.Values)
+            _nodesByEncoded.TryAdd(node.Encoded, node);
     }
 
     /// <summary>`prefix` is the push prefix, so the IDs a push made read back as the text's own ids.</summary>
-    public static string Read(JsonObject slot, Catalog catalog, string? prefix = null)
+    public static string Read(JsonObject slot, Catalog catalog, string? prefix = null) => Inspect(slot, catalog, prefix).Text;
+
+    /// <summary>The text with what an edit needs to find its way back: the graphs read and the ids the text used.</summary>
+    public static ReadResult Inspect(JsonObject slot, Catalog catalog, string? prefix = null)
     {
         var reader = new ObjectReader(catalog, prefix);
         reader.Collect(slot);
         reader.WriteSlot(slot, 0, "object");
-        return reader._text.ToString();
+        return reader.Result(slot);
     }
 
     private void Collect(JsonObject slot)
@@ -68,7 +76,10 @@ public sealed class ObjectReader
         }
 
         foreach (var child in Array(slot, "children"))
+        {
+            _parents[Id(child)] = Id(slot);
             Collect(child);
+        }
     }
 
     private static IEnumerable<string> Targets(JsonNode node) => node switch
@@ -116,7 +127,13 @@ public sealed class ObjectReader
         foreach (var component in Array(slot, "components"))
             WriteComponent(component, depth + 1);
         foreach (var child in Array(slot, "children"))
-            WriteSlot(child, depth + 1, "slot");
+        {
+            if (ReadGraph(child) is { } graph)
+                WriteGraph(graph, depth + 1);
+            else
+                WriteSlot(child, depth + 1, "slot");
+        }
+
         Line(depth, "}");
     }
 

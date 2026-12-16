@@ -1,0 +1,44 @@
+// A graph with a fanned let, a timer with its runner, branches, a named step fired twice, writes, a field read and drives.
+object "Graph Round Trip" as kit {
+  space Kit
+  var Kit/Count: int = 0
+  var Kit/Running: bool = false
+
+  slot Panel as panel {
+    BoxMesh as mesh { Size = float3(1, 2, 0.05) }
+  }
+
+  slot Pad {
+    BoxCollider { Size = float3(0.1, 0.1, 0.05) }
+    TouchButton as press
+  }
+
+  slot Logic {
+    graph "Everything" as everything {
+      runs HostUser()
+      let total = $(Kit/Count: int) + 1
+      let ready = $(Kit/Running: bool) || ($(Kit/Count: int) == 0)
+
+      when ButtonEvents(Button = @press).Pressed {
+        if ready {
+          $(Kit/Count: int) := total
+          StartAsyncTask() as wait {
+            TaskStart {
+              DelayUpdatesOrSecondsFloat(Duration = 3) {
+                Next { $(Kit/Running: bool) := false }
+              }
+            }
+          }
+        } else {
+          fire wait
+        }
+      }
+
+      when SecondsTimer(Interval = 2).OnUpdate {
+        $(Kit/Count: int) := total + total
+      }
+
+      drive @panel.Position = Mul_Float3_Float(A = float3(1, 0, 0), B = Round_Float(N = 2.5))
+    }
+  }
+}

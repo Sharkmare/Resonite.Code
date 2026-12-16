@@ -7,7 +7,7 @@ namespace Resonite.Code.Link;
 public sealed record PushResult(string RootId, int Operations, int DeferredMembers, IReadOnlyList<string> SkippedGraphs);
 
 /// <summary>One connection to a ResoniteLink session, always on localhost, where the host listens.</summary>
-public sealed class LinkClient : IDisposable
+public sealed partial class LinkClient : IDisposable
 {
     private readonly LinkInterface _link;
 

@@ -7,6 +7,15 @@ using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Link;
 
+/// <summary>Where a node already sits in the session, or the IDs a new one is made with.</summary>
+public sealed record NodeIdentity(string SlotId, string ComponentId, IReadOnlyDictionary<string, string> CompanionIds, string? ProxyId, bool Exists);
+
+/// <summary>The IDs a graph is written under: the session's own for kept nodes, new ones for the rest.</summary>
+public sealed record GraphIdentity(string SlotId, IReadOnlyDictionary<string, NodeIdentity> Nodes, (double X, double Y, double Z) PositionOffset);
+
+/// <summary>Members an edit would set on a component the session already holds.</summary>
+public sealed record ExistingWrite(string ComponentId, JsonObject Members);
+
 /// <summary>Pushes a graph in the shape Slot.SaveObject writes for one the editor built (README.md).</summary>
 public sealed partial class ObjectPush
 {
@@ -18,6 +27,8 @@ public sealed partial class ObjectPush
     private const string HeldValue = "Value";
 
     private readonly Dictionary<GraphDeclaration, LayoutResult> _laidOut = [];
+    private readonly List<ExistingWrite> _existingWrites = [];
+    private readonly HashSet<(object Owner, string Member)> _drivenMembers = [];
     private int _graphs;
 
     private void LayOutGraphs(ObjectSlot slot, CheckResult checkResult)
@@ -26,6 +37,9 @@ public sealed partial class ObjectPush
         {
             var layout = GraphLayout.LayOut(GraphLowering.Lower(graph, checkResult, _catalog, _model));
             _laidOut[graph] = layout;
+            foreach (var target in layout.Graph.Nodes.Select(node => node.Content?.DriveTarget).OfType<ReferenceExpression>().Where(target => target.Members.Count > 0))
+                if (_model.Elements.TryGetValue(target.Id, out var driven))
+                    _drivenMembers.Add((Owner(driven), target.Members[0]));
             foreach (var reference in layout.Graph.Nodes.SelectMany(node => ContentReferences(node.Content)).Where(reference => reference.Members.Count > 0))
                 if (_model.Elements.TryGetValue(reference.Id, out var element))
                     _referencedMembers.Add((Owner(element), reference.Members[0]));
@@ -51,45 +65,60 @@ public sealed partial class ObjectPush
             yield return content.DriveTarget;
     }
 
-    private void AddGraph(GraphDeclaration graph, LayoutResult layout, string parentSlotId)
+    private void AddGraph(GraphDeclaration graph, LayoutResult layout, string parentSlotId, GraphIdentity? identity = null)
     {
-        var graphSlot = graph.Id is null ? $"{_prefix}__graph{++_graphs}" : LinkId(graph.Id);
-        _operations.Add(new JsonObject
+        var graphSlot = identity?.SlotId ?? (graph.Id is null ? $"{_prefix}__graph{++_graphs}" : LinkId(graph.Id));
+        if (identity is null)
         {
-            ["$type"] = "addSlot",
-            ["data"] = new JsonObject
-            {
-                ["id"] = graphSlot,
-                ["parent"] = LinkValues.Reference(parentSlotId),
-                ["name"] = new JsonObject { ["$type"] = "string", ["value"] = graph.Name },
-            },
-        });
-
-        var nodeSlots = layout.Graph.Nodes.ToDictionary(node => node.Id, node => $"{graphSlot}_{node.Id}", StringComparer.Ordinal);
-        var pushedNodes = new List<PushedNode>();
-        _pushedGraphs.Add(new PushedGraph(graph.Name, graphSlot, pushedNodes));
-        string NodeComponent(string nodeId) => nodeSlots[nodeId] + "_node";
-        string CompanionOf(string nodeId, string port) => $"{nodeSlots[nodeId]}_{port}";
-
-        foreach (var node in layout.Graph.Nodes)
-        {
-            var slotId = nodeSlots[node.Id];
-            var position = layout.Positions[node.Id];
             _operations.Add(new JsonObject
             {
                 ["$type"] = "addSlot",
                 ["data"] = new JsonObject
                 {
-                    ["id"] = slotId,
-                    ["parent"] = LinkValues.Reference(graphSlot),
-                    ["name"] = new JsonObject { ["$type"] = "string", ["value"] = node.Name ?? FluxGraph.Family(node.Type) },
-                    ["position"] = new JsonObject
-                    {
-                        ["$type"] = "float3",
-                        ["value"] = new JsonObject { ["x"] = position.X, ["y"] = position.Y, ["z"] = position.Z },
-                    },
+                    ["id"] = graphSlot,
+                    ["parent"] = LinkValues.Reference(parentSlotId),
+                    ["name"] = new JsonObject { ["$type"] = "string", ["value"] = graph.Name },
                 },
             });
+        }
+
+        NodeIdentity IdentityOf(string nodeId)
+        {
+            if (identity is not null)
+                return identity.Nodes[nodeId];
+            var slot = $"{graphSlot}_{nodeId}";
+            return new NodeIdentity(slot, slot + "_node", new Dictionary<string, string>(), null, false);
+        }
+
+        var pushedNodes = new List<PushedNode>();
+        _pushedGraphs.Add(new PushedGraph(graph.Name, graphSlot, pushedNodes));
+        string NodeComponent(string nodeId) => IdentityOf(nodeId).ComponentId;
+        string CompanionOf(string nodeId, string port) => IdentityOf(nodeId).CompanionIds.GetValueOrDefault(port) ?? $"{IdentityOf(nodeId).SlotId}_{port}";
+
+        foreach (var node in layout.Graph.Nodes)
+        {
+            var nodeIdentity = IdentityOf(node.Id);
+            var slotId = nodeIdentity.SlotId;
+            var position = layout.Positions[node.Id];
+            var offset = identity?.PositionOffset ?? default;
+            if (!nodeIdentity.Exists)
+            {
+                _operations.Add(new JsonObject
+                {
+                    ["$type"] = "addSlot",
+                    ["data"] = new JsonObject
+                    {
+                        ["id"] = slotId,
+                        ["parent"] = LinkValues.Reference(graphSlot),
+                        ["name"] = new JsonObject { ["$type"] = "string", ["value"] = node.Name ?? FluxGraph.Family(node.Type) },
+                        ["position"] = new JsonObject
+                        {
+                            ["$type"] = "float3",
+                            ["value"] = new JsonObject { ["x"] = position.X + offset.X, ["y"] = position.Y + offset.Y, ["z"] = position.Z + offset.Z },
+                        },
+                    },
+                });
+            }
 
             var componentId = NodeComponent(node.Id);
             var members = new JsonObject();
@@ -116,7 +145,7 @@ public sealed partial class ObjectPush
                         Write(port, () => ReferenceMember(element.Reference));
                         break;
                     case GlobalNodeValue global:
-                        AddCompanion(CompanionOf(node.Id, port), slotId, global);
+                        AddCompanion(CompanionOf(node.Id, port), slotId, global, nodeIdentity.Exists);
                         members[port] = LinkValues.Reference(CompanionOf(node.Id, port));
                         break;
                 }
@@ -138,12 +167,18 @@ public sealed partial class ObjectPush
                 Write(impulse.SourcePort, () => PortReference(target, impulse.TargetOperation));
             }
 
-            _operations.Add(new JsonObject
+            if (nodeIdentity.Exists)
+                _existingWrites.Add(new ExistingWrite(componentId, members));
+            else
             {
-                ["$type"] = "addComponent",
-                ["containerSlotId"] = slotId,
-                ["data"] = new JsonObject { ["id"] = componentId, ["componentType"] = EncodeNode(node.Type), ["members"] = members },
-            });
+                _operations.Add(new JsonObject
+                {
+                    ["$type"] = "addComponent",
+                    ["containerSlotId"] = slotId,
+                    ["data"] = new JsonObject { ["id"] = componentId, ["componentType"] = EncodeNode(node.Type), ["members"] = members },
+                });
+            }
+
             _deferred.AddRange(deferred);
 
             var drives = content.DriveTarget is not null || content.DrivesCompanion is not null;
@@ -155,18 +190,23 @@ public sealed partial class ObjectPush
                     ? ReferenceMember(content.DriveTarget)
                     : LinkValues.Reference(CompanionMember(CompanionOf(content.DrivesCompanion!.NodeId, content.DrivesCompanion.Port),
                         layout.Graph.Nodes.Single(other => other.Id == content.DrivesCompanion.NodeId), content.DrivesCompanion.Port));
-                var proxyId = slotId + "_drive";
+                var proxyId = nodeIdentity.ProxyId ?? slotId + "_drive";
                 var proxyMembers = new JsonObject { ["Node"] = LinkValues.Reference(componentId) };
                 if (_memberTargets.Count > 0)
                     _deferred.Add(new DeferredMember(proxyId, "Drive", drive, [.. _memberTargets]));
                 else
                     proxyMembers["Drive"] = drive;
-                _operations.Add(new JsonObject
+                if (nodeIdentity.Exists)
+                    _existingWrites.Add(new ExistingWrite(proxyId, proxyMembers));
+                else
                 {
-                    ["$type"] = "addComponent",
-                    ["containerSlotId"] = slotId,
-                    ["data"] = new JsonObject { ["id"] = proxyId, ["componentType"] = EncodeProxy(node.Type), ["members"] = proxyMembers },
-                });
+                    _operations.Add(new JsonObject
+                    {
+                        ["$type"] = "addComponent",
+                        ["containerSlotId"] = slotId,
+                        ["data"] = new JsonObject { ["id"] = proxyId, ["componentType"] = EncodeProxy(node.Type), ["members"] = proxyMembers },
+                    });
+                }
             }
         }
     }
@@ -181,7 +221,7 @@ public sealed partial class ObjectPush
         return LinkValues.Reference(placeholder);
     }
 
-    private void AddCompanion(string companionId, string slotId, GlobalNodeValue global)
+    private void AddCompanion(string companionId, string slotId, GlobalNodeValue global, bool exists)
     {
         var type = ParseTypeText(global.Type);
         var (family, held) = global.HoldsValue ? (GlobalValueType, HeldValue) : (GlobalReferenceType, HeldReference);
@@ -196,6 +236,12 @@ public sealed partial class ObjectPush
             _deferred.Add(new DeferredMember(companionId, held, value, [.. _memberTargets]));
         else
             members[held] = value;
+        if (exists)
+        {
+            _existingWrites.Add(new ExistingWrite(companionId, members));
+            return;
+        }
+
         _operations.Add(new JsonObject
         {
             ["$type"] = "addComponent",

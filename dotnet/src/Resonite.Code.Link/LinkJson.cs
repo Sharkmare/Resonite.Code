@@ -1,0 +1,38 @@
+using System.Text.Json.Nodes;
+
+namespace Resonite.Code.Link;
+
+/// <summary>Compares a value an edit would write with the one a session holds.</summary>
+internal static class LinkJson
+{
+    private const double Tolerance = 1e-5;
+
+    /// <summary>Whether the session's value holds all the wanted one says, bar ids and a slot field's type.</summary>
+    public static bool Contains(JsonNode? wanted, JsonNode? live)
+    {
+        switch (wanted)
+        {
+            case null:
+                return live is null;
+            case JsonObject wantedObject:
+                return live is JsonObject liveObject && wantedObject.Where(pair => pair.Key != "id" && !(pair.Key == "$type" && !liveObject.ContainsKey("$type")))
+                    .All(pair => Contains(pair.Value, liveObject[pair.Key]));
+            case JsonArray wantedArray:
+                return live is JsonArray liveArray && wantedArray.Count == liveArray.Count && wantedArray.Zip(liveArray).All(pair => Contains(pair.First, pair.Second));
+            case JsonValue wantedValue when live is JsonValue liveValue:
+                if (TryNumber(wantedValue, out var wantedNumber) && TryNumber(liveValue, out var liveNumber))
+                    return Math.Abs(wantedNumber - liveNumber) <= Tolerance * Math.Max(1, Math.Abs(wantedNumber));
+                return wantedValue.ToJsonString() == liveValue.ToJsonString();
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>A number is read from its JSON text, since a float and a double are different CLR types.</summary>
+    private static bool TryNumber(JsonValue value, out double number)
+    {
+        number = 0;
+        return value.GetValueKind() == System.Text.Json.JsonValueKind.Number
+            && double.TryParse(value.ToJsonString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out number);
+    }
+}

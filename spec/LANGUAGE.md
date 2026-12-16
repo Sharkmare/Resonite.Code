@@ -403,4 +403,4 @@ A positional argument is allowed only in a value constructor (`float3(1, 2, 3)`)
 
 These are planned and refused by the checker until they land (code `unsupported-member` or `syntax`):
 
-- reading a graph back as text, from a live session or a saved record (slots and components read back already).
+- reading a graph back as text from a saved record (a live session reads back already).

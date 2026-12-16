@@ -2,9 +2,9 @@
 
 Work that is planned but not done. Each section says what is finished when it lands.
 
-## Graphs read back as text
+## Graphs from saved records and with modules
 
-A pushed graph read back from the session (`link read`) as the graph block it came from: node components grouped by their slot, wires followed from the port members, companions and drive proxies folded back into their nodes. Finished when a graph pushed to a live session reads back equal to its text. Module uses lowered as copies of the module's nodes, and constructors of computed values lowered to their Pack nodes, land with it.
+A graph read from a saved record as the graph block it came from, as one in a live session already reads. Module uses lowered as copies of the module's nodes, and constructors of computed values lowered to their Pack nodes, land with it, so a graph that uses either can be pushed, read back and edited. Finished when a saved record's graph reads back equal to its text.
 
 ## Editor packages
 

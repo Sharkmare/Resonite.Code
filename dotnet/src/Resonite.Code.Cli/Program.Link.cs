@@ -16,7 +16,7 @@ public static partial class Program
     private static int RunLink(string[] arguments, TextWriter output, TextWriter errors)
     {
         if (arguments.Length == 0)
-            throw new UsageException("link takes sessions, push or read");
+            throw new UsageException("link takes sessions, push, read, verify or edit");
         var options = LinkOptions.Parse(arguments[1..]);
         try
         {
@@ -26,6 +26,7 @@ public static partial class Program
                 "push" => Push(options, output, errors),
                 "read" => Read(options, output),
                 "verify" => Verify(options, output, errors),
+                "edit" => Edit(options, output, errors),
                 _ => throw new UsageException($"unknown link command {arguments[0]}"),
             };
         }
@@ -142,6 +143,28 @@ public static partial class Program
             var prefix = ObjectPush.NewPrefix();
             return (model, prefix, ObjectPush.Build(model, catalog, options.Parent ?? WorldRoot, prefix, result));
         }).ToList();
+
+    /// <summary>Applies a file's changes to a pushed object in place, keeping the IDs it leaves alone.</summary>
+    private static int Edit(LinkOptions options, TextWriter output, TextWriter errors)
+    {
+        if (options.Positional.Count != 2)
+            throw new UsageException("link edit takes a slot id and a file");
+        var catalog = LinkCatalog(options);
+        var library = options.ModuleFiles.SelectMany(file => Parser.Parse(ReadSource(file)).Modules).ToList();
+        var result = Checker.Check(ReadSource(options.Positional[1]), catalog, library);
+        foreach (var finding in result.Findings)
+            output.WriteLine($"{options.Positional[1]}:{finding}");
+        if (result.HasErrors)
+        {
+            errors.WriteLine("resonite-code link: the file has errors and was not applied");
+            return FoundErrors;
+        }
+
+        using var client = Connect(options, errors);
+        var edit = client.Edit(options.Positional[0], result, catalog, options.Prefix).GetAwaiter().GetResult();
+        output.WriteLine($"edited slot {options.Positional[0]}: {edit.NodesKept} node(s) kept, {edit.NodesAdded} added, {edit.NodesRemoved} removed, {edit.MembersUpdated} member(s) written");
+        return Clean;
+    }
 
     private static int Read(LinkOptions options, TextWriter output)
     {
