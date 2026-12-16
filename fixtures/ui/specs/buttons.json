@@ -1,0 +1,19 @@
+{
+  "name": "Transport Buttons",
+  "spec": {
+    "type": "canvas",
+    "props": { "size": [400, 400] },
+    "children": [
+      { "type": "vstack", "props": { "spacing": 6, "padding": 8, "forceExpandHeight": false },
+        "children": [
+          { "type": "text", "id": "title", "props": { "content": "Transport" } },
+          { "type": "button", "id": "play", "props": { "label": "Play" } },
+          { "type": "button", "props": { "label": "Stop", "tint": "red", "labelColor": "dark", "colors": { "highlight": "#ff9090", "press": [0.5, 0.1, 0.1, 1] } } },
+          { "type": "button", "props": { "label": "Mute", "icon": "resdb:///3333333333333333333333333333333333333333333333333333333333333333.png", "iconTint": "cyan", "tint": "#203040", "textSplit": 0.25 } },
+          { "type": "button", "props": { "icon": { "url": "resdb:///4444444444444444444444444444444444444444444444444444444444444444.png", "borders": 0.1 } } },
+          { "type": "textField", "props": { "text": "Track one", "prompt": "Track name" }, "bind": { "targetId": "#title", "member": "Content" } },
+          { "type": "textField", "props": { "password": true, "richText": true }, "bind": { "dynvar": "Mixer/Key" } }
+        ] }
+    ]
+  }
+}

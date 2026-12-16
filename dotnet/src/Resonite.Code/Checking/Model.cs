@@ -1,5 +1,6 @@
 using Resonite.Code.Catalogs;
 using Resonite.Code.Syntax;
+using Resonite.Code.Ui;
 
 namespace Resonite.Code.Checking;
 
@@ -48,6 +49,9 @@ public static class FindingCodes
     public const string DelegateTarget = "delegate-target";
     public const string TypeArgument = "type-argument";
     public const string EngineAdds = "engine-adds";
+    public const string UiStructure = "ui-structure";
+    public const string UiValue = "ui-value";
+    public const string UiPlacement = "ui-placement";
 }
 
 // A slot property, with the value type the engine's Slot holds it as (FrooxEngine.Slot).
@@ -127,7 +131,10 @@ public sealed class ObjectModel(ObjectDeclaration declaration, ObjectSlot root)
 }
 
 // Operators maps each operator expression of the file's graphs to the engine node it stands for.
-public sealed record CheckResult(CodeFile? File, IReadOnlyList<Finding> Findings, IReadOnlyList<ObjectModel> Objects, IReadOnlyDictionary<Expression, ResolvedOperator>? Operators = null)
+public sealed record CheckResult(CodeFile? File, IReadOnlyList<Finding> Findings, IReadOnlyList<ObjectModel> Objects, IReadOnlyDictionary<Expression, ResolvedOperator>? Operators = null,
+    IReadOnlyList<LoweredUi>? UiBlocks = null)
 {
+    public IReadOnlyList<LoweredUi> Uis => UiBlocks ?? [];
+
     public bool HasErrors => Findings.Any(finding => finding.Severity == Severity.Error);
 }

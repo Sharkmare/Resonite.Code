@@ -1,5 +1,6 @@
 using Resonite.Code.Catalogs;
 using Resonite.Code.Syntax;
+using Resonite.Code.Ui;
 
 namespace Resonite.Code.Checking;
 
@@ -41,9 +42,10 @@ public static class Checker
             new GraphChecker(catalog, findings, modules, null).CheckGraph(graph);
         foreach (var module in file.Modules)
             new GraphChecker(catalog, findings, modules, null).CheckModule(module);
+        var uis = file.Uis.Select(ui => UiChecker.Check(ui, findings)).OfType<LoweredUi>().ToList();
 
         var ordered = findings.Items.OrderBy(finding => finding.Position.Line).ThenBy(finding => finding.Position.Column).ToList();
-        return new CheckResult(file, ordered, objects, findings.Operators);
+        return new CheckResult(file, ordered, objects, findings.Operators, uis);
     }
 
     public static bool IsValidVariableName(string name)

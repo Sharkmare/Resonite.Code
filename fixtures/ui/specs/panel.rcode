@@ -1,0 +1,58 @@
+ui "Status Panel" {
+  styles {
+    row { preferredHeight = 40 }
+  }
+  canvas as status_canvas {
+    size = [400, 300]
+    title = "Status"
+    billboard = true
+    backstop = true
+    grabbable = true
+    vstack as rows {
+      spacing = 10
+      padding = [10, 20, 10, 20]
+      forceExpandHeight = false
+      text as headline style row {
+        content = "Hello"
+        align = "MiddleLeft"
+        color = "label"
+      }
+      hstack style { use = "row" } {
+        spacing = 5
+        image {
+          color = "#ff000080"
+        }
+        spacer style { flexibleWidth = 1 } {
+          size = 12
+        }
+        rawImage {
+          url = "resdb:///0000000000000000000000000000000000000000000000000000000000000000.png"
+          filterMode = "Point"
+        }
+      }
+      scroll style { preferredHeight = 80 } {
+        vstack {
+          text {
+            content = "One"
+            fontSize = 20
+            font = "resdb:///1111111111111111111111111111111111111111111111111111111111111111.ttf"
+          }
+        }
+      }
+      grid style { preferredHeight = 40 } {
+        cellSize = 32
+        spacing = [4, 4]
+        panel {
+          color = "purple"
+        }
+        overlay {
+          padding = 2
+          image {
+            sprite = { url = "resdb:///2222222222222222222222222222222222222222222222222222222222222222.png"; borders = 0.25 }
+            nineSlice = "TextureSize"
+          }
+        }
+      }
+    }
+  }
+}

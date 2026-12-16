@@ -96,6 +96,10 @@ The layout takes a graph of nodes and wires (`FluxGraph`). Turning a graph writt
 
 `Resonite.Code.Ui.PressActions.Write(action, targets, catalog, label)` writes what a UI button does when pressed as the components the engine's UIX builder attaches for it: `ButtonToggle` for `toggleField`, `ButtonValueSet<T>` for `setValue`, `ButtonValueCycle<T>` for `cycleValue`, `ButtonEditColorX` for `editColor` and `ButtonDynamicImpulseTrigger` for `dynamicImpulse`. The action is one object or an array. `targets` resolves the fields and slots the action names to the caller's own references, and what comes back is the component type and its members in order, a member holding either Code text or a reference from `targets`. An action the catalog or the field types refuse throws a `PressActionException` listing every problem with the element and the place in the action.
 
+## UI blocks
+
+A `ui` block writes a UIX interface as text (see [spec/LANGUAGE.md](spec/LANGUAGE.md#ui-blocks)). `resonite-code ui lower FILE` checks it and writes the JSON spec it stands for, `resonite-code ui print SPEC.json` writes a spec as a block, and `Resonite.Code.Ui.UiText.Read(text)` does the first for a host that writes UIX. [fixtures/ui/specs](fixtures/ui/specs) holds each spec beside its text.
+
 ## Layout
 
 | Path | Contents |

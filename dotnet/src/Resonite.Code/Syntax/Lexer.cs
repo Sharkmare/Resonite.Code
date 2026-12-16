@@ -110,7 +110,8 @@ public static class Lexer
                 var word = scanner.ReadWhile(IsIdentifierPart);
                 var isKeyword = Keywords.Contains(word);
                 tokens.Add(new Token(isKeyword ? TokenKind.Keyword : TokenKind.Identifier, word, null, position));
-                pathNext = isKeyword && word is "var" or "space";
+                scanner.SkipSpacesAndComments();
+                pathNext = isKeyword && word is "var" or "space" && scanner.Peek() != '=';
                 continue;
             }
 

@@ -1,0 +1,8 @@
+ui Page {
+  canvas {
+    panel as flag
+    text {
+      press toggle @flag.slot.ActiveSelf
+    }
+  }
+}

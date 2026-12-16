@@ -1,0 +1,26 @@
+{
+  "name": "Mixer Tabs",
+  "stylePreset": "none",
+  "spec": {
+    "type": "canvas",
+    "props": { "size": [420, 500], "fallbackFonts": false },
+    "children": [
+      { "type": "vstack", "props": { "spacing": 6, "padding": 8 },
+        "children": [
+          { "type": "tabs", "id": "pages", "props": { "labels": ["Mix", "Routing", "About"], "selected": 1, "tabHeight": 30, "tabTextColor": "yellow" },
+            "children": [
+              { "type": "vstack", "id": "mix", "children": [
+                { "type": "slider", "id": "gain", "props": { "value": 0.5 } },
+                { "type": "dropdown", "props": { "options": ["Low", "Mid", "High"], "value": "Mid" }, "bind": { "dynvar": "Mixer/Band" } }
+              ] },
+              { "type": "vstack", "children": [
+                { "type": "dropdown", "id": "route", "props": { "valueType": "int", "options": [{ "label": "Bus one", "value": 1 }, { "label": "Bus two", "value": 2 }, { "label": "Bus three", "value": 3 }], "value": 2, "open": true, "selectedColor": "green", "optionHeight": 20 } }
+              ] },
+              { "type": "text", "props": { "content": "Tabs and dropdowns" } }
+            ] },
+          { "type": "dropdown", "props": { "valueType": "float", "options": [0.25, 0.5, 1], "value": 0.5 }, "bind": { "targetId": "#gain", "member": "Value" } },
+          { "type": "dropdown", "props": { "valueType": "bool", "options": [{ "label": "Off", "value": false }, { "label": "On", "value": true }], "value": true }, "bind": { "targetId": "#mix:slot", "member": "ActiveSelf" } }
+        ] }
+    ]
+  }
+}

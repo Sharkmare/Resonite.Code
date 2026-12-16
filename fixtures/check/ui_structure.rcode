@@ -1,0 +1,4 @@
+ui Page {
+  panel
+  canvas
+}

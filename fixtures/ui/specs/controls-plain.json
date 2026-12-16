@@ -1,0 +1,23 @@
+{
+  "name": "Plain Controls",
+  "stylePreset": "none",
+  "spec": {
+    "type": "canvas",
+    "props": { "size": [300, 200], "fallbackFonts": false },
+    "children": [
+      { "type": "vstack", "props": { "spacing": 4 },
+        "children": [
+          { "type": "text", "id": "title", "props": { "content": "Plain" } },
+          { "type": "button", "props": { "label": "Go", "labelColor": "yellow" } },
+          { "type": "button", "props": { "label": "Stop", "tint": "red", "colors": { "highlight": "#ff9090", "disabled": "dark" } } },
+          { "type": "button", "props": { "label": "Mute", "icon": "resdb:///3333333333333333333333333333333333333333333333333333333333333333.png", "iconTint": "cyan", "tint": "#203040" } },
+          { "type": "button", "props": { "icon": "resdb:///4444444444444444444444444444444444444444444444444444444444444444.png", "tint": "green" } },
+          { "type": "textField", "props": { "prompt": "Name" }, "bind": { "targetId": "#title", "member": "Content" } },
+          { "type": "slider", "props": { "valueType": "double", "value": 0.5 } },
+          { "type": "checkbox", "props": { "label": "On" } },
+          { "type": "textField", "props": { "text": "abc" } },
+          { "type": "radio", "props": { "valueType": "bool", "value": true }, "bind": { "dynvar": "Plain/Flag" } }
+        ] }
+    ]
+  }
+}

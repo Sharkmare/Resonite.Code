@@ -1,0 +1,50 @@
+ui "Plain Controls" preset none {
+  canvas {
+    size = [300, 200]
+    fallbackFonts = false
+    vstack {
+      spacing = 4
+      text as title {
+        content = "Plain"
+      }
+      button {
+        label = "Go"
+        labelColor = "yellow"
+      }
+      button {
+        label = "Stop"
+        tint = "red"
+        colors = { highlight = "#ff9090"; disabled = "dark" }
+      }
+      button {
+        label = "Mute"
+        icon = "resdb:///3333333333333333333333333333333333333333333333333333333333333333.png"
+        iconTint = "cyan"
+        tint = "#203040"
+      }
+      button {
+        icon = "resdb:///4444444444444444444444444444444444444444444444444444444444444444.png"
+        tint = "green"
+      }
+      textField {
+        prompt = "Name"
+        bind @title.Content
+      }
+      slider {
+        valueType = "double"
+        value = 0.5
+      }
+      checkbox {
+        label = "On"
+      }
+      textField {
+        text = "abc"
+      }
+      radio {
+        valueType = "bool"
+        value = true
+        bind $Plain/Flag
+      }
+    }
+  }
+}

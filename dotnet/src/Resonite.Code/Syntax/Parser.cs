@@ -1,6 +1,6 @@
 namespace Resonite.Code.Syntax;
 
-public sealed class Parser
+public sealed partial class Parser
 {
     private static readonly string[][] BinaryLevels =
     [
@@ -39,6 +39,7 @@ public sealed class Parser
         var objects = new List<ObjectDeclaration>();
         var graphs = new List<GraphDeclaration>();
         var modules = new List<ModuleDeclaration>();
+        var uis = new List<UiDeclaration>();
         SkipLineEnds();
         while (Current.Kind != TokenKind.End)
         {
@@ -48,12 +49,14 @@ public sealed class Parser
                 graphs.Add(ParseGraph());
             else if (Current.IsKeyword("module"))
                 modules.Add(ParseModule());
+            else if (AtUiBlock())
+                uis.Add(ParseUi());
             else
-                throw Error(Current, "expected 'object', 'graph' or 'module'");
+                throw Error(Current, "expected 'object', 'graph', 'module' or 'ui'");
             EndStatement();
         }
 
-        return new CodeFile(objects, graphs, modules);
+        return new CodeFile(objects, graphs, modules, uis);
     }
 
     private ObjectDeclaration ParseObject()
@@ -83,6 +86,8 @@ public sealed class Parser
     private SlotItem ParseSlotItem(bool allowExternals)
     {
         var token = Current;
+        if (AtUiBlock())
+            throw Error(token, "a ui block stands at the top of a file, not inside an object");
         if (token.IsKeyword("external"))
         {
             if (!allowExternals)
@@ -536,7 +541,7 @@ public sealed class Parser
             var id = Expect(TokenKind.Identifier).Text;
             var members = new List<string>();
             int? listIndex = null;
-            while (Current.IsSymbol(".") && PeekToken(1).Kind == TokenKind.Identifier)
+            while (Current.IsSymbol(".") && (PeekToken(1).Kind == TokenKind.Identifier || PeekToken(1).IsKeyword("slot")))
             {
                 Advance();
                 members.Add(Advance().Text);

@@ -1,0 +1,27 @@
+{
+  "name": "Status Panel",
+  "styles": { "row": { "preferredHeight": 40 } },
+  "spec": {
+    "type": "canvas",
+    "id": "status_canvas",
+    "props": { "size": [400, 300], "title": "Status", "billboard": true, "backstop": true, "grabbable": true },
+    "children": [
+      { "type": "vstack", "id": "rows", "props": { "spacing": 10, "padding": [10, 20, 10, 20], "forceExpandHeight": false },
+        "children": [
+          { "type": "text", "id": "headline", "style": "row", "props": { "content": "Hello", "align": "MiddleLeft", "color": "label" } },
+          { "type": "hstack", "style": { "$use": "row" }, "props": { "spacing": 5 }, "children": [
+            { "type": "image", "props": { "color": "#ff000080" } },
+            { "type": "spacer", "style": { "flexibleWidth": 1 }, "props": { "size": 12 } },
+            { "type": "rawImage", "props": { "url": "resdb:///0000000000000000000000000000000000000000000000000000000000000000.png", "filterMode": "Point" } }
+          ] },
+          { "type": "scroll", "style": { "preferredHeight": 80 }, "children": [
+            { "type": "vstack", "children": [ { "type": "text", "props": { "content": "One", "fontSize": 20, "font": "resdb:///1111111111111111111111111111111111111111111111111111111111111111.ttf" } } ] }
+          ] },
+          { "type": "grid", "props": { "cellSize": 32, "spacing": [4, 4] }, "style": { "preferredHeight": 40 }, "children": [
+            { "type": "panel", "props": { "color": "purple" } },
+            { "type": "overlay", "props": { "padding": 2 }, "children": [ { "type": "image", "props": { "sprite": { "url": "resdb:///2222222222222222222222222222222222222222222222222222222222222222.png", "borders": 0.25 }, "nineSlice": "TextureSize" } } ] }
+          ] }
+        ] }
+    ]
+  }
+}

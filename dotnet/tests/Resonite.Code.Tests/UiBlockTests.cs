@@ -1,0 +1,183 @@
+using System.Text.Json.Nodes;
+using Resonite.Code.Checking;
+using Resonite.Code.Syntax;
+using Resonite.Code.Ui;
+
+namespace Resonite.Code.Tests;
+
+/// <summary>A ui block lowers to the spec JSON UIX reads, and the printer writes it back.</summary>
+public sealed class UiBlockTests
+{
+    private static readonly string SpecFolder = Path.Combine(RepositoryPaths.Root, "fixtures", "ui", "specs");
+
+    public static TheoryData<string> Twins()
+    {
+        var names = new TheoryData<string>();
+        foreach (var path in Directory.GetFiles(SpecFolder, "*.json").Order())
+            names.Add(Path.GetFileNameWithoutExtension(path));
+        return names;
+    }
+
+    private static JsonObject Json(string name) => JsonNode.Parse(File.ReadAllText(Path.Combine(SpecFolder, name + ".json")))!.AsObject();
+
+    private static LoweredUi Lower(string source)
+    {
+        var result = UiText.Read(source);
+        Assert.False(result.HasErrors, string.Join("\n", result.Findings) + "\n" + source);
+        return Assert.Single(result.Uis);
+    }
+
+    [Theory]
+    [MemberData(nameof(Twins))]
+    public void TheTextTwinLowersToTheJsonSpec(string name)
+    {
+        var lowered = Lower(File.ReadAllText(Path.Combine(SpecFolder, name + ".rcode")));
+        var json = Json(name);
+        Assert.True(JsonNode.DeepEquals(json, lowered.Spec), $"{name}\nspec:   {json.ToJsonString()}\nlowered:{lowered.Spec.ToJsonString()}");
+    }
+
+    [Theory]
+    [MemberData(nameof(Twins))]
+    public void PrintingASpecAndLoweringItAgainIsAFixedPoint(string name)
+    {
+        string printed = UiPrinter.Print(Json(name));
+        var lowered = Lower(printed);
+        Assert.True(JsonNode.DeepEquals(Json(name), lowered.Spec));
+        Assert.Equal(printed, UiPrinter.Print(lowered.Spec));
+    }
+
+    [Fact]
+    public void ADifferentPropGivesADifferentSpec()
+    {
+        string source = File.ReadAllText(Path.Combine(SpecFolder, "tabs.rcode"));
+        Assert.Contains("selected = 1", source);
+        var changed = Lower(source.Replace("selected = 1", "selected = 2"));
+        Assert.False(JsonNode.DeepEquals(Json("tabs"), changed.Spec));
+    }
+
+    [Fact]
+    public void ThePrinterRefusesWhatTheTextCannotHold()
+    {
+        var live = JsonNode.Parse("""{"spec":{"type":"canvas","children":[{"type":"button","action":{"kind":"toggleField","targetId":"ID1A2B00"}}]}}""")!.AsObject();
+        Assert.Contains("live world", Assert.Throws<UiPrintException>(() => UiPrinter.Print(live)).Message);
+        var odd = JsonNode.Parse("""{"spec":{"type":"canvas","props":{"size":{"a b":1}}}}""")!.AsObject();
+        Assert.Contains("a b", Assert.Throws<UiPrintException>(() => UiPrinter.Print(odd)).Message);
+    }
+
+    [Fact]
+    public void EveryPressActionOfTheParityCasesSurvivesTheText()
+    {
+        var definition = JsonNode.Parse(File.ReadAllText(Path.Combine(RepositoryPaths.Root, "fixtures", "ui", "press_action_cases.json")))!.AsObject();
+        foreach (var entry in definition["cases"]!.AsArray())
+        {
+            var action = entry!["action"]!;
+            var spec = new JsonObject
+            {
+                ["name"] = "Press",
+                ["spec"] = new JsonObject
+                {
+                    ["type"] = "canvas",
+                    ["children"] = new JsonArray(
+                        definition["elements"]!.AsArray().Select(element => element!.DeepClone()).Concat(
+                            [new JsonObject { ["type"] = "button", ["id"] = "press", ["action"] = action.DeepClone() }]).ToArray()),
+                },
+            };
+            string printed = UiPrinter.Print(spec);
+            var lowered = Lower(printed);
+            Assert.True(JsonNode.DeepEquals(spec, lowered.Spec), $"{entry["name"]}\n{printed}\n{lowered.Spec.ToJsonString()}");
+        }
+    }
+
+    [Fact]
+    public void SeveralPressLinesLowerToAnActionArray()
+    {
+        var lowered = Lower("""
+            ui Pair {
+              canvas {
+                panel as flag
+                button as both {
+                  press toggle @flag.slot.ActiveSelf
+                  press impulse "Go"
+                }
+              }
+            }
+            """);
+        var action = lowered.Spec["spec"]!["children"]![1]!["action"]!.AsArray();
+        Assert.Equal(["toggleField", "dynamicImpulse"], action.Select(node => node!["kind"]!.GetValue<string>()));
+        Assert.Equal("#flag:slot", action[0]!["targetId"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("object A { ui B { canvas } }", "not inside an object")]
+    [InlineData("ui B { canvas { ui C { canvas } } }", "not inside another ui")]
+    [InlineData("ui B { canvas { text { press toggle @x.Value } } }", "press stands on a button or a checkbox")]
+    [InlineData("ui B { canvas { dropdown { press toggle @x.Value } } }", "press stands on a button or a checkbox")]
+    [InlineData("ui B { canvas { button { press toggle @missing.Value } } }", "no element of this ui has that id")]
+    [InlineData("ui B { canvas { panel as a\n panel as a } }", "already used")]
+    [InlineData("ui B { canvas { slider { bind @later.Value }\n slider as later } }", "declared after this element")]
+    [InlineData("ui B { canvas { repeat { count = 2\n panel as \"row{i}\" }\n button { press toggle @row.slot.ActiveSelf } } }", "no element of this ui has that id")]
+    [InlineData("ui B { canvas { panel as inner\n repeat { count = 2\n slider as s }\n button { press toggle @s.Value } } }", "repeat template")]
+    [InlineData("ui B { canvas\n canvas }", "holds one canvas")]
+    [InlineData("ui B { panel }", "starts at a canvas")]
+    [InlineData("ui B { canvas { size = float3(1, 2, 3) } }", "a ui value is a number")]
+    [InlineData("ui B { canvas { parentId = \"ID1\" } }", "belongs to a live build")]
+    [InlineData("ui B { canvas { button { press toggle @a.Value = 3 } } }", "")]
+    [InlineData("ui B { canvas { button { press set @a.Value } } }", "expected '='")]
+    [InlineData("ui B { canvas { button { press toggle @a.Value { alpha = true } } } }", "")]
+    [InlineData("ui B { canvas { button as a { press edit @a.Tint { sparkle = true } } } }", "no option sparkle")]
+    [InlineData("ui B { canvas { button { press cycle @a.Value = 3 } } }", "takes a list")]
+    [InlineData("ui B { canvas { slider { bind @a.Value\n bind $X/Y } } }", "one bind")]
+    public void AnInvalidBlockIsRefusedWhereItStands(string source, string reason)
+    {
+        var result = UiText.Read(source);
+        Assert.True(result.HasErrors, "no finding for: " + source);
+        if (reason.Length > 0)
+            Assert.Contains(result.Findings, finding => finding.Message.Contains(reason, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AProblemNamingAnElementFindsItsLine()
+    {
+        var lowered = Lower("ui Page {\n  canvas {\n    panel {\n      slider as gain\n      text\n    }\n  }\n}\n");
+        Assert.Equal(4, lowered.Map.ForProblem("element 'gain': props.value is bad").Line);
+        Assert.Equal(5, lowered.Map.ForProblem("element 'text#1': needs content").Line);
+        Assert.Equal(1, lowered.Map.ForProblem("something unrelated").Line);
+        Assert.Equal(3, lowered.Map.At("spec/children/0").Line);
+    }
+
+    [Fact]
+    public void TheLoweredSpecHoldsNoLiveOnlyKey()
+    {
+        var lowered = Lower("ui Page preset none {\n  canvas { size = [1, 2] }\n}\n");
+        Assert.Equal(["name", "stylePreset", "spec"], lowered.Spec.Select(entry => entry.Key));
+    }
+
+    [Fact]
+    public void TheVarPropOfARepeatAndAStyleReadAsWritten()
+    {
+        var lowered = Lower("""
+            ui Rows {
+              styles { label { textColor = "text"; preferredHeight = 32 } }
+              canvas {
+                repeat { count = 2; var = "row"
+                  text as "t{row}" style label { content = "Row {row1}" }
+                }
+                text style { use = "label"; preferredHeight = 20 }
+              }
+            }
+            """);
+        var repeat = lowered.Spec["spec"]!["children"]![0]!;
+        Assert.Equal("row", repeat["props"]!["var"]!.GetValue<string>());
+        Assert.Equal("label", repeat["children"]![0]!["style"]!.GetValue<string>());
+        Assert.Equal("label", lowered.Spec["spec"]!["children"]![1]!["style"]!["$use"]!.GetValue<string>());
+        Assert.Equal(32, lowered.Spec["styles"]!["label"]!["preferredHeight"]!.GetValue<int>());
+    }
+
+    [Fact]
+    public void AnObjectWithoutAUiParsesAsBefore()
+    {
+        var file = Parser.Parse("object A { var Kit/Count: int = 3 }");
+        Assert.Empty(file.Uis);
+        Assert.Single(file.Objects);
+    }
+}

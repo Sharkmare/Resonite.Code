@@ -7,6 +7,7 @@ Version 1. A Resonite Code file (`.rcode`) describes Resonite objects as text: t
 - [Dynamic variables](#dynamic-variables)
 - [Graphs](#graphs): expressions, impulse chains, writes, drives, runs
 - [Modules](#modules)
+- [UI blocks](#ui-blocks)
 - [What the checker reports](#what-the-checker-reports)
 - [Grammar](#grammar)
 - [Not in version 1](#not-in-version-1)
@@ -309,6 +310,39 @@ A module is a piece of graph with declared inputs and outputs, used like a node.
 
 A module's body is a graph body otherwise. A file may use the modules it declares and those of the module files given to the checker.
 
+## UI blocks
+
+A `ui` block writes a UIX user interface as text. It stands at the top of a file, beside `object`, and lowers to the JSON spec the UIX reader takes (`resonite-code ui lower FILE`), so the text and the JSON of the same interface give one record. `resonite-code ui print SPEC.json` writes a spec as text. A `ui` inside an object or another `ui` is refused.
+
+```rcode
+ui "Mixer Tabs" preset none {
+  styles { label { textColor = "text"; preferredHeight = 32 } }
+  canvas {
+    size = [420, 500]
+    vstack {
+      spacing = 6
+      slider as gain { value = 0.5 }
+      button as save style label {
+        label = "Save"
+        press toggle @panel.slot.ActiveSelf
+        press impulse "Saved" { target = @panel.slot }
+      }
+      panel as panel
+      dropdown { options = ["Low", "Mid"]; bind @gain.Value }
+    }
+  }
+}
+```
+
+- `ui <Name> [preset radiant|none] { ... }` holds an optional `styles { <sheet> { <key> = <value> ... } }` and one canvas.
+- An element is `<type> [as <id>] [style <sheet> | style { ... }] [{ ... }]`. The type is a UIX element type (`canvas`, `panel`, `vstack`, `button`, `slider`, `tabs`, `repeat` and the rest, named by the UIX spec). An id is a name, or a string for a repeat template's `"row{i}"`.
+- Inside an element, `<prop> = <value>` is a prop and a type word starts a child. A value is a number, a string, `true`, `false`, `null`, a list `[a, b]` or a block `{ name = value; ... }`: the values of the JSON spec, so a colour is a string such as `"#336699"` or `"yellow"`. In a style block `use = "sheet"` is the spec's `$use`.
+- `bind @id.Member` binds the control's value to a member of the element `id` (`@id.slot.Member` to a member of its slot, such as `ActiveSelf`), declared earlier. `bind $Space/Name` binds a dynamic variable.
+- `press` is the press action of a `button` or `checkbox`, one line per action: `press toggle @id.Member`, `press set @id.Member = value`, `press cycle @id.Member = [a, b]`, `press edit @id.Member { alpha = true }`, `press impulse "tag" { releasedTag = "Done"; target = @id.slot }`. Each lowers to an action of the spec, which the UIX writer attaches as `Button*` components (`Resonite.Code.Ui.PressActions`).
+- `repeat` stamps its one child `count` times and keeps the spec's `{i}` tokens: `repeat { count = 3; var = "row" ... }`. A `press` or `bind` cannot name an element inside a repeat template.
+
+The checker reports, for a ui block, `ui-structure` (not one canvas, a canvas that is not first, a repeat with an id, a live-build prop such as `parentId`), `ui-value` (a prop value the spec cannot hold, an unknown press option), `ui-placement` (a press on anything but a button or checkbox, a reference into a repeat template), `duplicate-id` and `undefined-reference`. Which props, types and style keys exist is the UIX reader's to say: it reports them with the element's name, and `UiSourceMap.ForProblem` finds the line.
+
 ## What the checker reports
 
 The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and lists findings, each with a code, a severity, a position and a message. A file with an error finding is not built or saved.
@@ -347,11 +381,14 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 | `unknown-operator` | error | An operator whose overload group has no node that takes its operands' types. |
 | `type-argument` | error, warning | A component or node given a type argument its constraint (`ValueEquals<Slot>`: `unmanaged`) or its `validWhen` (`ValueField<Slot>`) refuses: an error. An object generic given a value type its value twin takes (`ObjectEquals<int>`): a warning. Each names the twin that takes the argument as `close:`. |
 | `engine-adds` | warning | A slot will hold a component the text leaves out, because the engine adds it when it attaches another (the component's `attaches` in the catalog). For one added when missing (`Button` adds a `RectTransform`): written before the component, no finding; left out, or written after it (then a second one), a warning. For one always added (`Canvas` adds its own `BoxCollider`), and one added on a condition the engine checks then (`Mask` adds an `Image` when the slot has no graphic), a warning naming it. |
+| `ui-structure` | error | A ui block without one canvas first, a repeat with an id, or a prop that belongs to a live build. |
+| `ui-value` | error | A ui prop value the spec cannot hold, or a press option the action does not take. |
+| `ui-placement` | error | A press on an element that is not a button or checkbox, or a reference into a repeat template. |
 
 ## Grammar
 
 ```
-file          = { object | graph | module } ;
+file          = { object | ui | graph | module } ;
 object        = "object" name [ "as" ident ] "{" { object-item } "}" ;
 object-item   = external | slot-item ;
 slot-item     = property | component | slot | space | var | graph ;
@@ -363,6 +400,12 @@ var           = "var" path ":" type [ "=" value ] [ "as" ident ] ;
 external      = "external" ident ":" type "=" string
                 [ "where" ident "=" value { "," ident "=" value } ] [ "index" integer ] ;
 graph         = "graph" name [ "as" ident ] "{" { graph-item } "}" ;
+ui            = "ui" name [ "preset" ( "radiant" | "none" ) ] "{" [ styles ] ui-element "}" ;
+styles        = "styles" "{" { name "{" { ident "=" value } "}" } "}" ;
+ui-element    = ident [ "as" ( ident | string ) ] [ "style" ( name | "{" { ident "=" value } "}" ) ]
+                [ "{" { ident "=" value | "bind" ( reference | variable ) | "press" press | ui-element } "}" ] ;
+press         = "toggle" reference | "set" reference "=" value | "cycle" reference "=" list
+              | "edit" reference [ block ] | "impulse" [ string ] [ block ] ;
 module        = "module" ident "{" { graph-item | module-port } "}" ;
 graph-item    = "runs" expr | "in" ident ":" type [ "=" ( expr | "unwired" ) ]
               | "let" ident "=" expr | "when" expr "{" { step } "}"

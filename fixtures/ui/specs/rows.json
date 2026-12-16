@@ -1,0 +1,16 @@
+{
+  "name": "Rows",
+  "stylePreset": "none",
+  "spec": {
+    "type": "canvas",
+    "props": { "size": [400, 300], "fallbackFonts": false },
+    "children": [
+      { "type": "vstack", "id": "rows", "props": { "spacing": 10, "padding": [10, 20, 30, 40], "forceExpandHeight": false, "childAlignment": "TopCenter" },
+        "children": [
+          { "type": "panel", "id": "first", "style": { "preferredHeight": 50 } },
+          { "type": "panel", "id": "second", "style": { "preferredHeight": 60 } },
+          { "type": "text", "id": "third", "style": { "preferredHeight": 70 }, "props": { "content": "Third" } }
+        ] }
+    ]
+  }
+}

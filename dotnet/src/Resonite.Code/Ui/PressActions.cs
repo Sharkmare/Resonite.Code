@@ -60,6 +60,9 @@ public static class PressActions
         ["editColor"] = ["kind", "targetId", "member", "alpha", "hdr", "continuous"],
     };
 
+    /// <summary>The keys an action of this kind takes, or null for an unknown kind.</summary>
+    public static IReadOnlyList<string>? KeysOf(string kind) => KeysByKind.GetValueOrDefault(kind);
+
     /// <summary>The components for one action object or an array of them, each action its own component.</summary>
     public static IReadOnlyList<PressComponent> Write(JsonNode action, IPressTargets targets, Catalog catalog, string label)
     {

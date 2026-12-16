@@ -1,0 +1,17 @@
+ui Rows preset none {
+  canvas {
+    size = [400, 300]
+    fallbackFonts = false
+    vstack as rows {
+      spacing = 10
+      padding = [10, 20, 30, 40]
+      forceExpandHeight = false
+      childAlignment = "TopCenter"
+      panel as first style { preferredHeight = 50 }
+      panel as second style { preferredHeight = 60 }
+      text as third style { preferredHeight = 70 } {
+        content = "Third"
+      }
+    }
+  }
+}

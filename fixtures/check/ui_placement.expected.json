@@ -1,0 +1,8 @@
+{
+  "findings": [
+    {
+      "code": "ui-placement",
+      "line": 5
+    }
+  ]
+}

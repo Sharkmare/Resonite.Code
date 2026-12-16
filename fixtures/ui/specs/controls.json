@@ -1,0 +1,26 @@
+{
+  "name": "Mixer Controls",
+  "spec": {
+    "type": "canvas",
+    "props": { "size": [500, 700] },
+    "children": [
+      { "type": "vstack", "id": "controls", "props": { "spacing": 6, "padding": 8, "forceExpandHeight": false },
+        "children": [
+          { "type": "text", "id": "title", "props": { "content": "Mixer" } },
+          { "type": "slider", "id": "volume", "props": { "value": 0.25, "min": 0, "max": 2 }, "bind": { "dynvar": "Mixer/Volume" } },
+          { "type": "slider", "id": "channel", "props": { "valueType": "int", "value": 3, "min": 1, "max": 8, "integers": true, "height": 30 } },
+          { "type": "progressBar", "props": { "value": 0.4, "power": 2, "fillColor": "green" }, "bind": { "targetId": "#volume", "member": "Value" } },
+          { "type": "checkbox", "id": "loop", "props": { "state": true }, "bind": { "dynvar": "Mixer/Loop" } },
+          { "type": "checkbox", "props": { "label": "Show title", "state": true }, "bind": { "targetId": "#title:slot", "member": "ActiveSelf" } },
+          { "type": "checkbox", "props": { "label": "Solo", "labelFirst": false } },
+          { "type": "hstack", "style": { "preferredHeight": 28 }, "children": [
+            { "type": "repeat", "props": { "count": 3, "start": 1 }, "children": [
+              { "type": "radio", "id": "side{i}", "props": { "valueType": "string", "value": "side {i}", "label": "Side {i} of {n}" }, "bind": { "dynvar": "Mixer/Side" } }
+            ] }
+          ] },
+          { "type": "radio", "props": { "valueType": "int", "value": 5, "label": "Channel five" }, "bind": { "targetId": "#channel", "member": "Value" } },
+          { "type": "radio", "props": { "valueType": "float", "value": 0.5 }, "bind": { "targetId": "#volume", "member": "Value" } }
+        ] }
+    ]
+  }
+}

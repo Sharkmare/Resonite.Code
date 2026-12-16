@@ -1,0 +1,69 @@
+ui "Mixer Controls" {
+  canvas {
+    size = [500, 700]
+    vstack as controls {
+      spacing = 6
+      padding = 8
+      forceExpandHeight = false
+      text as title {
+        content = "Mixer"
+      }
+      slider as volume {
+        value = 0.25
+        min = 0
+        max = 2
+        bind $Mixer/Volume
+      }
+      slider as channel {
+        valueType = "int"
+        value = 3
+        min = 1
+        max = 8
+        integers = true
+        height = 30
+      }
+      progressBar {
+        value = 0.4
+        power = 2
+        fillColor = "green"
+        bind @volume.Value
+      }
+      checkbox as loop {
+        state = true
+        bind $Mixer/Loop
+      }
+      checkbox {
+        label = "Show title"
+        state = true
+        bind @title.slot.ActiveSelf
+      }
+      checkbox {
+        label = "Solo"
+        labelFirst = false
+      }
+      hstack style { preferredHeight = 28 } {
+        repeat {
+          count = 3
+          start = 1
+          radio as "side{i}" {
+            valueType = "string"
+            value = "side {i}"
+            label = "Side {i} of {n}"
+            bind $Mixer/Side
+          }
+        }
+      }
+      radio {
+        valueType = "int"
+        value = 5
+        label = "Channel five"
+        bind @channel.Value
+      }
+      radio {
+        valueType = "float"
+        value = 0.5
+        bind @volume.Value
+      }
+    }
+  }
+}

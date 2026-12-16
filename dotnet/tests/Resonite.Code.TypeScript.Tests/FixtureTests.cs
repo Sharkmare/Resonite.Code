@@ -135,8 +135,11 @@ public sealed class FixtureTwinTests
     [Fact]
     public void TheTwinsCoverEveryFindingCodeOfAGraphOrObject()
     {
-        // A const declared twice is refused before the checker, so duplicate-id's fixture has no twin.
-        var unreachable = new HashSet<string>(StringComparer.Ordinal) { FindingCodes.Syntax, FindingCodes.DuplicateId };
+        // TypeScript refuses a repeated const first, and has no ui, so those codes have no twin.
+        var unreachable = new HashSet<string>(StringComparer.Ordinal)
+        {
+            FindingCodes.Syntax, FindingCodes.DuplicateId, FindingCodes.UiStructure, FindingCodes.UiValue, FindingCodes.UiPlacement,
+        };
         var covered = Directory.EnumerateFiles(Paths.Twins, "*.expected.json").SelectMany(path => Paths.Expected(path)).Select(finding => finding.Code).ToHashSet();
         var all = typeof(FindingCodes).GetFields().Select(field => (string)field.GetValue(null)!).Where(code => !unreachable.Contains(code));
         var uncovered = all.Where(code => !covered.Contains(code)).ToList();

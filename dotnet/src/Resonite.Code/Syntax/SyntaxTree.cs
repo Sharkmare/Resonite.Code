@@ -1,6 +1,10 @@
 namespace Resonite.Code.Syntax;
 
-public sealed record CodeFile(IReadOnlyList<ObjectDeclaration> Objects, IReadOnlyList<GraphDeclaration> Graphs, IReadOnlyList<ModuleDeclaration> Modules);
+public sealed record CodeFile(IReadOnlyList<ObjectDeclaration> Objects, IReadOnlyList<GraphDeclaration> Graphs, IReadOnlyList<ModuleDeclaration> Modules,
+    IReadOnlyList<UiDeclaration>? UiBlocks = null)
+{
+    public IReadOnlyList<UiDeclaration> Uis => UiBlocks ?? [];
+}
 
 public sealed record TypeName(string Name, IReadOnlyList<TypeName> Arguments, bool Nullable, SourcePosition Position)
 {

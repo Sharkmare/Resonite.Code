@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "code": "ui-structure",
+      "line": 2
+    },
+    {
+      "code": "ui-structure",
+      "line": 3
+    }
+  ]
+}

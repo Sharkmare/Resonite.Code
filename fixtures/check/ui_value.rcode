@@ -1,0 +1,5 @@
+ui Page {
+  canvas {
+    size = float3(1, 2, 3)
+  }
+}

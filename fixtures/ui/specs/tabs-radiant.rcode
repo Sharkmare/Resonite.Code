@@ -1,0 +1,51 @@
+ui "Mixer Tabs Radiant" {
+  canvas {
+    size = [420, 500]
+    fallbackFonts = false
+    vstack {
+      spacing = 6
+      padding = 8
+      tabs as pages {
+        labels = ["Mix", "Routing", "About"]
+        selected = 1
+        tabHeight = 30
+        tabTextColor = "yellow"
+        vstack as mix {
+          slider as gain {
+            value = 0.5
+          }
+          dropdown {
+            options = ["Low", "Mid", "High"]
+            value = "Mid"
+            bind $Mixer/Band
+          }
+        }
+        vstack {
+          dropdown as route {
+            valueType = "int"
+            options = [{ label = "Bus one"; value = 1 }, { label = "Bus two"; value = 2 }, { label = "Bus three"; value = 3 }]
+            value = 2
+            open = true
+            selectedColor = "green"
+            optionHeight = 20
+          }
+        }
+        text {
+          content = "Tabs and dropdowns"
+        }
+      }
+      dropdown {
+        valueType = "float"
+        options = [0.25, 0.5, 1]
+        value = 0.5
+        bind @gain.Value
+      }
+      dropdown {
+        valueType = "bool"
+        options = [{ label = "Off"; value = false }, { label = "On"; value = true }]
+        value = true
+        bind @mix.slot.ActiveSelf
+      }
+    }
+  }
+}

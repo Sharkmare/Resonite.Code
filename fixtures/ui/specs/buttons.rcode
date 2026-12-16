@@ -1,0 +1,42 @@
+ui "Transport Buttons" {
+  canvas {
+    size = [400, 400]
+    vstack {
+      spacing = 6
+      padding = 8
+      forceExpandHeight = false
+      text as title {
+        content = "Transport"
+      }
+      button as play {
+        label = "Play"
+      }
+      button {
+        label = "Stop"
+        tint = "red"
+        labelColor = "dark"
+        colors = { highlight = "#ff9090"; press = [0.5, 0.1, 0.1, 1] }
+      }
+      button {
+        label = "Mute"
+        icon = "resdb:///3333333333333333333333333333333333333333333333333333333333333333.png"
+        iconTint = "cyan"
+        tint = "#203040"
+        textSplit = 0.25
+      }
+      button {
+        icon = { url = "resdb:///4444444444444444444444444444444444444444444444444444444444444444.png"; borders = 0.1 }
+      }
+      textField {
+        text = "Track one"
+        prompt = "Track name"
+        bind @title.Content
+      }
+      textField {
+        password = true
+        richText = true
+        bind $Mixer/Key
+      }
+    }
+  }
+}
