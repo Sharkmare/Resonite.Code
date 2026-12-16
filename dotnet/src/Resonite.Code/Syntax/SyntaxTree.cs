@@ -29,6 +29,8 @@ public sealed record ComponentItem(TypeName Type, string? Id, IReadOnlyList<Memb
 
 public sealed record SlotDeclaration(string Name, string? Id, IReadOnlyList<SlotItem> Items, SourcePosition Position) : SlotItem(Position);
 
+public sealed record UiSlotItem(UiDeclaration Ui) : SlotItem(Ui.Position);
+
 public sealed record SpaceItem(string Name, string? Id, SourcePosition Position) : SlotItem(Position);
 
 public sealed record VariableItem(string Path, TypeName Type, Expression? Value, string? Id, SourcePosition Position) : SlotItem(Position);

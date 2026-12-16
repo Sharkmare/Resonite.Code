@@ -112,7 +112,6 @@ public sealed class UiBlockTests
     }
 
     [Theory]
-    [InlineData("object A { ui B { canvas } }", "not inside an object")]
     [InlineData("ui B { canvas { ui C { canvas } } }", "not inside another ui")]
     [InlineData("ui B { canvas { text { press toggle @x.Value } } }", "press stands on a button or a checkbox")]
     [InlineData("ui B { canvas { dropdown { press toggle @x.Value } } }", "press stands on a button or a checkbox")]
@@ -242,5 +241,101 @@ public sealed class UiVocabularyTests
     public void AFileOfAnotherFormatIsRefused()
     {
         Assert.Throws<InvalidDataException>(() => UiVocabulary.Parse("""{"format":"other","formatVersion":1}"""));
+    }
+}
+
+public sealed class NestedUiTests
+{
+    private static CheckResult Check(string source) =>
+        Checker.Check(source, TestCatalog.Instance, uiVocabulary: UiVocabularyFile.Instance);
+
+    private static string[] Codes(string source) => Check(source).Findings.Select(finding => $"{finding.Code}@{finding.Position.Line}").ToArray();
+
+    private const string Hud = """
+        object Panel {
+          slot Display {
+            ui Hud {
+              canvas {
+                slider as gain { value = 0.5 }
+                panel as card
+                repeat { count = 2
+                  text as "label{i}"
+                }
+              }
+            }
+          }
+          graph Follow {
+            drive @gain.Value = 1
+            drive @card_slot.Active = true
+          }
+        }
+        """;
+
+    [Fact]
+    public void AUiParsesAsASlotItemAtAnyDepth()
+    {
+        var file = Parser.Parse(Hud);
+        var display = Assert.IsType<SlotDeclaration>(file.Objects[0].Items[0]);
+        var nested = Assert.IsType<UiSlotItem>(Assert.Single(display.Items));
+        Assert.Equal("Hud", nested.Ui.Name);
+        Assert.Empty(file.Uis);
+        Assert.IsType<UiSlotItem>(Parser.Parse("object A {\n  ui B { canvas }\n}").Objects[0].Items[0]);
+    }
+
+    [Fact]
+    public void AGraphInTheObjectNamesAnElementAndItsSlot()
+    {
+        Assert.DoesNotContain(Check(Hud).Findings, finding => finding.Code is FindingCodes.UndefinedReference or FindingCodes.DuplicateId or FindingCodes.Syntax);
+    }
+
+    [Fact]
+    public void AnElementIdThatTheObjectAlreadyUsesIsADuplicate()
+    {
+        string source = Hud.Replace("graph Follow {", "slot Marker as gain\n  graph Follow {");
+        Assert.Contains(Codes(source), code => code.StartsWith("duplicate-id@", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void TwoUisInOneObjectShareOneIdScope()
+    {
+        string source = """
+            object A {
+              ui One { canvas { slider as gain } }
+              ui Two { canvas { slider as gain } }
+            }
+            """;
+        Assert.Contains("duplicate-id@3", Codes(source));
+    }
+
+    [Fact]
+    public void AnElementInARepeatTemplateIsNotAnObjectId()
+    {
+        string source = Hud.Replace("@card_slot.Active", "@label0.Value");
+        Assert.Contains(Codes(source), code => code.StartsWith("undefined-reference@", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AReferenceWithNoUiIsStillUndefined()
+    {
+        string source = "object A {\n  slot Plain\n  graph Follow {\n    drive @gain.Value = 1\n  }\n}\n";
+        Assert.Contains(Codes(source), code => code.StartsWith("undefined-reference@", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AnIdEndingInTheSlotSuffixIsRefused()
+    {
+        Assert.Contains(Codes("object A {\n  ui U { canvas { panel as card_slot } }\n}\n"), code => code.StartsWith("ui-structure@", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ABrokenNestedUiIsReportedWhereItIs()
+    {
+        Assert.Contains("ui-placement@4", Codes("object A {\n  ui U {\n    canvas {\n      text { press toggle @x.Value }\n    }\n  }\n}\n"));
+    }
+
+    [Fact]
+    public void AUiInsideAUiIsStillRefused()
+    {
+        Assert.Throws<SyntaxException>(() => Parser.Parse("object A {\n  ui U { canvas { ui V { canvas } } }\n}\n"));
     }
 }

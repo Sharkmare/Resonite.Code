@@ -87,7 +87,7 @@ public sealed partial class Parser
     {
         var token = Current;
         if (AtUiBlock())
-            throw Error(token, "a ui block stands at the top of a file, not inside an object");
+            return new UiSlotItem(ParseUi());
         if (token.IsKeyword("external"))
         {
             if (!allowExternals)

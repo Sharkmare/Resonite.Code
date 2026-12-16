@@ -312,7 +312,9 @@ A module's body is a graph body otherwise. A file may use the modules it declare
 
 ## UI blocks
 
-A `ui` block writes a UIX user interface as text. It stands at the top of a file, beside `object`, and lowers to the JSON spec the UIX reader takes (`resonite-code ui lower FILE`), so the text and the JSON of the same interface give one record. `resonite-code ui print SPEC.json` writes a spec as text. A `ui` inside an object or another `ui` is refused.
+A `ui` block writes a UIX user interface as text. It stands at the top of a file, beside `object`, or as an item of an object or a slot, and lowers to the JSON spec the UIX reader takes (`resonite-code ui lower FILE`), so the text and the JSON of the same interface give one record. `resonite-code ui print SPEC.json` writes a spec as text. A `ui` inside another `ui` is refused.
+
+Inside an object the ui shares the object's id scope. An element id, outside a `repeat` template, names the element's component (`@gain.Value`) and `<id>_slot` names its slot (`@card_slot.Active`), so a graph in the object can read and drive them. An element id that the object already uses is `duplicate-id`, and an id of a ui element does not end in `_slot`. A ui in an object checks and carries its references; building its slots into an object waits on the UIX writer's fragment form.
 
 ```rcode
 ui "Mixer Tabs" preset none {
@@ -392,7 +394,7 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 file          = { object | ui | graph | module } ;
 object        = "object" name [ "as" ident ] "{" { object-item } "}" ;
 object-item   = external | slot-item ;
-slot-item     = property | component | slot | space | var | graph ;
+slot-item     = property | component | slot | space | var | graph | ui ;
 property      = ident "=" value ;
 component     = type [ "as" ident ] [ "{" { ident "=" value } "}" ] ;
 slot          = "slot" name [ "as" ident ] [ "{" { slot-item } "}" ] ;

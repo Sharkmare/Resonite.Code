@@ -49,6 +49,9 @@ public sealed class UiSourceMap
 /// <summary>Turns a ui block into the spec JSON, the one form the UIX reader takes.</summary>
 public static class UiLowering
 {
+    /// <summary>Appended to an element id to name the element's slot in the enclosing object.</summary>
+    public const string SlotIdSuffix = "_slot";
+
     private const int MaxRepeatCopies = 2000;
 
     public static LoweredUi Lower(UiDeclaration ui, ICollection<UiProblem> problems)

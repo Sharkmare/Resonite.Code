@@ -77,12 +77,24 @@ internal static class UiChecker
             CheckElementNames(child, vocabulary, findings);
     }
 
+    /// <summary>The elements a graph in the enclosing object can name: those with an id outside a repeat template.</summary>
+    internal static IEnumerable<UiElement> ReferencableElements(UiDeclaration ui) => ui.Roots.SelectMany(Referencable);
+
+    private static IEnumerable<UiElement> Referencable(UiElement element)
+    {
+        if (element.Type == "repeat")
+            return [];
+        return (element.Id is null ? [] : new[] { element }).Concat(element.Children.SelectMany(Referencable));
+    }
+
     private static void Declare(UiElement element, bool inTemplate, Dictionary<string, Declared> declared, Dictionary<UiElement, int> orders, ref int order, FindingList findings)
     {
         order++;
         orders[element] = order;
         if (element.Id is not null && !declared.TryAdd(element.Id, new Declared(element, order, inTemplate)))
             findings.Error(FindingCodes.DuplicateId, element.Position, $"the id {element.Id} is already used by another element");
+        if (element.Id is not null && element.Id.EndsWith(UiLowering.SlotIdSuffix, StringComparison.Ordinal))
+            findings.Error(FindingCodes.UiStructure, element.Position, $"an id ends in {UiLowering.SlotIdSuffix} only for the slot of another element");
         foreach (var prop in element.Props.Where(prop => LiveOnlyProps.Contains(prop.Name)))
             findings.Error(FindingCodes.UiStructure, prop.Position, $"{prop.Name} belongs to a live build and has no meaning in a saved object");
         if (element.Presses.Count > 0 && !PressTypes.Contains(element.Type))

@@ -88,6 +88,8 @@ public sealed class ObjectSlot(string name, string? id, SourcePosition position)
     public List<ObjectSlot> Children { get; } = [];
 
     public List<GraphDeclaration> Graphs { get; } = [];
+
+    public List<UiDeclaration> Uis { get; } = [];
 }
 
 public sealed record ObjectMemberValue(CatalogMember Member, Expression Value, SourcePosition Position);
@@ -116,6 +118,8 @@ public sealed record ExternalElement(string Id, ExternalItem Item, BoundComponen
 {
     public bool IsSlot => Item.Type.Name == "Slot" && Item.Type.Arguments.Count == 0;
 }
+
+public sealed record UiElementElement(string Id, UiElement Element, SourcePosition Position) : ObjectElement(Id, Position);
 
 public sealed record GraphElement(string Id, GraphDeclaration Graph, SourcePosition Position) : ObjectElement(Id, Position);
 

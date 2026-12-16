@@ -37,7 +37,7 @@ public static class Checker
 
         var objects = new List<ObjectModel>();
         foreach (var declaration in file.Objects)
-            objects.Add(new ObjectChecker(catalog, findings, modules).Check(declaration));
+            objects.Add(new ObjectChecker(catalog, findings, modules, uiVocabulary).Check(declaration));
         foreach (var graph in file.Graphs)
             new GraphChecker(catalog, findings, modules, null).CheckGraph(graph);
         foreach (var module in file.Modules)

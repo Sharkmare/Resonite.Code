@@ -1,12 +1,13 @@
 using Resonite.Code.Catalogs;
 using Resonite.Code.Syntax;
+using Resonite.Code.Ui;
 
 namespace Resonite.Code.Checking;
 
 // FieldType is set for "@id.Member" when the field's value type is known.
 internal sealed record ResolvedReference(ObjectElement Element, bool IsMember, string? FieldType);
 
-internal sealed partial class ObjectChecker(Catalog catalog, FindingList findings, IReadOnlyDictionary<string, ModuleDeclaration> modules)
+internal sealed partial class ObjectChecker(Catalog catalog, FindingList findings, IReadOnlyDictionary<string, ModuleDeclaration> modules, UiVocabulary? uiVocabulary = null)
 {
     private const string ValueVariable = "DynamicValueVariable";
     private const string ReferenceVariable = "DynamicReferenceVariable";
@@ -132,6 +133,8 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
                 }
 
                 return new ResolvedReference(element, true, FieldType(member));
+            case UiElementElement:
+                return new ResolvedReference(element, true, null);
             default:
                 findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: a graph has no members to reference");
                 return null;
@@ -238,12 +241,27 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
                 case ExternalItem external:
                     AddExternal(external);
                     break;
+                case UiSlotItem nested:
+                    CollectUi(slot, nested.Ui);
+                    break;
                 case GraphDeclaration graph:
                     slot.Graphs.Add(graph);
                     _graphs.Add(graph);
                     Register(graph.Id, id => new GraphElement(id, graph, graph.Position), graph.Position);
                     break;
             }
+        }
+    }
+
+    private void CollectUi(ObjectSlot slot, UiDeclaration ui)
+    {
+        slot.Uis.Add(ui);
+        UiChecker.Check(ui, findings, uiVocabulary);
+        foreach (var element in UiChecker.ReferencableElements(ui))
+        {
+            Register(element.Id, id => new UiElementElement(id, element, element.Position), element.Position);
+            string slotId = element.Id + UiLowering.SlotIdSuffix;
+            Register(slotId, id => new SlotElement(id, new ObjectSlot(element.Type, id, element.Position), element.Position), element.Position);
         }
     }
 
