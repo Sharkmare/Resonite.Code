@@ -338,7 +338,7 @@ public sealed class LinkTests(ITestOutputHelper output)
                 using var sender = new UdpClient();
                 while (!_stop.IsCancellationRequested)
                 {
-                    await sender.SendAsync(datagram, new IPEndPoint(IPAddress.Loopback, ResoniteLink.LinkSessionListener.ANNOUNCE_PORT));
+                    await sender.SendAsync(datagram, new IPEndPoint(IPAddress.Loopback, SessionFinder.AnnouncePort));
                     await Task.Delay(100);
                 }
             });

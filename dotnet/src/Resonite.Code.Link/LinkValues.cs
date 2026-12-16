@@ -163,4 +163,4 @@ public static partial class LinkValues
     };
 }
 
-public sealed class LinkException(string message) : Exception(message);
+public sealed class LinkException(string message, Exception? inner = null) : Exception(message, inner);

@@ -36,6 +36,9 @@ internal sealed class FakeLinkHost : IDisposable
     /// <summary>A component type the host accepts but leaves out of getSlot, as a component lost after a push.</summary>
     public string? UnreadComponentType { get; set; }
 
+    /// <summary>A request type the host answers by dropping the connection.</summary>
+    public string? DropOnRequestType { get; set; }
+
     public List<JsonObject> Received { get; } = [];
 
     public bool HasSlot(string id) => _slots.ContainsKey(id);
@@ -95,6 +98,12 @@ internal sealed class FakeLinkHost : IDisposable
                 return;
 
             var request = JsonNode.Parse(message.ToArray())!.AsObject();
+            if (request["$type"]!.GetValue<string>() == DropOnRequestType)
+            {
+                socket.Abort();
+                return;
+            }
+
             JsonObject answer;
             lock (_slots)
             {

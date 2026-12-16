@@ -133,7 +133,7 @@ The VS Code and Sublime Text packages start it (`install.py` publishes the serve
 
 ## Running in a session (ResoniteLink)
 
-`resonite-code link` talks to a running Resonite session over ResoniteLink, the engine's own WebSocket protocol, using the official [ResoniteLink](https://github.com/Yellow-Dog-Man/ResoniteLink) package. Turn ResoniteLink on in a world's session settings; no port needs to be given, because the engine announces each such session on the local network and the client listens for it, as the Unity SDK does.
+`resonite-code link` talks to a running Resonite session over ResoniteLink, the engine's own WebSocket protocol, through a WebSocket, JSON and UDP client of its own, written from the protocol. A request whose connection drops fails at once with the reason, and one the session never answers fails after 30 s. Turn ResoniteLink on in a world's session settings; no port needs to be given, because the engine announces each such session on the local network and the client listens for it, as the Unity SDK does.
 
 ```powershell
 resonite-code link sessions

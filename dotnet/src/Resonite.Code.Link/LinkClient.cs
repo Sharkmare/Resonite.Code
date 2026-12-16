@@ -1,41 +1,42 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using ResoniteLink;
 
 namespace Resonite.Code.Link;
 
 public sealed record PushResult(string RootId, int Operations, int DeferredMembers, IReadOnlyList<string> SkippedGraphs);
 
+/// <summary>What a session says about itself when asked.</summary>
+public sealed record LinkSession(string ResoniteVersion, string ResoniteLinkVersion, string UniqueSessionId);
+
 /// <summary>One connection to a ResoniteLink session, always on localhost, where the host listens.</summary>
 public sealed partial class LinkClient : IDisposable
 {
-    private readonly LinkInterface _link;
+    private readonly LinkConnection _connection;
 
-    private LinkClient(LinkInterface link, SessionData session)
+    private LinkClient(LinkConnection connection, LinkSession session)
     {
-        _link = link;
+        _connection = connection;
         Session = session;
     }
 
-    public SessionData Session { get; }
+    public LinkSession Session { get; }
 
-    // LinkInterface waits forever on a request whose connection drops, so every answer has a deadline.
+    // A silent peer never fails a request by itself, so every answer has a deadline.
     public static TimeSpan AnswerTimeout { get; set; } = TimeSpan.FromSeconds(30);
 
     public static async Task<LinkClient> Connect(int port, CancellationToken cancellation)
     {
-        var link = new LinkInterface();
+        var connection = await LinkConnection.Connect(port, cancellation).ConfigureAwait(false);
         try
         {
-            await link.Connect(new Uri($"ws://localhost:{port}/"), cancellation).ConfigureAwait(false);
-            var session = await Answer(link.GetSessionData());
-            if (!session.Success)
-                throw new LinkException($"ResoniteLink on port {port} refused requestSessionData: {session.ErrorInfo}");
-            return new LinkClient(link, session);
+            var session = await connection.Request("requestSessionData", null, AnswerTimeout).ConfigureAwait(false);
+            if (!Succeeded(session))
+                throw new LinkException($"ResoniteLink on port {port} refused requestSessionData: {ErrorInfo(session)}");
+            return new LinkClient(connection, new LinkSession(Text(session, "resoniteVersion"), Text(session, "resoniteLinkVersion"), Text(session, "uniqueSessionId")));
         }
         catch
         {
-            link.Dispose();
+            connection.Dispose();
             throw;
         }
     }
@@ -53,65 +54,59 @@ public sealed partial class LinkClient : IDisposable
 
         if (failures.Count > 0)
         {
-            await Answer(_link.RemoveSlot(new RemoveSlot { SlotID = plan.RootId }));
+            await Request("removeSlot", writer => writer.WriteString("slotId", plan.RootId)).ConfigureAwait(false);
             throw new LinkException("the push failed and was removed again:\n  " + string.Join("\n  ", failures));
         }
 
         return new PushResult(plan.RootId, plan.Operations.Count, plan.Deferred.Count, plan.SkippedGraphs);
     }
 
-    public async Task<Slot> ReadSlot(string slotId)
-    {
-        var data = await Answer(_link.GetSlotData(new GetSlot { SlotID = slotId, Depth = -1, IncludeComponentData = true }));
-        if (!data.Success)
-            throw new LinkException($"getSlot {slotId} failed: {data.ErrorInfo}");
-        return data.Data;
-    }
-
     // The slot as ResoniteLink JSON, the form ObjectReader reads.
-    public async Task<JsonObject> ReadSlotJson(string slotId) =>
-        (JsonObject)JsonSerializer.SerializeToNode(await ReadSlot(slotId).ConfigureAwait(false), LinkInterface.SerializationOptions)!;
+    public async Task<JsonObject> ReadSlotJson(string slotId)
+    {
+        var response = await Request("getSlot", writer =>
+        {
+            writer.WriteString("slotId", slotId);
+            writer.WriteNumber("depth", -1);
+            writer.WriteBoolean("includeComponentData", true);
+        }).ConfigureAwait(false);
+        if (!Succeeded(response))
+            throw new LinkException($"getSlot {slotId} failed: {ErrorInfo(response)}");
+        return (JsonObject)response["data"]!.DeepClone();
+    }
 
     public async Task RemoveSlot(string slotId)
     {
-        var response = await Answer(_link.RemoveSlot(new RemoveSlot { SlotID = slotId }));
-        if (!response.Success)
-            throw new LinkException($"removeSlot {slotId} failed: {response.ErrorInfo}");
+        var response = await Request("removeSlot", writer => writer.WriteString("slotId", slotId)).ConfigureAwait(false);
+        if (!Succeeded(response))
+            throw new LinkException($"removeSlot {slotId} failed: {ErrorInfo(response)}");
     }
 
-    public void Dispose() => _link.Dispose();
+    public void Dispose() => _connection.Dispose();
 
-    private static async Task<T> Answer<T>(Task<T> request)
-    {
-        try
-        {
-            return await request.WaitAsync(AnswerTimeout).ConfigureAwait(false);
-        }
-        catch (TimeoutException)
-        {
-            throw new LinkException($"ResoniteLink did not answer within {AnswerTimeout.TotalSeconds:0} s");
-        }
-    }
+    private static bool Succeeded(JsonObject response) => response["success"]?.GetValue<bool>() == true;
 
-    // The plan stays plain JSON a test can read, read into the package's own types only to send.
-    public static List<DataModelOperation> ToMessages(JsonArray operations) =>
-        operations.Select(operation => (DataModelOperation)JsonSerializer.Deserialize<Message>(operation!.ToJsonString(), LinkInterface.SerializationOptions)!).ToList();
+    private static string ErrorInfo(JsonObject response) => response["errorInfo"]?.GetValue<string>() ?? "no reason given";
 
-    private async Task<BatchResponse> RunBatch(JsonArray operations) =>
-        await Answer(_link.RunDataModelOperationBatch(ToMessages(operations)));
+    private static string Text(JsonObject response, string name) => response[name]?.GetValue<string>() ?? "";
 
-    private static List<string> Failures(JsonArray operations, BatchResponse batch)
+    private Task<JsonObject> Request(string type, Action<Utf8JsonWriter>? writeFields) => _connection.Request(type, writeFields, AnswerTimeout);
+
+    private Task<JsonObject> RunBatch(JsonArray operations) =>
+        Request("dataModelOperationBatch", writer => LinkConnection.WriteNode(writer, "operations", operations));
+
+    private static List<string> Failures(JsonArray operations, JsonObject batch)
     {
         var failures = new List<string>();
-        if (!batch.Success)
-            failures.Add($"batch: {batch.ErrorInfo}");
-        var responses = batch.Responses ?? [];
+        if (!Succeeded(batch))
+            failures.Add($"batch: {ErrorInfo(batch)}");
+        var responses = batch["responses"] as JsonArray ?? [];
         for (var index = 0; index < responses.Count; index++)
         {
-            if (responses[index].Success)
+            if (Succeeded((JsonObject)responses[index]!))
                 continue;
             var operation = index < operations.Count ? operations[index] : null;
-            failures.Add($"{operation?["$type"]} {operation?["data"]?["id"] ?? operation?["data"]?["componentType"]}: {responses[index].ErrorInfo}");
+            failures.Add($"{operation?["$type"]} {operation?["data"]?["id"] ?? operation?["data"]?["componentType"]}: {ErrorInfo((JsonObject)responses[index]!)}");
         }
 
         if (responses.Count < operations.Count && failures.Count == 0)
@@ -119,17 +114,23 @@ public sealed partial class LinkClient : IDisposable
         return failures;
     }
 
+    private async Task<Dictionary<string, string>> ComponentMemberIds(string componentId)
+    {
+        var data = await Request("getComponent", writer => writer.WriteString("componentId", componentId)).ConfigureAwait(false);
+        if (!Succeeded(data))
+            throw new LinkException($"getComponent {componentId} failed: {ErrorInfo(data)}");
+        var memberIds = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (name, member) in (JsonObject)data["data"]!["members"]!)
+            AddMemberIds(memberIds, componentId + "." + name, (JsonObject)member!);
+        return memberIds;
+    }
+
     private async Task<JsonArray> DeferredOperations(PushPlan plan)
     {
         var memberIds = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var componentId in plan.Deferred.SelectMany(member => member.Targets).Select(target => target.ComponentId).Distinct())
-        {
-            var data = await Answer(_link.GetComponentData(new GetComponent { ComponentID = componentId }));
-            if (!data.Success)
-                throw new LinkException($"getComponent {componentId} failed: {data.ErrorInfo}");
-            foreach (var (name, member) in data.Data.Members)
-                AddMemberIds(memberIds, componentId + "." + name, member);
-        }
+            foreach (var (path, id) in await ComponentMemberIds(componentId).ConfigureAwait(false))
+                memberIds[path] = id;
 
         var operations = new JsonArray();
         foreach (var deferred in plan.Deferred)
@@ -153,15 +154,17 @@ public sealed partial class LinkClient : IDisposable
     }
 
     /// <summary>A list element's members are keyed List[N].Member, the form ObjectPush gives their placeholders.</summary>
-    private static void AddMemberIds(Dictionary<string, string> memberIds, string path, Member member)
+    private static void AddMemberIds(Dictionary<string, string> memberIds, string path, JsonObject member)
     {
-        memberIds[path] = member.ID;
-        if (member is not SyncList list)
+        if (member["id"]?.GetValue<string>() is { } id)
+            memberIds[path] = id;
+        if (member["$type"]?.GetValue<string>() != "list" || member["elements"] is not JsonArray elements)
             return;
-        for (var index = 0; index < list.Elements.Count; index++)
-            if (list.Elements[index] is SyncObject element)
-                foreach (var (name, inner) in element.Members)
-                    memberIds[$"{path}[{index}].{name}"] = inner.ID;
+        for (var index = 0; index < elements.Count; index++)
+            if (elements[index] is JsonObject { } element && element["$type"]?.GetValue<string>() == "syncObject" && element["members"] is JsonObject inner)
+                foreach (var (name, innerMember) in inner)
+                    if (innerMember?["id"]?.GetValue<string>() is { } innerId)
+                        memberIds[$"{path}[{index}].{name}"] = innerId;
     }
 
     private static void Replace(JsonNode node, string placeholder, string resolved)

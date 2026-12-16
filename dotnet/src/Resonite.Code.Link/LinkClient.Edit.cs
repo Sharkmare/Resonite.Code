@@ -1,7 +1,6 @@
 using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
-using ResoniteLink;
 
 namespace Resonite.Code.Link;
 
@@ -29,11 +28,8 @@ public sealed partial class LinkClient
         foreach (var componentId in plan.Deferred.SelectMany(member => member.Targets).Where(target => !memberIds.ContainsKey(target.Placeholder))
                      .Select(target => target.ComponentId).Distinct(StringComparer.Ordinal).ToList())
         {
-            var data = await Answer(_link.GetComponentData(new GetComponent { ComponentID = componentId })).ConfigureAwait(false);
-            if (!data.Success)
-                throw new LinkException($"getComponent {componentId} failed: {data.ErrorInfo}");
-            foreach (var (name, member) in data.Data.Members)
-                AddMemberIds(memberIds, componentId + "." + name, member);
+            foreach (var (path, id) in await ComponentMemberIds(componentId).ConfigureAwait(false))
+                memberIds[path] = id;
         }
 
         var updates = new Dictionary<string, JsonObject>(StringComparer.Ordinal);

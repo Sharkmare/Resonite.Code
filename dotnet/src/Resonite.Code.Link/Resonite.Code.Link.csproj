@@ -5,7 +5,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Resonite.Code\Resonite.Code.csproj" />
-    <PackageReference Include="YellowDogMan.ResoniteLink" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Resonite.Code.Tests" />
