@@ -4,6 +4,12 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- CI: run the TypeScript transpiler's tests (50a78af)
+- TypeScript transpiler: comments meet the comment rules, twins of engine_adds and nested_enums (0212e6e)
+- TypeScript transpiler: list element references, nested types, twins of main's new fixtures (f890431)
+- TypeScript transpiler: author's names for loops, foreign-reference refusal, one-line comments (80d1640)
+- TypeScript transpiler: write Resonite Code in a strict TypeScript subset (b14b0ad)
+- Read a pushed graph back as text and edit it in place (cbf0ee5)
 - Tests: the 9 that need a Resonite install or a live session report as skipped without one, instead of passing empty (2ef5240)
 - Link tests: each run announces its own session, so a second run on the machine is not heard as ours (e503f3f)
 - CI: build and test on every push (9d79f1c)
