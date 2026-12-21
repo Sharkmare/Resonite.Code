@@ -713,7 +713,7 @@ public sealed partial class Parser
         return true;
     }
 
-    /// <summary>The [N] of @id.List[N].Member must go on to a member, since a list element is no field itself.</summary>
+    /// <summary>The [N] of @id.List[N] names a field element, or leads on to a member.</summary>
     private int ParseListIndex()
     {
         ExpectSymbol("[");
@@ -721,8 +721,6 @@ public sealed partial class Parser
         if ((decimal)number.Value! > int.MaxValue)
             throw Error(number, "a list index is an int");
         ExpectSymbol("]");
-        if (!Current.IsSymbol(".") || PeekToken(1).Kind != TokenKind.Identifier)
-            throw Error(Current, "a list element is referenced through one of its members: @id.List[N].Member");
         return (int)(decimal)number.Value!;
     }
 

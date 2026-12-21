@@ -92,7 +92,7 @@ public sealed record LiteralExpression(LiteralKind Kind, object? Value, SourcePo
 
 public sealed record NameExpression(string Name, SourcePosition Position) : Expression(Position);
 
-/// <summary>ListIndex picks an element of the list Members[0] names, whose member Members[1] then names.</summary>
+/// <summary>ListIndex picks an element of the list Members[0], whose member Members[1] may then name.</summary>
 public sealed record ReferenceExpression(string Id, IReadOnlyList<string> Members, SourcePosition Position, int? ListIndex = null) : Expression(Position)
 {
     public override string ToString() =>

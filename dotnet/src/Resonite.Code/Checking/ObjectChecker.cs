@@ -51,6 +51,8 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
     private ResolvedReference? ResolveElementMember(ReferenceExpression reference, ObjectElement element, CatalogMember list, int listIndex)
     {
         var listName = reference.Members[0];
+        if (reference.Members.Count == 1)
+            return ResolveFieldElement(reference, element, list, listIndex);
         if (list.Kind != MemberKind.StructList || list.Value?.Type is not { } elementType || catalog.SyncObjectMembers(elementType) is not { } elementMembers)
         {
             findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: {listName} is not a list of structures, so it has no element members to reference");
@@ -86,6 +88,36 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
 
         return new ResolvedReference(element, true, FieldType(elementMember));
     }
+
+    /// <summary>A field element has a length to check only when the text writes its list.</summary>
+    private ResolvedReference? ResolveFieldElement(ReferenceExpression reference, ObjectElement element, CatalogMember list, int listIndex)
+    {
+        var listName = reference.Members[0];
+        if (list.Kind == MemberKind.StructList)
+        {
+            findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: an element of {listName} is a structure, referenced through one of its members: @{reference.Id}.{listName}[{listIndex}].Member");
+            return null;
+        }
+
+        if (list.Kind is not (MemberKind.List or MemberKind.ReferenceList))
+        {
+            findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: {listName} is not a list");
+            return null;
+        }
+
+        var written = element is ComponentElement { Component: var component } ? WrittenLength(component, listName) : null;
+        if (written is { } length && listIndex >= length)
+        {
+            findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: this object writes {length} element(s) into {listName}, so [{listIndex}] names none");
+            return null;
+        }
+
+        return new ResolvedReference(element, true, list.Kind == MemberKind.List ? list.Type : list.Target);
+    }
+
+    private int? WrittenLength(ObjectComponent component, string listName) =>
+        _pendingMembers.LastOrDefault(pending => ReferenceEquals(pending.Component, component) && pending.Assignment.Name == listName).Assignment?.Value
+            is ListExpression list ? list.Items.Count : null;
 
     private int WrittenItems(ObjectComponent component, string listName) =>
         _pendingMembers.LastOrDefault(pending => ReferenceEquals(pending.Component, component) && pending.Assignment.Name == listName).Assignment?.Value

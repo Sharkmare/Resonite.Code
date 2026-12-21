@@ -14,13 +14,22 @@ public sealed class ParserTests
         Assert.Null(Assert.IsType<ReferenceExpression>(Parser.ParseExpression("@tab.ColorDrivers")).ListIndex);
     }
 
-    [Theory]
-    [InlineData("@tab.ColorDrivers[0]", "through one of its members")]
-    [InlineData("@tab.ColorDrivers[2147483648].NormalColor", "a list index is an int")]
-    public void AListIndexWithoutAMemberOrPastIntIsASyntaxError(string text, string expected)
+    [Fact]
+    public void AListIndexPastIntIsASyntaxError()
     {
-        var error = Assert.Throws<SyntaxException>(() => Parser.ParseExpression(text));
-        Assert.Contains(expected, error.Message, StringComparison.Ordinal);
+        var error = Assert.Throws<SyntaxException>(() => Parser.ParseExpression("@tab.ColorDrivers[2147483648].NormalColor"));
+        Assert.Contains("a list index is an int", error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("@body.BlendShapeWeights[3]", 1)]
+    [InlineData("@tab.ColorDrivers[0].NormalColor", 2)]
+    public void AListIndexNamesAFieldElementOrAMemberOfAStructureElement(string text, int members)
+    {
+        var reference = Assert.IsType<ReferenceExpression>(Parser.ParseExpression(text));
+        Assert.NotNull(reference.ListIndex);
+        Assert.Equal(members, reference.Members.Count);
+        Assert.Equal(text, reference.ToString());
     }
 
     [Fact]

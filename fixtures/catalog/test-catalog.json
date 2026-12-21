@@ -1,7 +1,7 @@
 {
   "format": "resonite-code-catalog",
   "formatVersion": 1,
-  "engineVersion": "2026.12.15.39",
+  "engineVersion": "2026.12.17.1160",
   "note": "A hand-written subset for the tests, read from the decompiled engine of this version. Components and nodes list only the members and ports the tests use, unless an entry says complete. Node entries carry no encoded type name: version 1 does not save graphs.",
   "types": {
     "bool": {
@@ -1764,6 +1764,36 @@
         }
       },
       "complete": true
+    },
+    "SkinnedMeshRenderer": {
+      "encoded": "[FrooxEngine]FrooxEngine.SkinnedMeshRenderer",
+      "implements": [
+        "IBounded",
+        "ICustomInspector",
+        "ICustomMemberNameSource",
+        "IHighlightable",
+        "IRenderable",
+        "MeshRenderer",
+        "RenderableComponent"
+      ],
+      "members": {
+        "Mesh": {
+          "kind": "reference",
+          "target": "IAssetProvider<Mesh>"
+        },
+        "Materials": {
+          "kind": "referenceList",
+          "target": "IAssetProvider<Material>"
+        },
+        "Bones": {
+          "kind": "referenceList",
+          "target": "Slot"
+        },
+        "BlendShapeWeights": {
+          "kind": "list",
+          "type": "float"
+        }
+      }
     }
   },
   "nodes": {

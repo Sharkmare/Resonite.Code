@@ -161,10 +161,14 @@ public sealed partial class LinkClient : IDisposable
         if (member["$type"]?.GetValue<string>() != "list" || member["elements"] is not JsonArray elements)
             return;
         for (var index = 0; index < elements.Count; index++)
+        {
+            if (elements[index] is JsonObject { } fieldElement && fieldElement["$type"]?.GetValue<string>() != "syncObject" && fieldElement["id"]?.GetValue<string>() is { } elementId)
+                memberIds[$"{path}[{index}]"] = elementId;
             if (elements[index] is JsonObject { } element && element["$type"]?.GetValue<string>() == "syncObject" && element["members"] is JsonObject inner)
                 foreach (var (name, innerMember) in inner)
                     if (innerMember?["id"]?.GetValue<string>() is { } innerId)
                         memberIds[$"{path}[{index}].{name}"] = innerId;
+        }
     }
 
     private static void Replace(JsonNode node, string placeholder, string resolved)

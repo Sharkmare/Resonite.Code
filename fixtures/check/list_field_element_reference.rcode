@@ -1,0 +1,13 @@
+object Face {
+  BoxMesh as shape
+  SkinnedMeshRenderer as body { Mesh = @shape; BlendShapeWeights = [0.0, 0.5] }
+  SkinnedMeshRenderer as unwritten { Mesh = @shape }
+  BooleanValueDriver<float> { TargetField = @body.BlendShapeWeights[1] }
+  BooleanValueDriver<float> { TargetField = @body.BlendShapeWeights[2] }
+  BooleanValueDriver<float> { TargetField = @unwritten.BlendShapeWeights[7] }
+  BooleanValueDriver<bool> { TargetField = @unwritten.BlendShapeWeights[8] }
+  BooleanValueDriver<float> { TargetField = @body.Materials[0] }
+  BooleanValueDriver<float> { TargetField = @body.Mesh[0] }
+  BooleanValueDriver<float> { TargetField = @body.BlendShapeWeights[0] }
+  BooleanValueDriver<float> { TargetField = @body.BlendShapeWeights[0] }
+}

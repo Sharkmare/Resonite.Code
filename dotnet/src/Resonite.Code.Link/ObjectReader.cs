@@ -65,10 +65,14 @@ public sealed partial class ObjectReader
                         _memberOwners[memberId.GetValue<string>()] = Id(component) + "\u0000" + name;
                     if (member?["elements"] is JsonArray elements)
                         for (var index = 0; index < elements.Count; index++)
+                        {
+                            if (elements[index] is { } element && element["$type"]?.GetValue<string>() != "syncObject" && element["id"] is { } elementId)
+                                _memberOwners[elementId.GetValue<string>()] = Id(component) + "\u0000" + $"{name}[{index}]";
                             if (elements[index]?["members"] is JsonObject elementMembers)
                                 foreach (var (inner, value) in elementMembers)
                                     if (value?["id"] is { } innerId)
                                         _memberOwners[innerId.GetValue<string>()] = Id(component) + "\u0000" + $"{name}[{index}].{inner}";
+                        }
                 }
             if (component["members"] is JsonObject referencing)
                 foreach (var target in Targets(referencing))

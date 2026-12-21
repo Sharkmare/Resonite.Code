@@ -139,6 +139,7 @@ Inside a structure or dictionary, entries are separated by line breaks, `;` or `
 | `@id` | The slot or component named `as id` in this object, or an external. |
 | `@id.Member` | A member of that component, or a slot property of that slot: `@is_open.Value`, `@panel.Position`. |
 | `@id.Member.Inner` | A member inside a member that is a structure of its own. |
+| `@id.List[N]` | Element `N` (from 0) of a list of fields, a field of its own: `@body.BlendShapeWeights[1]` is the second blendshape weight, and a drive or a graph can target it. The checker refuses `N` past the end only when the object writes the list (`BlendShapeWeights = [0, 0]`); an engine-sized list such as a renderer's weights has no length the text knows, so any `N` passes and a push waits for the element to exist. |
 | `@id.List[N].Member` | A member of element `N` (from 0) of a list of structures: `@button.ColorDrivers[0].NormalColor`. The object writes that list, and `N` is one of the elements it writes, because the engine makes an element only when the list is written. |
 | `null` | No reference. |
 
@@ -361,7 +362,7 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 | `unsupported-member` | error | A member of a kind the language does not write: a bag (`SyncBag`, keyed by the engine's own ids), a `SyncTime`, `SyncVar` or link target, an array of a structure type other than keyframes and points. |
 | `slot-property` | error | A slot property that does not exist, or a value of the wrong shape for it. |
 | `duplicate-id` | error | An id given twice in one object, or a member set twice on one component. |
-| `undefined-reference` | error | `@id` names nothing in the object, `@id.Member` names no member, or `@id.List[N].Member` names an element the object does not write or a member the element lacks. |
+| `undefined-reference` | error | `@id` names nothing in the object, `@id.Member` names no member, `@id.List[N]` is past the end of a list the object writes or the member is no list, or `@id.List[N].Member` names an element the object does not write or a member the element lacks. |
 | `reference-type` | error | A reference to an element the member cannot hold, when the catalog says what both are. |
 | `variable-path` | error | A variable path the engine would not bind. |
 | `variable-twice` | error | Two variables of one object declare one path. |

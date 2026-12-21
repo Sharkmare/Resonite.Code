@@ -274,6 +274,15 @@ internal sealed class FakeLinkHost : IDisposable
     /// <summary>The engine makes every member of a list element with its own ID, whether the push wrote it or not.</summary>
     private void AddElementMembers(string componentType, string listName, JsonObject list)
     {
+        if (list["elements"] is JsonArray fieldElements && Definition(componentType)?.Members.GetValueOrDefault(listName) is { Kind: MemberKind.List })
+        {
+            foreach (var fieldElement in fieldElements.OfType<JsonObject>())
+            {
+                fieldElement["id"] ??= $"Reso_{++_allocated:X}";
+                _memberIds.Add(fieldElement["id"]!.GetValue<string>());
+            }
+        }
+
         if (list["elements"] is not JsonArray elements
             || Definition(componentType)?.Members.GetValueOrDefault(listName) is not { Kind: MemberKind.StructList, Value.Type: { } elementType }
             || _catalog.SyncObjectMembers(elementType) is not { } elementMembers)

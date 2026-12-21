@@ -371,7 +371,13 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
             _ => null,
         } ?? throw new LoweringException(reference.Position, $"{reference} is not a member of a component the catalog knows");
         var member = binding.Member(name) ?? throw new LoweringException(reference.Position, $"{reference} names no member");
-        if (reference.ListIndex is not null)
+        if (reference.ListIndex is not null && reference.Members.Count == 1)
+        {
+            if (member.Kind is not (MemberKind.List or MemberKind.ReferenceList))
+                throw new LoweringException(reference.Position, $"{reference}: {name} is not a list of fields");
+            member = member.Kind == MemberKind.List ? member with { Kind = MemberKind.Field } : member with { Kind = MemberKind.Reference };
+        }
+        else if (reference.ListIndex is not null)
             member = (member.Value?.Type is { } elementType ? catalog.SyncObjectMembers(elementType)?.GetValueOrDefault(reference.Members[1]) : null)
                 ?? throw new LoweringException(reference.Position, $"{reference} names no member of a list element");
         else if (reference.Members.Count > 1)

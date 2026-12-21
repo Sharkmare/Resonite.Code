@@ -32,6 +32,24 @@ public sealed class LoweringTests
     }
 
     [Fact]
+    public void AGraphDrivesAndReadsAnElementOfAListOfFields()
+    {
+        var graph = LowerFirstGraph("""
+            object Face {
+              BoxMesh as shape
+              SkinnedMeshRenderer as body { Mesh = @shape; BlendShapeWeights = [0, 0] }
+              graph Mouth {
+                drive @body.BlendShapeWeights[1] = @body.BlendShapeWeights[0]
+              }
+            }
+            """);
+        var drive = Assert.Single(graph.Nodes, node => node.Content?.DriveTarget is not null);
+        Assert.Equal(["BlendShapeWeights"], drive.Content!.DriveTarget!.Members);
+        Assert.Equal(1, drive.Content.DriveTarget.ListIndex);
+        Assert.Contains(graph.Nodes, node => node.Content?.Members.Values.OfType<GlobalNodeValue>().Any(global => global.Reference?.ListIndex == 0) == true);
+    }
+
+    [Fact]
     public void TheSlidingDoorLowersToTheEngineNodes()
     {
         var graph = LowerFirstGraph(File.ReadAllText(Path.Combine(RepositoryPaths.Root, "examples", "sliding_door.rcode")));

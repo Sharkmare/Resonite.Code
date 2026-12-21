@@ -1,6 +1,6 @@
 // Pushed over ResoniteLink and read back by the link tests: every member kind a push writes, a reference
-// to a member the text sets, one to a member it leaves alone and one to a member of a list element (both of which
-// need the second batch).
+// to a member the text sets, one to a member it leaves alone, one to a member of a list element and one to an element of a
+// list of fields (all of which need the second batch).
 object "Link Round Trip" as kit {
   space Kit
   var Kit/Count: int = 3 as count
@@ -35,5 +35,7 @@ object "Link Round Trip" as kit {
     RectTransform
     Button as tab { ColorDrivers = [{ NormalColor = colorX(1, 1, 1, 1, sRGB); TintColorMode = Direct }] }
     BooleanValueDriver<colorX> { TrueValue = colorX(1, 0.5, 0, 1, sRGB); TargetField = @tab.ColorDrivers[0].HighlightColor }
+    SkinnedMeshRenderer as face { Mesh = @mesh; BlendShapeWeights = [0, 0.5] }
+    BooleanValueDriver<float> { TrueValue = 1; TargetField = @face.BlendShapeWeights[1] }
   }
 }

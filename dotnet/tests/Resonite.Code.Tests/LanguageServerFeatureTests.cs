@@ -242,6 +242,25 @@ public sealed class LanguageServerFeatureTests
     }
 
     [Fact]
+    public void AnIdInAListElementReferenceGoesToItsDeclarationAndRenamesWithIt()
+    {
+        const string text = """
+            object Face {
+              BoxMesh as shape
+              SkinnedMeshRenderer as body { Mesh = @shape; BlendShapeWeights = [0, 1] }
+              BooleanValueDriver<float> { TargetField = @body.BlendShapeWeights[1] }
+            }
+            """;
+        using var server = Start();
+        const string uri = "file:///face.rcode";
+        server.Open(uri, text);
+        var definition = server.Request("textDocument/definition", AtWord(uri, text, "@body", 0, 2))!.AsArray().Single()!;
+        Assert.Equal(Find(text, "as body", 0, 3).Line, definition["range"]!["start"]!["line"]!.GetValue<int>());
+        Assert.Equal(2, server.Request("textDocument/references", AtWord(uri, text, "@body", 0, 2))!.AsArray().Count);
+        Assert.Equal(0, server.Exit());
+    }
+
+    [Fact]
     public void RenameChangesEveryUseOfTheNameAndNoOtherScope()
     {
         const string text = """
