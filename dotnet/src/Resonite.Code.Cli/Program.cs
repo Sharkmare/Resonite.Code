@@ -18,7 +18,7 @@ public static partial class Program
         usage:
           resonite-code check FILE... [--catalog CATALOG.json] [--modules FILE]... [--json]
           resonite-code parse FILE
-          resonite-code transpile FILE.ts [--out FILE.rcode] [--catalog CATALOG.json] [--modules FILE]... [--json]
+          resonite-code transpile FILE.ts|FILE.py [--out FILE.rcode] [--catalog CATALOG.json] [--modules FILE]... [--json]
           resonite-code ui lower FILE [--out SPEC.json] [--vocabulary VOCABULARY.json]
           resonite-code ui print SPEC.json [--out FILE]
           resonite-code catalog [--resonite DIRECTORY] [--out CATALOG.json]
@@ -33,10 +33,11 @@ public static partial class Program
                whose modules every checked file may use. Exit 0: no errors; 1: errors; 2: misuse.
         parse  reads a file and reports whether it parses. Exit 0: it parses; 1: it does not.
         transpile
-               turns a file of the TypeScript subset (spec/TYPESCRIPT.md) into Resonite Code, writes it to
-               --out (default: FILE with the .rcode extension) and checks it as check does. Refusals and the
-               checker's findings are printed at the TypeScript line they come from; a refused file writes
-               nothing. Exit 0: no errors; 1: refused or errors; 2: misuse.
+               turns a file of the TypeScript subset (spec/TYPESCRIPT.md), or a .py file of the Python subset
+               (spec/PYTHON.md), into Resonite Code, writes it to --out (default: FILE with the .rcode
+               extension) and checks it as check does. Refusals and the checker's findings are printed at the
+               source line they come from; a refused file writes nothing. Exit 0: no errors; 1: refused or
+               errors; 2: misuse.
         ui     lower reads the one ui block of FILE, checks what the text alone decides and writes the UIX spec
                JSON it stands for to --out or standard output, holding the names to --vocabulary or the file the
                RESONITE_CODE_UI_VOCABULARY environment variable names when there is one; print writes a spec JSON as a ui block. Exit 0:
