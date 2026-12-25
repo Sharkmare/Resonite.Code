@@ -241,7 +241,8 @@ public sealed partial class ObjectReader
             return;
         }
 
-        var lines = GraphText.Write(graph, _catalog, field => Value(field));
+        var nodes = graph.Nodes.ToDictionary(pair => pair.Key, pair => new GraphNode(pair.Value.Definition, pair.Value.SlotName, pair.Value.Arguments), StringComparer.Ordinal);
+        var lines = GraphText.Write(graph.Shape, nodes, field => Value(field));
         Line(depth, $"graph {RcodeText.String(graph.Name)}{(graph.TextId is null ? "" : " as " + graph.TextId)} {{");
         foreach (var line in lines)
             Line(depth + 1, line);

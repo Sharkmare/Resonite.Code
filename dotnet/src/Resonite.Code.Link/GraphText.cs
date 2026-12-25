@@ -4,8 +4,9 @@ using Resonite.Code.Catalogs;
 
 namespace Resonite.Code.Link;
 
-/// <summary>Writes a graph read from a session as the graph block that lowers back to it.</summary>
-internal sealed partial class GraphText
+public sealed record GraphNode(CatalogNode Definition, string SlotName, IReadOnlyList<string> TypeArguments);
+
+public sealed partial class GraphText
 {
     private const string RelayInput = "Input";
     private const string WholeOutput = "*";
@@ -26,8 +27,8 @@ internal sealed partial class GraphText
 
     private sealed record Fire(string Port, string Target, string? Operation);
 
-    private readonly LiveGraph _graph;
-    private readonly Catalog _catalog;
+    private readonly GraphShape _shape;
+    private readonly IReadOnlyDictionary<string, GraphNode> _graphNodes;
     private readonly Func<JsonObject, string?> _literalText;
     private readonly Dictionary<string, ShapeNode> _nodes = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Dictionary<string, Wire>> _inputs = new(StringComparer.Ordinal);
@@ -42,29 +43,30 @@ internal sealed partial class GraphText
     private readonly HashSet<string> _usedNames = new(StringComparer.Ordinal);
     private readonly List<string> _lines = [];
 
-    private GraphText(LiveGraph graph, Catalog catalog, Func<JsonObject, string?> literalText)
+    private GraphText(GraphShape shape, IReadOnlyDictionary<string, GraphNode> nodes, Func<JsonObject, string?> literalText)
     {
-        _graph = graph;
-        _catalog = catalog;
+        _shape = shape;
+        _graphNodes = nodes;
         _literalText = literalText;
     }
 
-    public static IReadOnlyList<string> Write(LiveGraph graph, Catalog catalog, Func<JsonObject, string?> literalText)
+    /// <summary>Returns the lines inside a graph block, so the caller writes its header.</summary>
+    public static IReadOnlyList<string> Write(GraphShape shape, IReadOnlyDictionary<string, GraphNode> nodes, Func<JsonObject, string?> literalText)
     {
-        var text = new GraphText(graph, catalog, literalText);
+        var text = new GraphText(shape, nodes, literalText);
         text.Prepare();
         text.WriteItems();
         return text._lines;
     }
 
-    private CatalogNode Definition(string key) => _graph.Nodes[key].Definition;
+    private CatalogNode Definition(string key) => _graphNodes[key].Definition;
 
     private void Prepare()
     {
-        foreach (var node in _graph.Shape.Nodes)
+        var shape = _shape;
+        foreach (var node in shape.Nodes)
             _nodes[node.Key] = node;
 
-        var shape = _graph.Shape;
         foreach (var node in shape.Nodes.Where(node => ValueRelays.Contains(node.Family) && shape.Reads.Any(read => read.Target == node.Key && read.Port == RelayInput)))
             _folded.Add(node.Key);
         foreach (var node in shape.Nodes.Where(node => ImpulseRelays.Contains(node.Family) && shape.Impulses.Any(impulse => impulse.Source == node.Key)))
@@ -110,7 +112,7 @@ internal sealed partial class GraphText
     {
         while (_folded.Contains(source) && ValueRelays.Contains(_nodes[source].Family))
         {
-            var input = _graph.Shape.Reads.First(read => read.Target == source && read.Port == RelayInput);
+            var input = _shape.Reads.First(read => read.Target == source && read.Port == RelayInput);
             (source, output) = (input.Source, input.Output);
         }
 
@@ -121,14 +123,14 @@ internal sealed partial class GraphText
     {
         while (_folded.Contains(target) && ImpulseRelays.Contains(_nodes[target].Family))
         {
-            var next = _graph.Shape.Impulses.First(impulse => impulse.Source == target);
+            var next = _shape.Impulses.First(impulse => impulse.Source == target);
             (target, operation) = (next.Target, next.Operation);
         }
 
         return (target, operation);
     }
 
-    private IEnumerable<ShapeNode> RealNodes => _graph.Shape.Nodes.Where(node => !_folded.Contains(node.Key));
+    private IEnumerable<ShapeNode> RealNodes => _shape.Nodes.Where(node => !_folded.Contains(node.Key));
 
     private bool IsDrive(string key) => _nodes[key].DriveTarget is not null || _nodes[key].DrivesCompanion is not null;
 
@@ -154,7 +156,7 @@ internal sealed partial class GraphText
     {
         if (_names.TryGetValue(key, out var known))
             return known;
-        var slotName = _graph.Nodes[key].SlotName;
+        var slotName = _graphNodes[key].SlotName;
         var candidate = slotName;
         if (!IdentifierPattern().IsMatch(candidate) || Reserved.Contains(candidate) || candidate == _nodes[key].Family || _usedNames.Contains(candidate))
         {
@@ -250,7 +252,7 @@ internal sealed partial class GraphText
         _lines.Add(Indent(depth) + "}");
     }
 
-    /// <summary>A dynamic variable write whose path is a constant and which only continues is <c>$(path: T) := value</c>.</summary>
+    // A dynamic variable write with a constant path that only continues is written $(path: T) := value.
     private (string Text, Fire? Next)? WriteSugar(string key, string? via)
     {
         var node = _nodes[key];
@@ -264,7 +266,7 @@ internal sealed partial class GraphText
         var continuation = SuccessOutputs.FirstOrDefault(Definition(key).ImpulseOutputs.Contains);
         if (_fires[key].Any(fire => fire.Port != continuation))
             return null;
-        var type = _graph.Nodes[key].Arguments[0];
+        var type = _graphNodes[key].TypeArguments[0];
         return ($"{VariableText(variable, type)} := {Expr(value.Source, value.Output, type)}", _fires[key].FirstOrDefault());
     }
 
@@ -286,7 +288,7 @@ internal sealed partial class GraphText
     private string PortType(string key, string port)
     {
         var definition = Definition(key);
-        var arguments = _graph.Nodes[key].Arguments;
+        var arguments = _graphNodes[key].TypeArguments;
         var declared = definition.Inputs.GetValueOrDefault(port) ?? definition.References.GetValueOrDefault(port);
         return declared is null ? "" : TypeText.Substitute(declared, definition.TypeParameters, arguments);
     }
@@ -303,11 +305,11 @@ internal sealed partial class GraphText
         var node = _nodes[key];
         var family = node.Family;
         if (Constants.Contains(family) && output is null && node.Values.Count == 1 && node.Values["Value"] is ShapeLiteral literal && expectedType is not null
-            && GraphShape.NormalType(expectedType) == GraphShape.NormalType(_graph.Nodes[key].Arguments[0]) && _literalText(literal.Field) is { } text)
+            && GraphShape.NormalType(expectedType) == GraphShape.NormalType(_graphNodes[key].TypeArguments[0]) && _literalText(literal.Field) is { } text)
             return text;
         if (DynamicReads.Contains(family) && output == "Value" && node.Values.Count == 1 && node.Values["VariableName"] is ShapeGlobal { Field: { } name }
             && name["value"] is JsonValue path && path.TryGetValue<string>(out var variable))
-            return VariableText(variable, _graph.Nodes[key].Arguments[0]);
+            return VariableText(variable, _graphNodes[key].TypeArguments[0]);
         if (FieldSources.Contains(family) && output is null && node.Values.Count == 1 && node.Values["Source"] is ShapeGlobal { ElementText: { } element })
             return element;
         return Call(key) + (output is null ? "" : "." + output);
