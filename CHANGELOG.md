@@ -4,6 +4,12 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- feat: Public writer for a graph block (54ea7c8)
+- refactor: Move the transpiler to Resonite.Code.Scripting (0a2853c)
+- docs: Code style and commit title rules (a941c74)
+- refactor: Share text, list and lookup helpers (5240337)
+- test: Match the test catalog to engine 1224 (487c341)
+- Reference an element of a list of fields (7462a05)
 - Splice a nested ui into its object through a caller-supplied fragment writer (b0258bf)
 - Nest a ui block in an object: parse it as a slot item, share the object's id scope and let graphs name its elements (3c12ae7)
 - Language server: complete element types, props, style keys, value types, bind targets and press kinds inside a ui block (170ed11)
