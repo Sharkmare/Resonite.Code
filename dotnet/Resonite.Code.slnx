@@ -3,6 +3,7 @@
   <Project Path="src/Resonite.Code.CatalogGenerator/Resonite.Code.CatalogGenerator.csproj" />
   <Project Path="src/Resonite.Code.LanguageServer/Resonite.Code.LanguageServer.csproj" />
   <Project Path="src/Resonite.Code.Link/Resonite.Code.Link.csproj" />
+  <Project Path="src/Resonite.Code.Scripting/Resonite.Code.Scripting.csproj" />
   <Project Path="src/Resonite.Code.TypeScript/Resonite.Code.TypeScript.csproj" />
   <Project Path="src/Resonite.Code.Cli/Resonite.Code.Cli.csproj" />
   <Project Path="tests/Resonite.Code.Tests/Resonite.Code.Tests.csproj" />

@@ -1,33 +1,32 @@
 using System.Globalization;
 using System.Text;
 using Resonite.Code.Syntax;
-using Resonite.Code.TypeScript.Syntax;
 
-namespace Resonite.Code.TypeScript;
+namespace Resonite.Code.Scripting;
 
 internal sealed class RcodeWriter
 {
     private readonly StringBuilder _text = new();
-    private readonly List<TsPosition> _lineSources = [];
+    private readonly List<ScriptPosition> _lineSources = [];
     private int _depth;
 
-    public IReadOnlyList<TsPosition> LineSources => _lineSources;
+    public IReadOnlyList<ScriptPosition> LineSources => _lineSources;
 
     public string Text => _text.ToString();
 
-    public void Line(string line, TsPosition source)
+    public void Line(string line, ScriptPosition source)
     {
         _text.Append(' ', _depth * 2).Append(line).Append('\n');
         _lineSources.Add(source);
     }
 
-    public void Comments(IReadOnlyList<string> comments, TsPosition source)
+    public void Comments(IReadOnlyList<string> comments, ScriptPosition source)
     {
         foreach (var comment in comments)
             Line(comment.Length == 0 ? "//" : "// " + comment.TrimStart(), source);
     }
 
-    public void BlankLine(TsPosition source)
+    public void BlankLine(ScriptPosition source)
     {
         if (_text.Length > 0 && !_text.ToString().EndsWith("{\n", StringComparison.Ordinal) && !_text.ToString().EndsWith("\n\n", StringComparison.Ordinal))
         {
@@ -36,20 +35,20 @@ internal sealed class RcodeWriter
         }
     }
 
-    public void Open(string line, TsPosition source)
+    public void Open(string line, ScriptPosition source)
     {
         Line(line + " {", source);
         _depth++;
     }
 
     // `} else {` stays on one line, or Resonite Code reads the else as a statement of its own.
-    public void Reopen(string line, TsPosition source)
+    public void Reopen(string line, ScriptPosition source)
     {
         _depth--;
         Open(line, source);
     }
 
-    public void Close(TsPosition source)
+    public void Close(ScriptPosition source)
     {
         _depth--;
         Line("}", source);

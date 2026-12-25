@@ -105,7 +105,7 @@ A `ui` block writes a UIX interface as text (see [spec/LANGUAGE.md](spec/LANGUAG
 | Path | Contents |
 |---|---|
 | `spec/` | the language and catalog specifications |
-| `dotnet/` | the .NET reference: library `Resonite.Code`, the catalog generator `Resonite.Code.CatalogGenerator`, the language server `Resonite.Code.LanguageServer`, the TypeScript transpiler `Resonite.Code.TypeScript`, command line `resonite-code`, tests |
+| `dotnet/` | the .NET reference: library `Resonite.Code`, the catalog generator `Resonite.Code.CatalogGenerator`, the language server `Resonite.Code.LanguageServer`, the scripting back end `Resonite.Code.Scripting` and its TypeScript front end `Resonite.Code.TypeScript`, command line `resonite-code`, tests |
 | `fixtures/catalog/` | the test catalog |
 | `fixtures/check/` | conformance fixtures: a file and the findings the checker must report for it |
 | `examples/` | files that must check clean, and their TypeScript twins in `examples/typescript/` |

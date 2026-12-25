@@ -1,8 +1,7 @@
-using Resonite.Code.TypeScript.Syntax;
 
-namespace Resonite.Code.TypeScript;
+namespace Resonite.Code.Scripting;
 
-public static partial class Transpiler
+public static partial class ScriptTranspiler
 {
     private sealed partial class Session
     {
@@ -81,7 +80,7 @@ public static partial class Transpiler
             Writer.Line(members.Count == 0 ? header + " {}" : $"{header} {{ {string.Join("; ", members)} }}", component.Position);
         }
 
-        private List<string>? MemberAssignments(TsObject members, Scope scope)
+        private List<string>? MemberAssignments(ScriptObject members, Scope scope)
         {
             var assignments = new List<string>();
             bool refused = false;
@@ -110,7 +109,7 @@ public static partial class Transpiler
             }
             if (external.Index is not null)
             {
-                if (external.Index is not TsNumber number || RcodeLexical.Number(number.Text) is not { } index || !index.All(char.IsDigit))
+                if (external.Index is not ScriptNumber number || RcodeLexical.Number(number.Text) is not { } index || !index.All(char.IsDigit))
                 {
                     Refuse(RefusalCodes.UnsupportedSyntax, external.Index.Position, "an external's index is a whole number, counted from 1");
                     return;
@@ -120,6 +119,6 @@ public static partial class Transpiler
             Writer.Line(line, external.Position);
         }
 
-        private string? Value(TsExpression expression, Scope scope) => Expression(expression, scope with { Mode = ExpressionMode.Value })?.Text;
+        private string? Value(ScriptExpression expression, Scope scope) => Expression(expression, scope with { Mode = ExpressionMode.Value })?.Text;
     }
 }

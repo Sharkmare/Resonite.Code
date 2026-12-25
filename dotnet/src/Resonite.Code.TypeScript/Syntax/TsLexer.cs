@@ -1,17 +1,9 @@
+using Resonite.Code.Scripting;
+
 using System.Globalization;
 using System.Text;
 
 namespace Resonite.Code.TypeScript.Syntax;
-
-public readonly record struct TsPosition(int Line, int Column)
-{
-    public override string ToString() => $"{Line}:{Column}";
-}
-
-public sealed class TsSyntaxException(TsPosition position, string message) : Exception(message)
-{
-    public TsPosition Position { get; } = position;
-}
 
 public enum TsTokenKind
 {
@@ -23,8 +15,8 @@ public enum TsTokenKind
     End,
 }
 
-/// <summary>NewlineBefore ends a statement the way automatic semicolon insertion does.</summary>
-public sealed record TsToken(TsTokenKind Kind, string Text, string? Value, TsPosition Position, bool NewlineBefore, IReadOnlyList<string> Comments,
+// NewlineBefore ends a statement the way automatic semicolon insertion does.
+public sealed record TsToken(TsTokenKind Kind, string Text, string? Value, ScriptPosition Position, bool NewlineBefore, IReadOnlyList<string> Comments,
     bool TemplateHasSubstitution = false)
 {
     public bool Is(string punctuator) => Kind == TsTokenKind.Punctuator && Text == punctuator;
@@ -58,7 +50,7 @@ public static class TsLexer
         int index = 0, line = 1, lineStart = 0;
         var newline = true;
 
-        TsPosition Here() => new(line, index - lineStart + 1);
+        ScriptPosition Here() => new(line, index - lineStart + 1);
 
         while (true)
         {
@@ -91,7 +83,7 @@ public static class TsLexer
                     var start = Here();
                     int end = source.IndexOf("*/", index + 2, StringComparison.Ordinal);
                     if (end < 0)
-                        throw new TsSyntaxException(start, "a /* comment is never closed");
+                        throw new ScriptSyntaxException(start, "a /* comment is never closed");
                     for (int scan = index; scan < end; scan++)
                     {
                         if (source[scan] == '\n')
@@ -156,7 +148,7 @@ public static class TsLexer
                 if (Peek(source, index) == 'n')
                     index++;
                 if (index < source.Length && (char.IsLetter(source[index]) || source[index] == '_'))
-                    throw new TsSyntaxException(Here(), $"'{source[index]}' cannot follow a number");
+                    throw new ScriptSyntaxException(Here(), $"'{source[index]}' cannot follow a number");
                 token = new TsToken(TsTokenKind.Number, source[start..index], null, position, newline, comments.ToList());
             }
             else if (first is '"' or '\'')
@@ -174,7 +166,7 @@ public static class TsLexer
             else
             {
                 var symbol = Punctuators.FirstOrDefault(candidate => string.CompareOrdinal(source, index, candidate, 0, candidate.Length) == 0)
-                    ?? throw new TsSyntaxException(position, $"unexpected character '{first}'");
+                    ?? throw new ScriptSyntaxException(position, $"unexpected character '{first}'");
                 index += symbol.Length;
                 token = new TsToken(TsTokenKind.Punctuator, symbol, null, position, newline, comments.ToList());
             }
@@ -187,14 +179,14 @@ public static class TsLexer
 
     private static char Peek(string source, int index) => index < source.Length ? source[index] : '\0';
 
-    private static string ReadString(string source, ref int index, char quote, TsPosition position)
+    private static string ReadString(string source, ref int index, char quote, ScriptPosition position)
     {
         var text = new StringBuilder();
         index++;
         while (true)
         {
             if (index >= source.Length || source[index] == '\n')
-                throw new TsSyntaxException(position, "a string is never closed");
+                throw new ScriptSyntaxException(position, "a string is never closed");
             char current = source[index++];
             if (current == quote)
                 return text.ToString();
@@ -207,7 +199,7 @@ public static class TsLexer
         }
     }
 
-    private static (string Value, bool Substitution) ReadTemplate(string source, ref int index, ref int line, ref int lineStart, TsPosition position)
+    private static (string Value, bool Substitution) ReadTemplate(string source, ref int index, ref int line, ref int lineStart, ScriptPosition position)
     {
         var text = new StringBuilder();
         var substitution = false;
@@ -215,7 +207,7 @@ public static class TsLexer
         while (true)
         {
             if (index >= source.Length)
-                throw new TsSyntaxException(position, "a template literal is never closed");
+                throw new ScriptSyntaxException(position, "a template literal is never closed");
             char current = source[index++];
             if (current == '`')
                 return (text.ToString(), substitution);
@@ -233,10 +225,10 @@ public static class TsLexer
         }
     }
 
-    private static void ReadEscape(string source, ref int index, StringBuilder text, TsPosition position)
+    private static void ReadEscape(string source, ref int index, StringBuilder text, ScriptPosition position)
     {
         if (index >= source.Length)
-            throw new TsSyntaxException(position, "a string ends in a lone backslash");
+            throw new ScriptSyntaxException(position, "a string ends in a lone backslash");
         char escape = source[index++];
         switch (escape)
         {
@@ -254,7 +246,7 @@ public static class TsLexer
             {
                 int close = source.IndexOf('}', index);
                 if (close < 0 || !int.TryParse(source.AsSpan(index + 1, close - index - 1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int codePoint))
-                    throw new TsSyntaxException(position, "a \\u{...} escape is not a code point");
+                    throw new ScriptSyntaxException(position, "a \\u{...} escape is not a code point");
                 text.Append(char.ConvertFromUtf32(codePoint));
                 index = close + 1;
                 break;
@@ -274,10 +266,10 @@ public static class TsLexer
         }
     }
 
-    private static int HexValue(string source, ref int index, int digits, TsPosition position)
+    private static int HexValue(string source, ref int index, int digits, ScriptPosition position)
     {
         if (index + digits > source.Length || !int.TryParse(source.AsSpan(index, digits), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int value))
-            throw new TsSyntaxException(position, "an escape needs hexadecimal digits");
+            throw new ScriptSyntaxException(position, "an escape needs hexadecimal digits");
         index += digits;
         return value;
     }

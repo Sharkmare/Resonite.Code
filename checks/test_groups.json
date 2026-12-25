@@ -40,6 +40,7 @@
         "dotnet/*.props",
         "dotnet/global.json",
         "dotnet/src/Resonite.Code/**",
+        "dotnet/src/Resonite.Code.Scripting/**",
         "dotnet/src/Resonite.Code.TypeScript/**",
         "dotnet/src/Resonite.Code.Cli/**",
         "dotnet/tests/Resonite.Code.TypeScript.Tests/**",

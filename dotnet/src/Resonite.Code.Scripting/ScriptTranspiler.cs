@@ -1,37 +1,36 @@
 using Resonite.Code.Syntax;
-using Resonite.Code.TypeScript.Syntax;
 
-namespace Resonite.Code.TypeScript;
+namespace Resonite.Code.Scripting;
 
-public sealed record TranspileFinding(string Code, TsPosition Position, string Message)
+public sealed record TranspileFinding(string Code, ScriptPosition Position, string Message)
 {
     public override string ToString() => $"{Position}: {Code}: {Message}";
 }
 
-/// <summary>LineSources[n] is the TypeScript position Resonite Code line n + 1 came from.</summary>
-public sealed record TranspileResult(string? Rcode, IReadOnlyList<TranspileFinding> Findings, IReadOnlyList<TsPosition> LineSources)
+// LineSources[n] is the source position Resonite Code line n + 1 came from.
+public sealed record TranspileResult(string? Rcode, IReadOnlyList<TranspileFinding> Findings, IReadOnlyList<ScriptPosition> LineSources)
 {
     public bool Succeeded => Rcode is not null;
 
-    public TsPosition SourceOf(int rcodeLine) =>
-        LineSources.Count == 0 ? new TsPosition(1, 1) : LineSources[Math.Clamp(rcodeLine - 1, 0, LineSources.Count - 1)];
+    public ScriptPosition SourceOf(int rcodeLine) =>
+        LineSources.Count == 0 ? new ScriptPosition(1, 1) : LineSources[Math.Clamp(rcodeLine - 1, 0, LineSources.Count - 1)];
 }
 
-/// <summary>Each id is a top-level const, because .rcode ids are object-wide.</summary>
-public static partial class Transpiler
+// Each id is a top-level name, because .rcode ids are object-wide.
+public static partial class ScriptTranspiler
 {
-    public static TranspileResult Transpile(string source)
+    public static TranspileResult Transpile(string source, ScriptLanguage language)
     {
-        TsProgram program;
+        ScriptProgram program;
         try
         {
-            program = TsParser.Parse(source);
+            program = language.Parse(source);
         }
-        catch (TsSyntaxException exception)
+        catch (ScriptSyntaxException exception)
         {
             return new TranspileResult(null, [new TranspileFinding(RefusalCodes.Syntax, exception.Position, exception.Message)], []);
         }
-        var session = new Session();
+        var session = new Session(language.Wording);
         session.Run(program);
         var findings = session.Findings.OrderBy(finding => finding.Position.Line).ThenBy(finding => finding.Position.Column).ToList();
         return findings.Count > 0
@@ -50,40 +49,40 @@ public static partial class Transpiler
         Graph,
     }
 
-    private sealed class ObjectBuild(string name, string? id, TsPosition position, IReadOnlyList<string> comments)
+    private sealed class ObjectBuild(string name, string? id, ScriptPosition position, IReadOnlyList<string> comments)
     {
         public string Name { get; } = name;
         public string? Id { get; } = id;
-        public TsPosition Position { get; } = position;
+        public ScriptPosition Position { get; } = position;
         public IReadOnlyList<string> Comments { get; } = comments;
         public SlotBuild Root { get; set; } = null!;
         public Dictionary<string, ElementKind> Elements { get; } = new(StringComparer.Ordinal);
     }
 
-    private sealed class SlotBuild(ObjectBuild owner, string name, string? id, TsPosition position)
+    private sealed class SlotBuild(ObjectBuild owner, string name, string? id, ScriptPosition position)
     {
         public ObjectBuild Owner { get; } = owner;
         public string Name { get; } = name;
         public string? Id { get; } = id;
-        public TsPosition Position { get; } = position;
+        public ScriptPosition Position { get; } = position;
         public List<SlotEntry> Entries { get; } = [];
     }
 
-    private abstract record SlotEntry(TsPosition Position, IReadOnlyList<string> Comments);
+    private abstract record SlotEntry(ScriptPosition Position, IReadOnlyList<string> Comments);
 
-    private sealed record PropertyEntry(string Name, TsExpression Value, TsPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
+    private sealed record PropertyEntry(string Name, ScriptExpression Value, ScriptPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
 
-    private sealed record ComponentEntry(string Type, string? Id, TsObject? Members, TsPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
+    private sealed record ComponentEntry(string Type, string? Id, ScriptObject? Members, ScriptPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
 
-    private sealed record ChildEntry(SlotBuild Slot, TsObject? Properties, TsPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
+    private sealed record ChildEntry(SlotBuild Slot, ScriptObject? Properties, ScriptPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
 
-    private sealed record SpaceEntry(string Name, string? Id, TsPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
+    private sealed record SpaceEntry(string Name, string? Id, ScriptPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
 
-    private sealed record VariableEntry(string Path, string Type, TsExpression? Value, string? Id, TsPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
+    private sealed record VariableEntry(string Path, string Type, ScriptExpression? Value, string? Id, ScriptPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
 
-    private sealed record ExternalEntry(string Id, string Type, string Path, TsObject? Where, TsExpression? Index, TsPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
+    private sealed record ExternalEntry(string Id, string Type, string Path, ScriptObject? Where, ScriptExpression? Index, ScriptPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
 
-    private sealed record GraphEntry(string Name, string? Id, TsFunctionExpression Body, TsPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
+    private sealed record GraphEntry(string Name, string? Id, ScriptFunctionExpression Body, ScriptPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
 
     private abstract record TopItem;
 
@@ -91,10 +90,12 @@ public static partial class Transpiler
 
     private sealed record GraphTop(GraphEntry Graph) : TopItem;
 
-    private sealed record ModuleTop(TsFunctionDeclaration Function, IReadOnlyList<string> Comments) : TopItem;
+    private sealed record ModuleTop(ScriptFunctionDeclaration Function, IReadOnlyList<string> Comments) : TopItem;
 
-    private sealed partial class Session
+    private sealed partial class Session(ScriptWording wording)
     {
+        private ScriptWording Words { get; } = wording;
+
         public RcodeWriter Writer { get; } = new();
 
         public List<TranspileFinding> Findings { get; } = [];
@@ -103,15 +104,15 @@ public static partial class Transpiler
 
         private readonly Dictionary<string, (ObjectBuild Object, SlotBuild? Slot, ElementKind Kind)> _bindings = new(StringComparer.Ordinal);
 
-        private readonly Dictionary<string, TsFunctionDeclaration> _modules = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, ScriptFunctionDeclaration> _modules = new(StringComparer.Ordinal);
 
-        public void Refuse(string code, TsPosition position, string message) => Findings.Add(new TranspileFinding(code, position, message));
+        public void Refuse(string code, ScriptPosition position, string message) => Findings.Add(new TranspileFinding(code, position, message));
 
-        public void Run(TsProgram program)
+        public void Run(ScriptProgram program)
         {
             foreach (var statement in program.Statements)
             {
-                if (statement is TsFunctionDeclaration function)
+                if (statement is ScriptFunctionDeclaration function)
                 {
                     if (!_modules.TryAdd(function.Name, function))
                         Refuse(RefusalCodes.UnsupportedSyntax, function.Position, $"the module {function.Name} is declared twice");
@@ -125,7 +126,7 @@ public static partial class Transpiler
             foreach (var item in _top)
             {
                 if (!first)
-                    Writer.BlankLine(new TsPosition(1, 1));
+                    Writer.BlankLine(new ScriptPosition(1, 1));
                 first = false;
                 switch (item)
                 {
@@ -142,19 +143,19 @@ public static partial class Transpiler
             }
         }
 
-        private void CollectTop(TsStatement statement)
+        private void CollectTop(ScriptStatement statement)
         {
             switch (statement)
             {
-                case TsImport or TsEmpty:
+                case ScriptImport or ScriptEmpty:
                     return;
-                case TsFunctionDeclaration function:
+                case ScriptFunctionDeclaration function:
                     _top.Add(new ModuleTop(function, function.Comments));
                     return;
-                case TsRefusedStatement refused:
+                case ScriptRefusedStatement refused:
                     RefuseStatement(refused);
                     return;
-                case TsVariableStatement variables:
+                case ScriptVariableStatement variables:
                     foreach (var declarator in variables.Declarators)
                     {
                         if (declarator.Pattern is not null)
@@ -175,7 +176,7 @@ public static partial class Transpiler
                         CollectTopExpression(declarator.Value, declarator.Name, variables.Comments, declarator.Position);
                     }
                     return;
-                case TsExpressionStatement expressionStatement:
+                case ScriptExpressionStatement expressionStatement:
                     CollectTopExpression(expressionStatement.Expression, null, statement.Comments, statement.Position);
                     return;
                 default:
@@ -184,24 +185,24 @@ public static partial class Transpiler
             }
         }
 
-        private void RefuseStatement(TsRefusedStatement refused) =>
+        private void RefuseStatement(ScriptRefusedStatement refused) =>
             Refuse(refused.Code, refused.Position, refused.Code switch
             {
-                RefusalCodes.UnboundedLoop => $"{refused.Construct}: ProtoFlux has no loop without a count; a counted for (let i = 0; i < n; i++) becomes a For node",
+                RefusalCodes.UnboundedLoop => Words.UnboundedLoop(refused.Construct),
                 RefusalCodes.Exception => $"{refused.Construct}: ProtoFlux has no exceptions",
                 _ => $"{refused.Construct} is not in the subset",
             });
 
-        private static string Describe(TsStatement statement) => statement switch
+        private static string Describe(ScriptStatement statement) => statement switch
         {
-            TsIf => "if",
-            TsFor => "for",
-            TsReturn => "return",
-            TsBlock => "a block",
+            ScriptIf => "if",
+            ScriptFor => "for",
+            ScriptReturn => "return",
+            ScriptBlock => "a block",
             _ => "this statement",
         };
 
-        private bool CheckId(string? id, TsPosition position)
+        private bool CheckId(string? id, ScriptPosition position)
         {
             if (id is null)
                 return true;
@@ -213,9 +214,9 @@ public static partial class Transpiler
             return true;
         }
 
-        private void CollectTopExpression(TsExpression expression, string? id, IReadOnlyList<string> comments, TsPosition position)
+        private void CollectTopExpression(ScriptExpression expression, string? id, IReadOnlyList<string> comments, ScriptPosition position)
         {
-            if (expression is TsAssignment { Operator: "=", Target: TsMember { Target: TsIdentifier receiverName } member } assignment)
+            if (expression is ScriptAssignment { Operator: "=", Target: ScriptMember { Target: ScriptIdentifier receiverName } member } assignment)
             {
                 if (_bindings.TryGetValue(receiverName.Name, out var target) && target.Slot is not null && id is null)
                 {
@@ -225,24 +226,24 @@ public static partial class Transpiler
                 Refuse(RefusalCodes.UnknownReceiver, receiverName.Position, $"{receiverName.Name} is not an object or slot declared above");
                 return;
             }
-            if (expression is not TsCall call)
+            if (expression is not ScriptCall call)
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, position, "a file holds objects, graphs and modules: object(...), graph(...), x.slot(...), x.add(...) and function declarations");
+                Refuse(RefusalCodes.UnsupportedSyntax, position, Words.FileHolds);
                 return;
             }
-            if (call.Callee is TsIdentifier { Name: "object" })
+            if (call.Callee is ScriptIdentifier { Name: "object" })
             {
                 CollectObject(call, id, comments, position);
                 return;
             }
-            if (call.Callee is TsIdentifier { Name: "graph" })
+            if (call.Callee is ScriptIdentifier { Name: "graph" })
             {
                 var graph = ReadGraphCall(call, id, comments);
                 if (graph is not null)
                     _top.Add(new GraphTop(graph));
                 return;
             }
-            if (call.Callee is TsMember receiverCall)
+            if (call.Callee is ScriptMember receiverCall)
             {
                 var receiver = ResolveReceiver(receiverCall.Target);
                 if (receiver is null)
@@ -250,14 +251,14 @@ public static partial class Transpiler
                 AddToSlot(receiver, receiverCall.Name, call, id, comments, position);
                 return;
             }
-            Refuse(RefusalCodes.UnsupportedSyntax, position, "a file holds objects, graphs and modules: object(...), graph(...), x.slot(...), x.add(...) and function declarations");
+            Refuse(RefusalCodes.UnsupportedSyntax, position, Words.FileHolds);
         }
 
-        private void CollectObject(TsCall call, string? id, IReadOnlyList<string> comments, TsPosition position)
+        private void CollectObject(ScriptCall call, string? id, IReadOnlyList<string> comments, ScriptPosition position)
         {
-            if (call.Arguments.Count is < 1 or > 2 || call.Arguments[0] is not TsString name)
+            if (call.Arguments.Count is < 1 or > 2 || call.Arguments[0] is not ScriptString name)
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, position, "object takes a name string and an optional object of slot properties: object(\"Door\", { Position: ... })");
+                Refuse(RefusalCodes.UnsupportedSyntax, position, Words.ObjectUsage);
                 return;
             }
             if (!CheckId(id, position))
@@ -274,11 +275,11 @@ public static partial class Transpiler
             _top.Add(new ObjectTop(build));
         }
 
-        private void AddProperties(SlotBuild slot, TsExpression properties, TsPosition position)
+        private void AddProperties(SlotBuild slot, ScriptExpression properties, ScriptPosition position)
         {
-            if (properties is not TsObject literal)
+            if (properties is not ScriptObject literal)
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, properties.Position, "slot properties are an object literal: { Position: float3(0, 1, 0) }");
+                Refuse(RefusalCodes.UnsupportedSyntax, properties.Position, Words.PropertiesUsage);
                 return;
             }
             foreach (var property in literal.Properties)
@@ -289,11 +290,11 @@ public static partial class Transpiler
             _ = position;
         }
 
-        private TsExpression? ReadPropertyValue(TsProperty property)
+        private ScriptExpression? ReadPropertyValue(ScriptProperty property)
         {
             switch (property.Kind)
             {
-                case TsPropertyKind.Value or TsPropertyKind.Shorthand:
+                case ScriptPropertyKind.Value or ScriptPropertyKind.Shorthand:
                     if (RcodeLexical.IsKeyword(property.Key!) || !Lexer.IsWord(property.Key!))
                     {
                         Refuse(RcodeLexical.IsKeyword(property.Key!) ? RefusalCodes.ReservedName : RefusalCodes.UnsupportedSyntax, property.Position,
@@ -301,10 +302,10 @@ public static partial class Transpiler
                         return null;
                     }
                     return property.Value;
-                case TsPropertyKind.Computed:
+                case ScriptPropertyKind.Computed:
                     Refuse(RefusalCodes.DynamicProperty, property.Position, "a computed property name: members and ports are named when the object is built");
                     return null;
-                case TsPropertyKind.Spread:
+                case ScriptPropertyKind.Spread:
                     Refuse(RefusalCodes.UnsupportedSyntax, property.Position, "a spread in an object literal is not in the subset");
                     return null;
                 default:
@@ -313,19 +314,19 @@ public static partial class Transpiler
             }
         }
 
-        private SlotBuild? ResolveReceiver(TsExpression receiver)
+        private SlotBuild? ResolveReceiver(ScriptExpression receiver)
         {
             switch (receiver)
             {
-                case TsIdentifier identifier when _bindings.TryGetValue(identifier.Name, out var bound):
+                case ScriptIdentifier identifier when _bindings.TryGetValue(identifier.Name, out var bound):
                     if (bound.Slot is not null)
                         return bound.Slot;
                     Refuse(RefusalCodes.UnknownReceiver, identifier.Position, $"{identifier.Name} is a {bound.Kind.ToString().ToLowerInvariant()}, and only an object or a slot holds things");
                     return null;
-                case TsIdentifier identifier:
+                case ScriptIdentifier identifier:
                     Refuse(RefusalCodes.UnknownReceiver, identifier.Position, $"{identifier.Name} is not an object or slot declared above");
                     return null;
-                case TsCall { Callee: TsMember { Name: "slot" } inner } chained:
+                case ScriptCall { Callee: ScriptMember { Name: "slot" } inner } chained:
                 {
                     var parent = ResolveReceiver(inner.Target);
                     if (parent is null)
@@ -338,20 +339,20 @@ public static partial class Transpiler
             }
         }
 
-        private void Bind(SlotBuild slot, string? id, ElementKind kind, SlotBuild? asSlot, TsPosition position)
+        private void Bind(SlotBuild slot, string? id, ElementKind kind, SlotBuild? asSlot, ScriptPosition position)
         {
             if (id is null)
                 return;
             if (_bindings.ContainsKey(id))
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, position, $"the const {id} is declared twice");
+                Refuse(RefusalCodes.UnsupportedSyntax, position, Words.DeclaredTwice(id));
                 return;
             }
             slot.Owner.Elements[id] = kind;
             _bindings[id] = (slot.Owner, asSlot, kind);
         }
 
-        private void AddToSlot(SlotBuild slot, string method, TsCall call, string? id, IReadOnlyList<string> comments, TsPosition position)
+        private void AddToSlot(SlotBuild slot, string method, ScriptCall call, string? id, IReadOnlyList<string> comments, ScriptPosition position)
         {
             if (!CheckId(id, position))
                 return;
@@ -365,16 +366,16 @@ public static partial class Transpiler
                 {
                     if (arguments.Count is < 1 or > 2 || TypeOfValue(arguments[0]) is not { } type)
                     {
-                        Refuse(RefusalCodes.UnsupportedSyntax, position, "add takes a component type and an optional object of members: x.add(BoxMesh, { Size: float3(1, 1, 1) })");
+                        Refuse(RefusalCodes.UnsupportedSyntax, position, Words.AddUsage);
                         return;
                     }
-                    TsObject? members = null;
+                    ScriptObject? members = null;
                     if (arguments.Count == 2)
                     {
-                        members = arguments[1] as TsObject;
+                        members = arguments[1] as ScriptObject;
                         if (members is null)
                         {
-                            Refuse(RefusalCodes.UnsupportedSyntax, arguments[1].Position, "a component's members are an object literal");
+                            Refuse(RefusalCodes.UnsupportedSyntax, arguments[1].Position, Words.MembersUsage);
                             return;
                         }
                     }
@@ -383,9 +384,9 @@ public static partial class Transpiler
                     return;
                 }
                 case "space":
-                    if (arguments.Count != 1 || arguments[0] is not TsString spaceName)
+                    if (arguments.Count != 1 || arguments[0] is not ScriptString spaceName)
                     {
-                        Refuse(RefusalCodes.UnsupportedSyntax, position, "space takes its name as a string: x.space(\"Door\")");
+                        Refuse(RefusalCodes.UnsupportedSyntax, position, Words.SpaceUsage);
                         return;
                     }
                     slot.Entries.Add(new SpaceEntry(spaceName.Value, id, position, comments));
@@ -393,9 +394,9 @@ public static partial class Transpiler
                     return;
                 case "variable":
                 {
-                    if (call.TypeArguments.Count != 1 || arguments.Count is < 1 or > 2 || arguments[0] is not TsString path)
+                    if (call.TypeArguments.Count != 1 || arguments.Count is < 1 or > 2 || arguments[0] is not ScriptString path)
                     {
-                        Refuse(RefusalCodes.UnsupportedSyntax, position, "variable takes its type and path, and an optional value: x.variable<bool>(\"Door/IsOpen\", false)");
+                        Refuse(RefusalCodes.UnsupportedSyntax, position, Words.VariableUsage);
                         return;
                     }
                     var variableType = TypeText(call.TypeArguments[0]);
@@ -407,9 +408,9 @@ public static partial class Transpiler
                 }
                 case "external":
                 {
-                    if (id is null || arguments.Count is < 2 or > 4 || TypeOfValue(arguments[0]) is not { } externalType || arguments[1] is not TsString externalPath)
+                    if (id is null || arguments.Count is < 2 or > 4 || TypeOfValue(arguments[0]) is not { } externalType || arguments[1] is not ScriptString externalPath)
                     {
-                        Refuse(RefusalCodes.UnsupportedSyntax, position, "an external is a const: const font = x.external(FontChain, \"Root/Assets\", { where }, index)");
+                        Refuse(RefusalCodes.UnsupportedSyntax, position, Words.ExternalUsage);
                         return;
                     }
                     if (slot != slot.Owner.Root)
@@ -417,13 +418,13 @@ public static partial class Transpiler
                         Refuse(RefusalCodes.UnknownReceiver, position, "an external belongs to the object itself, not one of its slots");
                         return;
                     }
-                    TsObject? where = null;
-                    TsExpression? index = null;
+                    ScriptObject? where = null;
+                    ScriptExpression? index = null;
                     if (arguments.Count >= 3)
                     {
-                        if (arguments[2] is TsObject whereObject)
+                        if (arguments[2] is ScriptObject whereObject)
                             where = whereObject;
-                        else if (arguments[2] is not TsKeywordLiteral { Word: "null" or "undefined" })
+                        else if (arguments[2] is not ScriptKeywordLiteral { Word: "null" or "undefined" })
                             index = arguments[2];
                     }
                     if (arguments.Count == 4)
@@ -447,9 +448,9 @@ public static partial class Transpiler
             }
         }
 
-        private SlotBuild? AddSlot(SlotBuild parent, TsCall call, string? id, IReadOnlyList<string> comments, TsPosition position)
+        private SlotBuild? AddSlot(SlotBuild parent, ScriptCall call, string? id, IReadOnlyList<string> comments, ScriptPosition position)
         {
-            if (call.Arguments.Count is < 1 or > 2 || call.Arguments[0] is not TsString name)
+            if (call.Arguments.Count is < 1 or > 2 || call.Arguments[0] is not ScriptString name)
             {
                 Refuse(RefusalCodes.UnsupportedSyntax, position, "slot takes a name string and an optional object of slot properties: x.slot(\"Panel\", { Position: ... })");
                 return null;
@@ -462,13 +463,13 @@ public static partial class Transpiler
             return child;
         }
 
-        private GraphEntry? ReadGraphCall(TsCall call, string? id, IReadOnlyList<string> comments)
+        private GraphEntry? ReadGraphCall(ScriptCall call, string? id, IReadOnlyList<string> comments)
         {
             if (!CheckId(id, call.Position))
                 return null;
-            if (call.Arguments.Count != 2 || call.Arguments[0] is not TsString name || call.Arguments[1] is not TsFunctionExpression body)
+            if (call.Arguments.Count != 2 || call.Arguments[0] is not ScriptString name || call.Arguments[1] is not ScriptFunctionExpression body)
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, call.Position, "graph takes a name string and its body: graph(\"Logic\", () => { ... })");
+                Refuse(RefusalCodes.UnsupportedSyntax, call.Position, Words.GraphUsage);
                 return null;
             }
             if (!IsBodyFunction(body, "a graph body"))
@@ -476,8 +477,8 @@ public static partial class Transpiler
             return new GraphEntry(name.Value, id, body, call.Position, comments);
         }
 
-        /// <summary>A body runs once at build time, so it is no closure unless it takes parameters.</summary>
-        private bool IsBodyFunction(TsFunctionExpression function, string what)
+        // A body runs once at build time, so it is no closure unless it takes parameters.
+        private bool IsBodyFunction(ScriptFunctionExpression function, string what)
         {
             if (function.Parameters.Count > 0)
             {
@@ -491,19 +492,19 @@ public static partial class Transpiler
             }
             if (function.Body is null)
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, function.Position, $"{what} is a block: () => {{ ... }}");
+                Refuse(RefusalCodes.UnsupportedSyntax, function.Position, Words.BodyIsBlock(what));
                 return false;
             }
             return true;
         }
 
-        private string? TypeOfValue(TsExpression expression)
+        private string? TypeOfValue(ScriptExpression expression)
         {
             switch (expression)
             {
-                case TsIdentifier or TsMember:
+                case ScriptIdentifier or ScriptMember:
                     return DottedName(expression);
-                case TsInstantiation instantiation when DottedName(instantiation.Target) is { } generic:
+                case ScriptInstantiation instantiation when DottedName(instantiation.Target) is { } generic:
                 {
                     var arguments = instantiation.TypeArguments.Select(TypeText).ToList();
                     return arguments.Any(argument => argument is null) ? null : $"{generic}<{string.Join(", ", arguments)}>";
@@ -513,19 +514,18 @@ public static partial class Transpiler
             }
         }
 
-        /// <summary>A nested component type is named through its declaring types: FieldDriveBase.Proxy.</summary>
-        private static string? DottedName(TsExpression expression) => expression switch
+        private static string? DottedName(ScriptExpression expression) => expression switch
         {
-            TsIdentifier identifier => identifier.Name,
-            TsMember { Optional: false } member when DottedName(member.Target) is { } outer => outer + "." + member.Name,
+            ScriptIdentifier identifier => identifier.Name,
+            ScriptMember { Optional: false } member when DottedName(member.Target) is { } outer => outer + "." + member.Name,
             _ => null,
         };
 
-        private string? TypeText(TsType type)
+        private string? TypeText(ScriptType type)
         {
             switch (type)
             {
-                case TsNamedType named:
+                case ScriptNamedType named:
                 {
                     if (named.Name.Contains('.', StringComparison.Ordinal))
                     {
@@ -537,9 +537,9 @@ public static partial class Transpiler
                     var arguments = named.Arguments.Select(TypeText).ToList();
                     return arguments.Any(argument => argument is null) ? null : $"{named.Name}<{string.Join(", ", arguments)}>";
                 }
-                case TsUnionType union:
+                case ScriptUnionType union:
                 {
-                    var options = union.Options.Where(option => option is not TsNamedType { Name: "null" or "undefined" }).ToList();
+                    var options = union.Options.Where(option => option is not ScriptNamedType { Name: "null" or "undefined" }).ToList();
                     if (options.Count == 1 && union.Options.Count == 2)
                     {
                         var inner = TypeText(options[0]);
@@ -548,13 +548,13 @@ public static partial class Transpiler
                     Refuse(RefusalCodes.UnsupportedSyntax, union.Position, "a union type: only T | null is written, as T?");
                     return null;
                 }
-                case TsArrayType array:
+                case ScriptArrayType array:
                     Refuse(RefusalCodes.UnsupportedSyntax, array.Position, "an array type: name the engine's collection type");
                     return null;
-                case TsObjectType objectType:
+                case ScriptObjectType objectType:
                     Refuse(RefusalCodes.UnsupportedSyntax, objectType.Position, "an object type: only a module's return type lists members");
                     return null;
-                case TsUnsupportedType unsupported:
+                case ScriptUnsupportedType unsupported:
                     Refuse(unsupported.Construct == "function type" ? RefusalCodes.Closure : RefusalCodes.UnsupportedSyntax, unsupported.Position,
                         $"a {unsupported.Construct} is not in the subset");
                     return null;

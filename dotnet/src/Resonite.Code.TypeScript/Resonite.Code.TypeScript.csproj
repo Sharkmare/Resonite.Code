@@ -8,6 +8,6 @@
     <InternalsVisibleTo Include="Resonite.Code.TypeScript.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Resonite.Code\Resonite.Code.csproj" />
+    <ProjectReference Include="..\Resonite.Code.Scripting\Resonite.Code.Scripting.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageId>Resonite.Code.Scripting</PackageId>
+    <Description>Turns the syntax tree of a scripting language front end into Resonite Code and maps the checker's findings back to its lines.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Resonite.Code\Resonite.Code.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,6 +1,7 @@
+using Resonite.Code.Scripting;
+
 namespace Resonite.Code.TypeScript.Syntax;
 
-/// <summary>Constructs outside the subset parse as refused nodes, so each one is reported.</summary>
 public sealed class TsParser
 {
     private readonly List<TsToken> _tokens;
@@ -8,13 +9,13 @@ public sealed class TsParser
 
     private TsParser(List<TsToken> tokens) => _tokens = tokens;
 
-    public static TsProgram Parse(string source)
+    public static ScriptProgram Parse(string source)
     {
         var parser = new TsParser(TsLexer.Tokenize(source));
-        var statements = new List<TsStatement>();
+        var statements = new List<ScriptStatement>();
         while (parser.Current.Kind != TsTokenKind.End)
             statements.Add(parser.ParseStatement());
-        return new TsProgram(statements);
+        return new ScriptProgram(statements);
     }
 
     private TsToken Current => _tokens[_index];
@@ -23,7 +24,7 @@ public sealed class TsParser
 
     private TsToken Advance() => _tokens[_index++];
 
-    private static TsSyntaxException Error(TsToken token, string message) => new(token.Position, $"{message}, found {token}");
+    private static ScriptSyntaxException Error(TsToken token, string message) => new(token.Position, $"{message}, found {token}");
 
     private TsToken Expect(string punctuator)
     {
@@ -54,14 +55,14 @@ public sealed class TsParser
         throw Error(Current, "expected ';' or a line break");
     }
 
-    private TsStatement ParseStatement()
+    private ScriptStatement ParseStatement()
     {
         var comments = Current.Comments;
         var statement = ParseStatementCore();
         return comments.Count == 0 ? statement : statement with { Comments = comments };
     }
 
-    private TsStatement ParseStatementCore()
+    private ScriptStatement ParseStatementCore()
     {
         var token = Current;
         var position = token.Position;
@@ -70,7 +71,7 @@ public sealed class TsParser
         if (token.Is(";"))
         {
             Advance();
-            return new TsEmpty(position);
+            return new ScriptEmpty(position);
         }
         if (token.Kind != TsTokenKind.Identifier)
             return ParseExpressionStatement();
@@ -79,7 +80,7 @@ public sealed class TsParser
         {
             case "import" when !PeekToken().Is("(") && !PeekToken().Is("."):
                 SkipImport();
-                return new TsImport(position);
+                return new ScriptImport(position);
             case "export":
             {
                 Advance();
@@ -88,8 +89,8 @@ public sealed class TsParser
                 var declaration = ParseStatementCore();
                 return declaration switch
                 {
-                    TsVariableStatement variable => variable with { Exported = true },
-                    TsFunctionDeclaration function => function with { Exported = true },
+                    ScriptVariableStatement variable => variable with { Exported = true },
+                    ScriptFunctionDeclaration function => function with { Exported = true },
                     _ => declaration,
                 };
             }
@@ -108,7 +109,7 @@ public sealed class TsParser
                 Advance();
                 ParseParenthesized();
                 ParseStatement();
-                return new TsRefusedStatement(RefusalCodes.UnboundedLoop, "while", position);
+                return new ScriptRefusedStatement(RefusalCodes.UnboundedLoop, "while", position);
             case "do":
                 Advance();
                 ParseStatement();
@@ -117,7 +118,7 @@ public sealed class TsParser
                 Advance();
                 ParseParenthesized();
                 Accept(";");
-                return new TsRefusedStatement(RefusalCodes.UnboundedLoop, "do...while", position);
+                return new ScriptRefusedStatement(RefusalCodes.UnboundedLoop, "do...while", position);
             case "try":
                 Advance();
                 ParseBlock();
@@ -136,20 +137,20 @@ public sealed class TsParser
                     Advance();
                     ParseBlock();
                 }
-                return new TsRefusedStatement(RefusalCodes.Exception, "try", position);
+                return new ScriptRefusedStatement(RefusalCodes.Exception, "try", position);
             case "throw":
                 Advance();
                 ParseExpression();
                 EndStatement();
-                return new TsRefusedStatement(RefusalCodes.Exception, "throw", position);
+                return new ScriptRefusedStatement(RefusalCodes.Exception, "throw", position);
             case "return":
             {
                 Advance();
-                TsExpression? value = null;
+                ScriptExpression? value = null;
                 if (!Current.Is(";") && !Current.Is("}") && Current.Kind != TsTokenKind.End && !Current.NewlineBefore)
                     value = ParseExpression();
                 EndStatement();
-                return new TsReturn(value, position);
+                return new ScriptReturn(value, position);
             }
             case "break" or "continue":
                 Advance();
@@ -188,20 +189,20 @@ public sealed class TsParser
         return ParseExpressionStatement();
     }
 
-    private static TsRefusedStatement Refuse(string code, string construct, TsPosition position) => new(code, construct, position);
+    private static ScriptRefusedStatement Refuse(string code, string construct, ScriptPosition position) => new(code, construct, position);
 
-    private TsStatement ParseExpressionStatement()
+    private ScriptStatement ParseExpressionStatement()
     {
         var position = Current.Position;
         var expression = ParseExpression();
         EndStatement();
-        return new TsExpressionStatement(expression, position);
+        return new ScriptExpressionStatement(expression, position);
     }
 
-    private TsBlock ParseBlock()
+    private ScriptBlock ParseBlock()
     {
         var open = Expect("{");
-        var statements = new List<TsStatement>();
+        var statements = new List<ScriptStatement>();
         while (!Current.Is("}"))
         {
             if (Current.Kind == TsTokenKind.End)
@@ -209,10 +210,10 @@ public sealed class TsParser
             statements.Add(ParseStatement());
         }
         Advance();
-        return new TsBlock(statements, open.Position);
+        return new ScriptBlock(statements, open.Position);
     }
 
-    private TsExpression ParseParenthesized()
+    private ScriptExpression ParseParenthesized()
     {
         Expect("(");
         var value = ParseExpression();
@@ -293,10 +294,10 @@ public sealed class TsParser
         }
     }
 
-    private TsVariableStatement ParseVariableStatement(TsPosition position)
+    private ScriptVariableStatement ParseVariableStatement(ScriptPosition position)
     {
         var kind = Advance().Text;
-        var declarators = new List<TsDeclarator>();
+        var declarators = new List<ScriptDeclarator>();
         do
         {
             var start = Current.Position;
@@ -305,27 +306,27 @@ public sealed class TsParser
                 var open = Advance().Text;
                 SkipBalancedUntil(open == "{" ? "}" : "]");
                 Advance();
-                TsExpression? patternValue = null;
+                ScriptExpression? patternValue = null;
                 if (Accept("="))
                     patternValue = ParseAssignment();
-                declarators.Add(new TsDeclarator(null, null, patternValue, start, open == "{" ? "object destructuring" : "array destructuring"));
+                declarators.Add(new ScriptDeclarator(null, null, patternValue, start, open == "{" ? "object destructuring" : "array destructuring"));
                 continue;
             }
             var name = ExpectIdentifier("a name");
-            TsType? type = null;
+            ScriptType? type = null;
             if (Accept(":"))
                 type = ParseType();
-            TsExpression? value = null;
+            ScriptExpression? value = null;
             if (Accept("="))
                 value = ParseAssignment();
-            declarators.Add(new TsDeclarator(name, type, value, start));
+            declarators.Add(new ScriptDeclarator(name, type, value, start));
         }
         while (Accept(","));
         EndStatement();
-        return new TsVariableStatement(kind, declarators, false, position);
+        return new ScriptVariableStatement(kind, declarators, false, position);
     }
 
-    private TsFunctionDeclaration ParseFunctionDeclaration(TsPosition position, bool isAsync)
+    private ScriptFunctionDeclaration ParseFunctionDeclaration(ScriptPosition position, bool isAsync)
     {
         Advance();
         bool generator = Accept("*");
@@ -339,17 +340,17 @@ public sealed class TsParser
             Advance();
         }
         var parameters = ParseParameters();
-        TsType? returnType = null;
+        ScriptType? returnType = null;
         if (Accept(":"))
             returnType = ParseType();
         var body = ParseBlock();
-        return new TsFunctionDeclaration(name, parameters, returnType, body, isAsync, generator, typeParameters, false, position);
+        return new ScriptFunctionDeclaration(name, parameters, returnType, body, isAsync, generator, typeParameters, false, position);
     }
 
-    private List<TsParameter> ParseParameters()
+    private List<ScriptParameter> ParseParameters()
     {
         Expect("(");
-        var parameters = new List<TsParameter>();
+        var parameters = new List<ScriptParameter>();
         while (!Current.Is(")"))
         {
             var start = Current.Position;
@@ -367,13 +368,13 @@ public sealed class TsParser
                 name = ExpectIdentifier("a parameter name");
             }
             bool optional = Accept("?");
-            TsType? type = null;
+            ScriptType? type = null;
             if (Accept(":"))
                 type = ParseType();
-            TsExpression? defaultValue = null;
+            ScriptExpression? defaultValue = null;
             if (Accept("="))
                 defaultValue = ParseAssignment();
-            parameters.Add(new TsParameter(name, type, defaultValue, optional, rest, start));
+            parameters.Add(new ScriptParameter(name, type, defaultValue, optional, rest, start));
             if (!Accept(","))
                 break;
         }
@@ -381,27 +382,27 @@ public sealed class TsParser
         return parameters;
     }
 
-    private TsStatement ParseIf()
+    private ScriptStatement ParseIf()
     {
         var position = Advance().Position;
         var condition = ParseParenthesized();
         var then = ParseStatement();
-        TsStatement? otherwise = null;
+        ScriptStatement? otherwise = null;
         if (Current.IsWord("else"))
         {
             Advance();
             otherwise = ParseStatement();
         }
-        return new TsIf(condition, then, otherwise, position);
+        return new ScriptIf(condition, then, otherwise, position);
     }
 
-    private TsStatement ParseFor()
+    private ScriptStatement ParseFor()
     {
         var position = Advance().Position;
         if (Current.IsWord("await"))
             Advance();
         Expect("(");
-        TsStatement? initializer = null;
+        ScriptStatement? initializer = null;
         if (!Current.Is(";"))
         {
             var start = Current.Position;
@@ -429,7 +430,7 @@ public sealed class TsParser
                 if (Current.IsWord("of") || Current.IsWord("in"))
                     return SkipForEach(position);
                 _index = _tokens.FindIndex(token => token.Position == start);
-                initializer = new TsExpressionStatement(ParseExpression(), start);
+                initializer = new ScriptExpressionStatement(ParseExpression(), start);
             }
         }
         Expect(";");
@@ -438,79 +439,79 @@ public sealed class TsParser
         var update = Current.Is(")") ? null : ParseExpression();
         Expect(")");
         var body = ParseStatement();
-        return new TsFor(initializer, condition, update, body, position);
+        return new ScriptFor(initializer, condition, update, body, position);
     }
 
-    private TsVariableStatement ParseForDeclaration(TsPosition position, string kind)
+    private ScriptVariableStatement ParseForDeclaration(ScriptPosition position, string kind)
     {
         Advance();
-        var declarators = new List<TsDeclarator>();
+        var declarators = new List<ScriptDeclarator>();
         do
         {
             var start = Current.Position;
             var name = ExpectIdentifier("a name");
-            TsType? type = null;
+            ScriptType? type = null;
             if (Accept(":"))
                 type = ParseType();
-            TsExpression? value = null;
+            ScriptExpression? value = null;
             if (Accept("="))
                 value = ParseAssignment(allowIn: false);
-            declarators.Add(new TsDeclarator(name, type, value, start));
+            declarators.Add(new ScriptDeclarator(name, type, value, start));
         }
         while (Accept(","));
-        return new TsVariableStatement(kind, declarators, false, position);
+        return new ScriptVariableStatement(kind, declarators, false, position);
     }
 
-    private TsStatement SkipForEach(TsPosition position)
+    private ScriptStatement SkipForEach(ScriptPosition position)
     {
         var form = Advance().Text;
         ParseExpression();
         Expect(")");
         ParseStatement();
-        return new TsRefusedStatement(RefusalCodes.UnboundedLoop, "for..." + form, position);
+        return new ScriptRefusedStatement(RefusalCodes.UnboundedLoop, "for..." + form, position);
     }
 
-    private TsType ParseType()
+    private ScriptType ParseType()
     {
         var position = Current.Position;
         Accept("|");
-        var options = new List<TsType> { ParseArrayType() };
+        var options = new List<ScriptType> { ParseArrayType() };
         while (Accept("|"))
             options.Add(ParseArrayType());
         if (Current.Is("&"))
         {
             while (Accept("&"))
                 ParseArrayType();
-            return new TsUnsupportedType("intersection type", position);
+            return new ScriptUnsupportedType("intersection type", position);
         }
-        return options.Count == 1 ? options[0] : new TsUnionType(options, position);
+        return options.Count == 1 ? options[0] : new ScriptUnionType(options, position);
     }
 
-    private TsType ParseArrayType()
+    private ScriptType ParseArrayType()
     {
         var type = ParsePrimaryType();
         while (Current.Is("[") && PeekToken().Is("]") && !Current.NewlineBefore)
         {
             Advance();
             Advance();
-            type = new TsArrayType(type, type.Position);
+            type = new ScriptArrayType(type, type.Position);
         }
         return type;
     }
 
-    private TsType ParsePrimaryType()
+    private ScriptType ParsePrimaryType()
     {
         var token = Current;
         if (token.Is("{"))
         {
             Advance();
-            var members = new List<TsTypeMember>();
+            var members = new List<ScriptTypeMember>();
             while (!Current.Is("}"))
             {
                 var start = Current.Position;
                 var memberName = Current.Kind == TsTokenKind.String ? Advance().Value! : ExpectIdentifier("a member name");
                 Expect(":");
-                members.Add(new TsTypeMember(memberName, ParseType(), start));
+                members.Add(new ScriptTypeMember(memberName, ParseType(), start));
                 if (!Accept(";") && !Accept(","))
                 {
                     if (!Current.Is("}") && !Current.NewlineBefore)
@@ -518,7 +519,7 @@ public sealed class TsParser
                 }
             }
             Advance();
-            return new TsObjectType(members, token.Position);
+            return new ScriptObjectType(members, token.Position);
         }
         if (token.Is("("))
         {
@@ -530,7 +531,7 @@ public sealed class TsParser
             {
                 Advance();
                 ParseType();
-                return new TsUnsupportedType("function type", token.Position);
+                return new ScriptUnsupportedType("function type", token.Position);
             }
             _index = start + 1;
             var inner = ParseType();
@@ -542,12 +543,12 @@ public sealed class TsParser
             Advance();
             SkipBalancedUntil("]");
             Advance();
-            return new TsUnsupportedType("tuple type", token.Position);
+            return new ScriptUnsupportedType("tuple type", token.Position);
         }
         if (token.Kind is TsTokenKind.String or TsTokenKind.Number or TsTokenKind.Template)
         {
             Advance();
-            return new TsUnsupportedType("literal type", token.Position);
+            return new ScriptUnsupportedType("literal type", token.Position);
         }
         if (token.Kind != TsTokenKind.Identifier)
             throw Error(token, "expected a type");
@@ -558,16 +559,16 @@ public sealed class TsParser
             Advance();
             name += "." + Advance().Text;
         }
-        var arguments = new List<TsType>();
+        var arguments = new List<ScriptType>();
         if (Current.Is("<") && !Current.NewlineBefore)
             arguments = ParseTypeArguments();
-        return new TsNamedType(name, arguments, token.Position);
+        return new ScriptNamedType(name, arguments, token.Position);
     }
 
-    private List<TsType> ParseTypeArguments()
+    private List<ScriptType> ParseTypeArguments()
     {
         Expect("<");
-        var arguments = new List<TsType>();
+        var arguments = new List<ScriptType>();
         while (true)
         {
             arguments.Add(ParseType());
@@ -579,7 +580,7 @@ public sealed class TsParser
     }
 
     // A '<' that does not open type arguments is a comparison, so a failed try consumes nothing.
-    private List<TsType>? TryParseTypeArguments(bool requireCall)
+    private List<ScriptType>? TryParseTypeArguments(bool requireCall)
     {
         if (!Current.Is("<"))
             return null;
@@ -592,14 +593,14 @@ public sealed class TsParser
                 || next.Kind == TsTokenKind.End || next.NewlineBefore)))
                 return arguments;
         }
-        catch (TsSyntaxException)
+        catch (ScriptSyntaxException)
         {
         }
         _index = start;
         return null;
     }
 
-    private TsExpression ParseExpression()
+    private ScriptExpression ParseExpression()
     {
         var value = ParseAssignment();
         if (Current.Is(","))
@@ -607,7 +608,7 @@ public sealed class TsParser
             var position = Current.Position;
             while (Accept(","))
                 ParseAssignment();
-            return new TsRefusedExpression(RefusalCodes.UnsupportedSyntax, "comma operator", position);
+            return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, "comma operator", position);
         }
         return value;
     }
@@ -615,7 +616,7 @@ public sealed class TsParser
     private static readonly HashSet<string> AssignmentOperators =
         ["=", "+=", "-=", "*=", "/=", "%=", "**=", "&=", "|=", "^=", "<<=", "&&=", "||=", "??="];
 
-    private TsExpression ParseAssignment(bool allowIn = true)
+    private ScriptExpression ParseAssignment(bool allowIn = true)
     {
         var arrow = TryParseArrow();
         if (arrow is not null)
@@ -625,19 +626,19 @@ public sealed class TsParser
         if (Current.Kind == TsTokenKind.Punctuator && AssignmentOperators.Contains(Current.Text))
         {
             var op = Advance().Text;
-            return new TsAssignment(op, target, ParseAssignment(allowIn), start);
+            return new ScriptAssignment(op, target, ParseAssignment(allowIn), start);
         }
         if (Current.Is(">") && PeekToken().Is(">=") && Adjacent(Current, PeekToken()))
         {
             Advance();
             Advance();
             ParseAssignment(allowIn);
-            return new TsRefusedExpression(RefusalCodes.UnsupportedSyntax, "shift assignment", start);
+            return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, "shift assignment", start);
         }
         return target;
     }
 
-    private TsExpression? TryParseArrow()
+    private ScriptExpression? TryParseArrow()
     {
         var start = Current;
         bool isAsync = false;
@@ -651,7 +652,7 @@ public sealed class TsParser
         {
             var parameter = Advance();
             Advance();
-            return FinishArrow([new TsParameter(parameter.Text, null, null, false, false, parameter.Position)], isAsync, start.Position);
+            return FinishArrow([new ScriptParameter(parameter.Text, null, null, false, false, parameter.Position)], isAsync, start.Position);
         }
         if (Current.Is("("))
         {
@@ -680,7 +681,7 @@ public sealed class TsParser
                         ParseType();
                         isArrow = Current.Is("=>");
                     }
-                    catch (TsSyntaxException)
+                    catch (ScriptSyntaxException)
                     {
                     }
                     _index = typeStart;
@@ -700,14 +701,14 @@ public sealed class TsParser
         return null;
     }
 
-    private TsFunctionExpression FinishArrow(List<TsParameter> parameters, bool isAsync, TsPosition position)
+    private ScriptFunctionExpression FinishArrow(List<ScriptParameter> parameters, bool isAsync, ScriptPosition position)
     {
         if (Current.Is("{"))
-            return new TsFunctionExpression(parameters, ParseBlock(), null, true, isAsync, position);
-        return new TsFunctionExpression(parameters, null, ParseAssignment(), true, isAsync, position);
+            return new ScriptFunctionExpression(parameters, ParseBlock(), null, true, isAsync, position);
+        return new ScriptFunctionExpression(parameters, null, ParseAssignment(), true, isAsync, position);
     }
 
-    private TsExpression ParseConditional(bool allowIn)
+    private ScriptExpression ParseConditional(bool allowIn)
     {
         var condition = ParseBinary(0, allowIn);
         if (!Current.Is("?"))
@@ -716,7 +717,7 @@ public sealed class TsParser
         var whenTrue = ParseAssignment();
         Expect(":");
         var whenFalse = ParseAssignment(allowIn);
-        return new TsConditional(condition, whenTrue, whenFalse, condition.Position);
+        return new ScriptConditional(condition, whenTrue, whenFalse, condition.Position);
     }
 
     // "as" and "satisfies" bind like the relational operators, as in TypeScript.
@@ -754,7 +755,7 @@ public sealed class TsParser
         return text;
     }
 
-    private TsExpression ParseBinary(int level, bool allowIn)
+    private ScriptExpression ParseBinary(int level, bool allowIn)
     {
         if (level == BinaryLevels.Length)
             return ParseExponent();
@@ -770,29 +771,29 @@ public sealed class TsParser
             if (op is "as" or "satisfies")
             {
                 var type = ParseType();
-                left = op == "as" ? new TsAs(left, type, token.Position) : left;
+                left = op == "as" ? new ScriptAs(left, type, token.Position) : left;
                 continue;
             }
-            left = new TsBinary(op, left, ParseBinary(level + 1, allowIn), token.Position);
+            left = new ScriptBinary(op, left, ParseBinary(level + 1, allowIn), token.Position);
         }
     }
 
-    private TsExpression ParseExponent()
+    private ScriptExpression ParseExponent()
     {
         var left = ParseUnaryOrHigher();
         if (!Current.Is("**"))
             return left;
         var token = Advance();
-        return new TsBinary("**", left, ParseExponent(), token.Position);
+        return new ScriptBinary("**", left, ParseExponent(), token.Position);
     }
 
-    private TsExpression ParseUnaryOrHigher()
+    private ScriptExpression ParseUnaryOrHigher()
     {
         var token = Current;
         if (token.Kind == TsTokenKind.Punctuator && token.Text is "!" or "-" or "+" or "~" or "++" or "--")
         {
             Advance();
-            return new TsUnary(token.Text, ParseUnaryOrHigher(), true, token.Position);
+            return new ScriptUnary(token.Text, ParseUnaryOrHigher(), true, token.Position);
         }
         if (token.Is("<"))
             throw Error(token, "an angle-bracket type assertion is not read; write 'value as Type'");
@@ -802,27 +803,27 @@ public sealed class TsParser
             {
                 case "typeof":
                     Advance();
-                    return new TsTypeOf(ParseUnaryOrHigher(), token.Position);
+                    return new ScriptTypeOf(ParseUnaryOrHigher(), token.Position);
                 case "void" or "delete":
                     Advance();
                     ParseUnaryOrHigher();
-                    return new TsRefusedExpression(RefusalCodes.UnsupportedSyntax, token.Text, token.Position);
+                    return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, token.Text, token.Position);
                 case "await":
                     Advance();
                     ParseUnaryOrHigher();
-                    return new TsRefusedExpression(RefusalCodes.UnsupportedSyntax, "await", token.Position);
+                    return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, "await", token.Position);
             }
         }
         var value = ParsePostfix();
         if (Current.Kind == TsTokenKind.Punctuator && Current.Text is "++" or "--" && !Current.NewlineBefore)
         {
             var op = Advance();
-            return new TsUnary(op.Text, value, false, op.Position);
+            return new ScriptUnary(op.Text, value, false, op.Position);
         }
         return value;
     }
 
-    private TsExpression ParsePostfix()
+    private ScriptExpression ParsePostfix()
     {
         var value = ParsePrimary();
         while (true)
@@ -832,24 +833,24 @@ public sealed class TsParser
             {
                 Advance();
                 if (token.Is("?.") && (Current.Is("(") || Current.Is("[")))
-                    return new TsRefusedExpression(RefusalCodes.UnsupportedSyntax, "optional call", token.Position);
+                    return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, "optional call", token.Position);
                 if (Current.Is("#"))
                     Advance();
                 var name = Current;
                 if (name.Kind != TsTokenKind.Identifier)
                     throw Error(name, "expected a member name");
                 Advance();
-                value = new TsMember(value, name.Text, token.Is("?."), name.Position);
+                value = new ScriptMember(value, name.Text, token.Is("?."), name.Position);
                 var typeArguments = TryParseTypeArguments(requireCall: false);
                 if (typeArguments is not null)
-                    value = Current.Is("(") ? ParseCall(value, typeArguments) : new TsInstantiation(value, typeArguments, value.Position);
+                    value = Current.Is("(") ? ParseCall(value, typeArguments) : new ScriptInstantiation(value, typeArguments, value.Position);
             }
             else if (token.Is("[") && !token.NewlineBefore)
             {
                 Advance();
                 var key = ParseExpression();
                 Expect("]");
-                value = new TsIndex(value, key, token.Position);
+                value = new ScriptIndex(value, key, token.Position);
             }
             else if (token.Is("("))
             {
@@ -858,12 +859,12 @@ public sealed class TsParser
             else if (token.Is("!") && !token.NewlineBefore && !PeekToken().Is("=") )
             {
                 Advance();
-                return new TsRefusedExpression(RefusalCodes.UnsupportedSyntax, "non-null assertion", token.Position);
+                return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, "non-null assertion", token.Position);
             }
             else if (token.Kind == TsTokenKind.Template && !token.NewlineBefore)
             {
                 Advance();
-                return new TsRefusedExpression(RefusalCodes.UnsupportedSyntax, "tagged template", token.Position);
+                return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, "tagged template", token.Position);
             }
             else
             {
@@ -872,19 +873,19 @@ public sealed class TsParser
         }
     }
 
-    private TsCall ParseCall(TsExpression callee, IReadOnlyList<TsType> typeArguments) =>
+    private ScriptCall ParseCall(ScriptExpression callee, IReadOnlyList<ScriptType> typeArguments) =>
         new(callee, typeArguments, ParseArguments(), false, callee.Position);
 
-    private List<TsExpression> ParseArguments()
+    private List<ScriptExpression> ParseArguments()
     {
         Expect("(");
-        var arguments = new List<TsExpression>();
+        var arguments = new List<ScriptExpression>();
         while (!Current.Is(")"))
         {
             if (Current.Is("..."))
             {
                 var spread = Advance();
-                arguments.Add(new TsSpread(ParseAssignment(), spread.Position));
+                arguments.Add(new ScriptSpread(ParseAssignment(), spread.Position));
             }
             else
             {
@@ -897,20 +898,20 @@ public sealed class TsParser
         return arguments;
     }
 
-    private TsExpression ParsePrimary()
+    private ScriptExpression ParsePrimary()
     {
         var token = Current;
         switch (token.Kind)
         {
             case TsTokenKind.Number:
                 Advance();
-                return new TsNumber(token.Text, token.Position);
+                return new ScriptNumber(token.Text, token.Position);
             case TsTokenKind.String:
                 Advance();
-                return new TsString(token.Value!, token.Position);
+                return new ScriptString(token.Value!, token.Position);
             case TsTokenKind.Template:
                 Advance();
-                return new TsTemplate(token.Value!, token.TemplateHasSubstitution, token.Position);
+                return new ScriptTemplate(token.Value!, token.TemplateHasSubstitution, token.Position);
             case TsTokenKind.End:
                 throw Error(token, "expected an expression");
         }
@@ -920,23 +921,23 @@ public sealed class TsParser
             Advance();
             var inner = ParseExpression();
             Expect(")");
-            return new TsParenthesized(inner, token.Position);
+            return new ScriptParenthesized(inner, token.Position);
         }
         if (token.Is("["))
         {
             Advance();
-            var items = new List<TsExpression>();
+            var items = new List<ScriptExpression>();
             while (!Current.Is("]"))
             {
                 if (Current.Is(","))
                     throw Error(Current, "an array hole is not read");
                 var itemPosition = Current.Position;
-                items.Add(Current.Is("...") ? new TsSpread(ParseSpreadValue(), itemPosition) : ParseAssignment());
+                items.Add(Current.Is("...") ? new ScriptSpread(ParseSpreadValue(), itemPosition) : ParseAssignment());
                 if (!Accept(","))
                     break;
             }
             Expect("]");
-            return new TsArray(items, token.Position);
+            return new ScriptArray(items, token.Position);
         }
         if (token.Is("{"))
             return ParseObjectLiteral();
@@ -947,10 +948,10 @@ public sealed class TsParser
         {
             case "true" or "false" or "null" or "undefined":
                 Advance();
-                return new TsKeywordLiteral(token.Text, token.Position);
+                return new ScriptKeywordLiteral(token.Text, token.Position);
             case "this" or "super":
                 Advance();
-                return new TsRefusedExpression(RefusalCodes.UnsupportedSyntax, token.Text, token.Position);
+                return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, token.Text, token.Position);
             case "function":
             {
                 Advance();
@@ -960,13 +961,13 @@ public sealed class TsParser
                 var parameters = ParseParameters();
                 if (Accept(":"))
                     ParseType();
-                return new TsFunctionExpression(parameters, ParseBlock(), null, false, false, token.Position);
+                return new ScriptFunctionExpression(parameters, ParseBlock(), null, false, false, token.Position);
             }
             case "class":
                 while (!Current.Is("{"))
                     Advance();
                 SkipBraces();
-                return new TsRefusedExpression(RefusalCodes.UnsupportedSyntax, "class", token.Position);
+                return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, "class", token.Position);
             case "new":
             {
                 Advance();
@@ -974,61 +975,61 @@ public sealed class TsParser
                     throw Error(Current, "new.target is not read");
                 var callee = ParseNewCallee();
                 var typeArguments = TryParseTypeArguments(requireCall: false) ?? [];
-                List<TsExpression>? arguments = Current.Is("(") ? ParseArguments() : null;
-                return new TsNew(callee, typeArguments, arguments, token.Position);
+                List<ScriptExpression>? arguments = Current.Is("(") ? ParseArguments() : null;
+                return new ScriptNew(callee, typeArguments, arguments, token.Position);
             }
             case "yield":
                 Advance();
-                return new TsRefusedExpression(RefusalCodes.UnsupportedSyntax, "yield", token.Position);
+                return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, "yield", token.Position);
         }
 
         Advance();
-        TsExpression identifier = new TsIdentifier(token.Text, token.Position);
+        ScriptExpression identifier = new ScriptIdentifier(token.Text, token.Position);
         var generic = TryParseTypeArguments(requireCall: false);
         if (generic is null)
             return identifier;
-        return Current.Is("(") ? ParseCall(identifier, generic) : new TsInstantiation(identifier, generic, token.Position);
+        return Current.Is("(") ? ParseCall(identifier, generic) : new ScriptInstantiation(identifier, generic, token.Position);
     }
 
-    private TsExpression ParseSpreadValue()
+    private ScriptExpression ParseSpreadValue()
     {
         Advance();
         return ParseAssignment();
     }
 
-    private TsExpression ParseNewCallee()
+    private ScriptExpression ParseNewCallee()
     {
         var token = Current;
         if (token.Kind != TsTokenKind.Identifier)
             throw Error(token, "expected a type after 'new'");
         Advance();
-        TsExpression callee = new TsIdentifier(token.Text, token.Position);
+        ScriptExpression callee = new ScriptIdentifier(token.Text, token.Position);
         while (Current.Is("."))
         {
             Advance();
             var member = Current;
-            callee = new TsMember(callee, ExpectIdentifier("a member name"), false, member.Position);
+            callee = new ScriptMember(callee, ExpectIdentifier("a member name"), false, member.Position);
         }
         return callee;
     }
 
-    private TsObject ParseObjectLiteral()
+    private ScriptObject ParseObjectLiteral()
     {
         var open = Expect("{");
-        var properties = new List<TsProperty>();
+        var properties = new List<ScriptProperty>();
         while (!Current.Is("}"))
         {
             var token = Current;
             if (Accept("..."))
             {
-                properties.Add(new TsProperty(TsPropertyKind.Spread, null, null, ParseAssignment(), token.Position));
+                properties.Add(new ScriptProperty(ScriptPropertyKind.Spread, null, null, ParseAssignment(), token.Position));
             }
             else if (token.Is("["))
             {
                 Advance();
                 var key = ParseAssignment();
                 Expect("]");
-                TsExpression? value = null;
+                ScriptExpression? value = null;
                 if (Current.Is("("))
                 {
                     ParseParameters();
@@ -1039,7 +1040,7 @@ public sealed class TsParser
                     Expect(":");
                     value = ParseAssignment();
                 }
-                properties.Add(new TsProperty(TsPropertyKind.Computed, null, key, value, token.Position));
+                properties.Add(new ScriptProperty(ScriptPropertyKind.Computed, null, key, value, token.Position));
             }
             else
             {
@@ -1058,7 +1059,7 @@ public sealed class TsParser
                     if (Accept(":"))
                         ParseType();
                     ParseBlock();
-                    properties.Add(new TsProperty(TsPropertyKind.Method, key, null, null, token.Position));
+                    properties.Add(new ScriptProperty(ScriptPropertyKind.Method, key, null, null, token.Position));
                 }
                 else if (Current.Is("("))
                 {
@@ -1066,15 +1067,15 @@ public sealed class TsParser
                     if (Accept(":"))
                         ParseType();
                     ParseBlock();
-                    properties.Add(new TsProperty(TsPropertyKind.Method, key, null, null, token.Position));
+                    properties.Add(new ScriptProperty(ScriptPropertyKind.Method, key, null, null, token.Position));
                 }
                 else if (Accept(":"))
                 {
-                    properties.Add(new TsProperty(TsPropertyKind.Value, key, null, ParseAssignment(), token.Position));
+                    properties.Add(new ScriptProperty(ScriptPropertyKind.Value, key, null, ParseAssignment(), token.Position));
                 }
                 else if (token.Kind == TsTokenKind.Identifier)
                 {
-                    properties.Add(new TsProperty(TsPropertyKind.Shorthand, key, null, new TsIdentifier(key, token.Position), token.Position));
+                    properties.Add(new ScriptProperty(ScriptPropertyKind.Shorthand, key, null, new ScriptIdentifier(key, token.Position), token.Position));
                 }
                 else
                 {
@@ -1085,6 +1086,6 @@ public sealed class TsParser
                 break;
         }
         Expect("}");
-        return new TsObject(properties, open.Position);
+        return new ScriptObject(properties, open.Position);
     }
 }

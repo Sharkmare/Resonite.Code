@@ -1,3 +1,4 @@
+using Resonite.Code.Scripting;
 using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;

@@ -1,9 +1,8 @@
 using Resonite.Code.Syntax;
-using Resonite.Code.TypeScript.Syntax;
 
-namespace Resonite.Code.TypeScript;
+namespace Resonite.Code.Scripting;
 
-public static partial class Transpiler
+public static partial class ScriptTranspiler
 {
     private enum ExpressionMode
     {
@@ -25,7 +24,7 @@ public static partial class Transpiler
         LoopIndex,
     }
 
-    /// <summary>Names are graph-wide, so one when block can fire a node named in another.</summary>
+    // Names are graph-wide, so one when block can fire a node named in another.
     private sealed record Scope(ObjectBuild? Object, bool IsModule)
     {
         public ExpressionMode Mode { get; init; } = ExpressionMode.Graph;
@@ -47,7 +46,7 @@ public static partial class Transpiler
             Writer.Close(graph.Position);
         }
 
-        private void WriteModule(TsFunctionDeclaration function, IReadOnlyList<string> comments)
+        private void WriteModule(ScriptFunctionDeclaration function, IReadOnlyList<string> comments)
         {
             if (function.Async || function.Generator || function.HasTypeParameters)
             {
@@ -67,12 +66,12 @@ public static partial class Transpiler
             foreach (var parameter in function.Parameters)
                 WriteModuleInput(parameter, scope);
 
-            var dataOutputs = new List<TsTypeMember>();
-            if (function.ReturnType is TsObjectType outputs)
+            var dataOutputs = new List<ScriptTypeMember>();
+            if (function.ReturnType is ScriptObjectType outputs)
             {
                 foreach (var output in outputs.Members)
                 {
-                    if (output.Type is TsNamedType { Name: "impulse", Arguments.Count: 0 })
+                    if (output.Type is ScriptNamedType { Name: "impulse", Arguments.Count: 0 })
                     {
                         if (CheckName(output.Name, output.Position))
                             Writer.Line($"out {output.Name}: impulse", output.Position);
@@ -83,16 +82,16 @@ public static partial class Transpiler
                     }
                 }
             }
-            else if (function.ReturnType is not null and not TsNamedType { Name: "void" })
+            else if (function.ReturnType is not null and not ScriptNamedType { Name: "void" })
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, function.ReturnType.Position, "a module's return type lists its outputs: { snapped: float; Done: impulse }");
+                Refuse(RefusalCodes.UnsupportedSyntax, function.ReturnType.Position, Words.ReturnTypeUsage);
             }
 
             var statements = function.Body.Statements;
-            TsReturn? returned = null;
+            ScriptReturn? returned = null;
             for (int index = 0; index < statements.Count; index++)
             {
-                if (statements[index] is TsReturn returnStatement)
+                if (statements[index] is ScriptReturn returnStatement)
                 {
                     if (index != statements.Count - 1)
                     {
@@ -108,7 +107,7 @@ public static partial class Transpiler
             Writer.Close(function.Position);
         }
 
-        private void WriteModuleInput(TsParameter parameter, Scope scope)
+        private void WriteModuleInput(ScriptParameter parameter, Scope scope)
         {
             if (parameter.Rest || parameter.Name.Length == 0)
             {
@@ -119,15 +118,15 @@ public static partial class Transpiler
                 return;
             if (parameter.Type is null)
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, parameter.Position, $"the module input {parameter.Name} needs a type: {parameter.Name}: float");
+                Refuse(RefusalCodes.UnsupportedSyntax, parameter.Position, Words.InputNeedsType(parameter.Name));
                 return;
             }
             if (parameter.Optional)
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, parameter.Position, $"an optional input is written with its default: {parameter.Name}: T = value, or = unwired");
+                Refuse(RefusalCodes.UnsupportedSyntax, parameter.Position, Words.OptionalInput(parameter.Name));
                 return;
             }
-            if (parameter.Type is TsNamedType { Name: "impulse", Arguments.Count: 0 })
+            if (parameter.Type is ScriptNamedType { Name: "impulse", Arguments.Count: 0 })
             {
                 if (parameter.Default is not null)
                     Refuse(RefusalCodes.UnsupportedSyntax, parameter.Position, "an impulse input has no default");
@@ -139,7 +138,7 @@ public static partial class Transpiler
             if (type is null)
                 return;
             var line = $"in {parameter.Name}: {type}";
-            if (parameter.Default is TsIdentifier { Name: "unwired" })
+            if (parameter.Default is ScriptIdentifier { Name: "unwired" })
                 line += " = unwired";
             else if (parameter.Default is not null && Expression(parameter.Default, scope) is { } defaultValue)
                 line += " = " + defaultValue.Text;
@@ -147,14 +146,14 @@ public static partial class Transpiler
             scope.Names[parameter.Name] = (NameKind.ModuleInput, parameter.Name);
         }
 
-        private void WriteModuleOutputs(TsFunctionDeclaration function, List<TsTypeMember> outputs, TsReturn? returned, Scope scope)
+        private void WriteModuleOutputs(ScriptFunctionDeclaration function, List<ScriptTypeMember> outputs, ScriptReturn? returned, Scope scope)
         {
-            var values = new Dictionary<string, TsProperty>(StringComparer.Ordinal);
+            var values = new Dictionary<string, ScriptProperty>(StringComparer.Ordinal);
             if (returned is not null)
             {
-                if (returned.Value is not TsObject returnedObject)
+                if (returned.Value is not ScriptObject returnedObject)
                 {
-                    Refuse(RefusalCodes.UnsupportedSyntax, returned.Position, "a module returns an object of its data outputs: return { snapped: value }");
+                    Refuse(RefusalCodes.UnsupportedSyntax, returned.Position, Words.ReturnUsage);
                     return;
                 }
                 foreach (var property in returnedObject.Properties)
@@ -183,7 +182,7 @@ public static partial class Transpiler
             }
         }
 
-        private bool CheckName(string name, TsPosition position)
+        private bool CheckName(string name, ScriptPosition position)
         {
             if (!RcodeLexical.IsKeyword(name))
                 return true;
@@ -191,25 +190,25 @@ public static partial class Transpiler
             return false;
         }
 
-        private void WriteGraphItem(TsStatement statement, Scope scope, string? unused)
+        private void WriteGraphItem(ScriptStatement statement, Scope scope, string? unused)
         {
             _ = unused;
             Writer.Comments(statement.Comments, statement.Position);
             switch (statement)
             {
-                case TsEmpty or TsImport:
+                case ScriptEmpty or ScriptImport:
                     return;
-                case TsRefusedStatement refused:
+                case ScriptRefusedStatement refused:
                     RefuseStatement(refused);
                     return;
-                case TsFunctionDeclaration function:
+                case ScriptFunctionDeclaration function:
                     Refuse(RefusalCodes.Closure, function.Position, $"the function {function.Name} inside a graph: ProtoFlux has no value that is a function; a module is declared at the top of the file");
                     return;
-                case TsVariableStatement variables:
+                case ScriptVariableStatement variables:
                     foreach (var declarator in variables.Declarators)
                         WriteGraphDeclaration(variables.Kind, declarator, scope);
                     return;
-                case TsExpressionStatement { Expression: TsCall { Callee: TsIdentifier callee } call }:
+                case ScriptExpressionStatement { Expression: ScriptCall { Callee: ScriptIdentifier callee } call }:
                     switch (callee.Name)
                     {
                         case "runs":
@@ -229,18 +228,18 @@ public static partial class Transpiler
                             return;
                     }
                     break;
-                case TsFor or TsIf:
+                case ScriptFor or ScriptIf:
                     Refuse(RefusalCodes.UnsupportedSyntax, statement.Position, $"{Describe(statement)} outside a when block: a graph fires nothing but from an event");
                     return;
-                case TsExpressionStatement { Expression: TsAssignment or TsUnary { Operator: "++" or "--" } }:
+                case ScriptExpressionStatement { Expression: ScriptAssignment or ScriptUnary { Operator: "++" or "--" } }:
                     Refuse(RefusalCodes.UnsupportedSyntax, statement.Position, "a write outside a when block: a value is written when an impulse fires it");
                     return;
             }
             Refuse(RefusalCodes.UnsupportedSyntax, statement.Position,
-                "a graph body holds runs(...), input<T>(), const and let nodes, when(...) and drive(...)");
+                Words.GraphBodyHolds);
         }
 
-        private void WriteGraphDeclaration(string kind, TsDeclarator declarator, Scope scope)
+        private void WriteGraphDeclaration(string kind, ScriptDeclarator declarator, Scope scope)
         {
             if (declarator.Pattern is not null)
             {
@@ -260,11 +259,11 @@ public static partial class Transpiler
                 Refuse(RefusalCodes.UnsupportedSyntax, declarator.Position, $"{name} has no value: a name stands for a node");
                 return;
             }
-            if (declarator.Value is TsCall { Callee: TsIdentifier { Name: "input" } } input)
+            if (declarator.Value is ScriptCall { Callee: ScriptIdentifier { Name: "input" } } input)
             {
                 if (input.TypeArguments.Count != 1 || input.Arguments.Count > 1)
                 {
-                    Refuse(RefusalCodes.UnsupportedSyntax, input.Position, "input takes its type and an optional default: input<User>()");
+                    Refuse(RefusalCodes.UnsupportedSyntax, input.Position, Words.InputUsage);
                     return;
                 }
                 var type = TypeText(input.TypeArguments[0]);
@@ -273,7 +272,7 @@ public static partial class Transpiler
                 var line = $"in {name}: {type}";
                 if (input.Arguments.Count == 1)
                 {
-                    if (input.Arguments[0] is TsIdentifier { Name: "unwired" })
+                    if (input.Arguments[0] is ScriptIdentifier { Name: "unwired" })
                         line += " = unwired";
                     else if (Expression(input.Arguments[0], scope) is { } defaultValue)
                         line += " = " + defaultValue.Text;
@@ -290,11 +289,11 @@ public static partial class Transpiler
                 Writer.Line($"let {name} = {value.Text}", declarator.Position);
         }
 
-        private void WriteWhen(TsCall call, Scope scope)
+        private void WriteWhen(ScriptCall call, Scope scope)
         {
-            if (call.Arguments.Count != 2 || call.Arguments[1] is not TsFunctionExpression body)
+            if (call.Arguments.Count != 2 || call.Arguments[1] is not ScriptFunctionExpression body)
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, call.Position, "when takes an impulse output and a block: when(ButtonEvents({ Button: press }).Pressed, () => { ... })");
+                Refuse(RefusalCodes.UnsupportedSyntax, call.Position, Words.WhenUsage);
                 return;
             }
             if (!IsBodyFunction(body, "a when block"))
@@ -307,11 +306,11 @@ public static partial class Transpiler
             Writer.Close(call.Position);
         }
 
-        private void WriteDrive(TsCall call, Scope scope)
+        private void WriteDrive(ScriptCall call, Scope scope)
         {
             if (call.Arguments.Count != 2)
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, call.Position, "drive takes the field and its value: drive(panel.Position, value)");
+                Refuse(RefusalCodes.UnsupportedSyntax, call.Position, Words.DriveUsage);
                 return;
             }
             var target = Expression(call.Arguments[0], scope);
@@ -320,49 +319,49 @@ public static partial class Transpiler
                 return;
             if (!target.Text.StartsWith('@'))
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, call.Arguments[0].Position, "drive's first argument is a field of the object: panel.Position");
+                Refuse(RefusalCodes.UnsupportedSyntax, call.Arguments[0].Position, Words.DriveTarget);
                 return;
             }
             Writer.Line($"drive {target.Text} = {value.Text}", call.Position);
         }
 
-        private void WriteSteps(IReadOnlyList<TsStatement> statements, Scope scope)
+        private void WriteSteps(IReadOnlyList<ScriptStatement> statements, Scope scope)
         {
             foreach (var statement in statements)
                 WriteStep(statement, scope);
         }
 
-        private void WriteStep(TsStatement statement, Scope scope)
+        private void WriteStep(ScriptStatement statement, Scope scope)
         {
             Writer.Comments(statement.Comments, statement.Position);
             switch (statement)
             {
-                case TsEmpty:
+                case ScriptEmpty:
                     return;
-                case TsBlock block:
+                case ScriptBlock block:
                     WriteSteps(block.Statements, scope);
                     return;
-                case TsRefusedStatement refused:
+                case ScriptRefusedStatement refused:
                     RefuseStatement(refused);
                     return;
-                case TsFunctionDeclaration function:
+                case ScriptFunctionDeclaration function:
                     Refuse(RefusalCodes.Closure, function.Position, $"the function {function.Name} inside a graph: ProtoFlux has no value that is a function");
                     return;
-                case TsIf branch:
+                case ScriptIf branch:
                     WriteIf(branch, scope);
                     return;
-                case TsFor loop:
+                case ScriptFor loop:
                     WriteFor(loop, scope);
                     return;
-                case TsReturn:
+                case ScriptReturn:
                     Refuse(RefusalCodes.UnsupportedSyntax, statement.Position, "return inside a when block: a chain ends where its steps end");
                     return;
-                case TsVariableStatement variables:
+                case ScriptVariableStatement variables:
                     foreach (var declarator in variables.Declarators)
                     {
                         if (declarator.Pattern is not null || declarator.Name is null || declarator.Value is null || variables.Kind != "const")
                         {
-                            Refuse(RefusalCodes.UnsupportedSyntax, declarator.Position, "a name inside a when block names the node it fires: const wait = StartAsyncTask(...)");
+                            Refuse(RefusalCodes.UnsupportedSyntax, declarator.Position, Words.StepName);
                             continue;
                         }
                         if (!CheckName(declarator.Name, declarator.Position))
@@ -371,7 +370,7 @@ public static partial class Transpiler
                         WriteNodeStep(declarator.Value, declarator.Name, scope, declarator.Position);
                     }
                     return;
-                case TsExpressionStatement expressionStatement:
+                case ScriptExpressionStatement expressionStatement:
                     WriteExpressionStep(expressionStatement.Expression, scope, statement.Position);
                     return;
                 default:
@@ -380,14 +379,14 @@ public static partial class Transpiler
             }
         }
 
-        private void WriteExpressionStep(TsExpression expression, Scope scope, TsPosition position)
+        private void WriteExpressionStep(ScriptExpression expression, Scope scope, ScriptPosition position)
         {
             switch (expression)
             {
-                case TsAssignment assignment:
+                case ScriptAssignment assignment:
                     WriteAssignment(assignment, scope);
                     return;
-                case TsUnary { Operator: "++" or "--" } increment:
+                case ScriptUnary { Operator: "++" or "--" } increment:
                 {
                     var target = WriteTarget(increment.Operand, scope);
                     var current = Expression(increment.Operand, scope);
@@ -395,20 +394,20 @@ public static partial class Transpiler
                         Writer.Line($"{target} := {Parenthesize(current, Precedence.Sum)} {increment.Operator[0]} 1", position);
                     return;
                 }
-                case TsCall { Callee: TsIdentifier { Name: "fire" } } fire:
+                case ScriptCall { Callee: ScriptIdentifier { Name: "fire" } } fire:
                 {
-                    if (fire.Arguments.Count is < 1 or > 2 || fire.Arguments[0] is not TsIdentifier fired
-                        || fire.Arguments.Count == 2 && fire.Arguments[1] is not TsString)
+                    if (fire.Arguments.Count is < 1 or > 2 || fire.Arguments[0] is not ScriptIdentifier fired
+                        || fire.Arguments.Count == 2 && fire.Arguments[1] is not ScriptString)
                     {
-                        Refuse(RefusalCodes.UnsupportedSyntax, fire.Position, "fire takes a named node and an optional operation: fire(wait), fire(wait, \"Run\")");
+                        Refuse(RefusalCodes.UnsupportedSyntax, fire.Position, Words.FireUsage);
                         return;
                     }
-                    var via = fire.Arguments.Count == 2 ? " via " + Operation(((TsString)fire.Arguments[1]).Value) : "";
+                    var via = fire.Arguments.Count == 2 ? " via " + Operation(((ScriptString)fire.Arguments[1]).Value) : "";
                     Writer.Line("fire " + fired.Name + via, position);
                     return;
                 }
-                case TsCall { Callee: TsIdentifier { Name: "emit" } } emit:
-                    if (emit.Arguments.Count != 1 || emit.Arguments[0] is not TsString output)
+                case ScriptCall { Callee: ScriptIdentifier { Name: "emit" } } emit:
+                    if (emit.Arguments.Count != 1 || emit.Arguments[0] is not ScriptString output)
                     {
                         Refuse(RefusalCodes.UnsupportedSyntax, emit.Position, "emit takes the name of a module's impulse output: emit(\"Done\")");
                         return;
@@ -420,7 +419,7 @@ public static partial class Transpiler
                     else
                         Refuse(RefusalCodes.UnsupportedSyntax, emit.Position, $"\"{output.Value}\" cannot name an output");
                     return;
-                case TsCall:
+                case ScriptCall:
                     WriteNodeStep(expression, null, scope, position);
                     return;
                 default:
@@ -431,35 +430,35 @@ public static partial class Transpiler
 
         private static string Operation(string operation) => operation == "*" ? "*" : operation;
 
-        private void WriteNodeStep(TsExpression expression, string? name, Scope scope, TsPosition position)
+        private void WriteNodeStep(ScriptExpression expression, string? name, Scope scope, ScriptPosition position)
         {
             string? via = null;
-            if (expression is TsCall { Callee: TsIdentifier { Name: "via" } } viaCall)
+            if (expression is ScriptCall { Callee: ScriptIdentifier { Name: "via" } } viaCall)
             {
-                if (viaCall.Arguments.Count is < 2 or > 3 || viaCall.Arguments[0] is not TsCall inner || viaCall.Arguments[1] is not TsString operation)
+                if (viaCall.Arguments.Count is < 2 or > 3 || viaCall.Arguments[0] is not ScriptCall inner || viaCall.Arguments[1] is not ScriptString operation)
                 {
-                    Refuse(RefusalCodes.UnsupportedSyntax, viaCall.Position, "via takes a node call, the operation's name and optional output blocks: via(If({ Condition: c }), \"Run\")");
+                    Refuse(RefusalCodes.UnsupportedSyntax, viaCall.Position, Words.ViaUsage);
                     return;
                 }
                 via = Operation(operation.Value);
                 if (viaCall.Arguments.Count == 3)
-                    inner = inner with { Arguments = [.. inner.Arguments.Count == 0 ? [new TsObject([], inner.Position)] : inner.Arguments.Take(1), viaCall.Arguments[2]] };
+                    inner = inner with { Arguments = [.. inner.Arguments.Count == 0 ? [new ScriptObject([], inner.Position)] : inner.Arguments.Take(1), viaCall.Arguments[2]] };
                 expression = inner;
             }
-            if (expression is not TsCall { Callee: TsIdentifier callee } call || GraphStatements.Contains(callee.Name))
+            if (expression is not ScriptCall { Callee: ScriptIdentifier callee } call || GraphStatements.Contains(callee.Name))
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, position, "a named step is a node call: const wait = StartAsyncTask()");
+                Refuse(RefusalCodes.UnsupportedSyntax, position, Words.NamedStep);
                 return;
             }
 
-            TsObject? outputs = null;
+            ScriptObject? outputs = null;
             var inputs = call;
             if (call.Arguments.Count == 2)
             {
-                outputs = call.Arguments[1] as TsObject;
+                outputs = call.Arguments[1] as ScriptObject;
                 if (outputs is null)
                 {
-                    Refuse(RefusalCodes.UnsupportedSyntax, call.Arguments[1].Position, "a node's output blocks are an object: { Next: () => { ... } }");
+                    Refuse(RefusalCodes.UnsupportedSyntax, call.Arguments[1].Position, Words.OutputBlocksUsage);
                     return;
                 }
                 inputs = call with { Arguments = [call.Arguments[0]] };
@@ -478,10 +477,10 @@ public static partial class Transpiler
             {
                 if (ReadPropertyValue(property) is not { } block)
                     continue;
-                if (block is not TsFunctionExpression function || !IsBodyFunction(function, $"the output block {property.Key}"))
+                if (block is not ScriptFunctionExpression function || !IsBodyFunction(function, $"the output block {property.Key}"))
                 {
-                    if (block is not TsFunctionExpression)
-                        Refuse(RefusalCodes.UnsupportedSyntax, block.Position, $"the output block {property.Key} is () => {{ ... }}");
+                    if (block is not ScriptFunctionExpression)
+                        Refuse(RefusalCodes.UnsupportedSyntax, block.Position, Words.OutputBlockUsage(property.Key!));
                     continue;
                 }
                 Writer.Open(property.Key!, property.Position);
@@ -491,7 +490,7 @@ public static partial class Transpiler
             Writer.Close(position);
         }
 
-        private void WriteIf(TsIf branch, Scope scope)
+        private void WriteIf(ScriptIf branch, Scope scope)
         {
             var condition = Expression(branch.Condition, scope);
             if (condition is null)
@@ -499,7 +498,7 @@ public static partial class Transpiler
             Writer.Open("if " + condition.Text, branch.Position);
             WriteSteps(StatementsOf(branch.Then), scope);
             var current = branch;
-            while (current.Else is TsIf elseIf)
+            while (current.Else is ScriptIf elseIf)
             {
                 var elseCondition = Expression(elseIf.Condition, scope);
                 if (elseCondition is null)
@@ -516,19 +515,19 @@ public static partial class Transpiler
             Writer.Close(branch.Position);
         }
 
-        private static IReadOnlyList<TsStatement> StatementsOf(TsStatement statement) => statement is TsBlock block ? block.Statements : [statement];
+        private static IReadOnlyList<ScriptStatement> StatementsOf(ScriptStatement statement) => statement is ScriptBlock block ? block.Statements : [statement];
 
-        /// <summary>A counted for is a For node named after its index, so a reused index is the checker's name-twice.</summary>
-        private void WriteFor(TsFor loop, Scope scope)
+        // A For node is named after its index, so a reused index is the checker's name-twice.
+        private void WriteFor(ScriptFor loop, Scope scope)
         {
             var index = CountedLoopIndex(loop);
             if (index is null)
             {
                 Refuse(RefusalCodes.UnboundedLoop, loop.Position,
-                    "for: only the counted form for (let i = 0; i < count; i++) has a For node; ProtoFlux has no loop without a count");
+                    Words.ForUsage);
                 return;
             }
-            var count = Expression(((TsBinary)loop.Condition!).Right, scope);
+            var count = Expression(((ScriptBinary)loop.Condition!).Right, scope);
             if (count is null)
                 return;
             if (!CheckName(index, loop.Position))
@@ -546,16 +545,16 @@ public static partial class Transpiler
                 scope.Names.Remove(index);
         }
 
-        private static string? CountedLoopIndex(TsFor loop)
+        private static string? CountedLoopIndex(ScriptFor loop)
         {
-            if (loop.Initializer is not TsVariableStatement { Kind: "let", Declarators: [{ Name: { } index, Value: TsNumber { Text: "0" } }] })
+            if (loop.Initializer is not ScriptVariableStatement { Kind: "let", Declarators: [{ Name: { } index, Value: ScriptNumber { Text: "0" } }] })
                 return null;
-            if (loop.Condition is not TsBinary { Operator: "<", Left: TsIdentifier conditionIndex } || conditionIndex.Name != index)
+            if (loop.Condition is not ScriptBinary { Operator: "<", Left: ScriptIdentifier conditionIndex } || conditionIndex.Name != index)
                 return null;
             bool counts = loop.Update switch
             {
-                TsUnary { Operator: "++", Operand: TsIdentifier incremented } => incremented.Name == index,
-                TsAssignment { Operator: "+=", Target: TsIdentifier incremented, Value: TsNumber { Text: "1" } } => incremented.Name == index,
+                ScriptUnary { Operator: "++", Operand: ScriptIdentifier incremented } => incremented.Name == index,
+                ScriptAssignment { Operator: "+=", Target: ScriptIdentifier incremented, Value: ScriptNumber { Text: "1" } } => incremented.Name == index,
                 _ => false,
             };
             if (!counts || WritesName(loop.Body, index))
@@ -563,16 +562,16 @@ public static partial class Transpiler
             return index;
         }
 
-        private static bool WritesName(TsStatement statement, string name) => statement switch
+        private static bool WritesName(ScriptStatement statement, string name) => statement switch
         {
-            TsBlock block => block.Statements.Any(inner => WritesName(inner, name)),
-            TsIf branch => WritesName(branch.Then, name) || branch.Else is not null && WritesName(branch.Else, name),
-            TsExpressionStatement { Expression: TsAssignment { Target: TsIdentifier target } } => target.Name == name,
-            TsExpressionStatement { Expression: TsUnary { Operator: "++" or "--", Operand: TsIdentifier target } } => target.Name == name,
+            ScriptBlock block => block.Statements.Any(inner => WritesName(inner, name)),
+            ScriptIf branch => WritesName(branch.Then, name) || branch.Else is not null && WritesName(branch.Else, name),
+            ScriptExpressionStatement { Expression: ScriptAssignment { Target: ScriptIdentifier target } } => target.Name == name,
+            ScriptExpressionStatement { Expression: ScriptUnary { Operator: "++" or "--", Operand: ScriptIdentifier target } } => target.Name == name,
             _ => false,
         };
 
-        private void WriteAssignment(TsAssignment assignment, Scope scope)
+        private void WriteAssignment(ScriptAssignment assignment, Scope scope)
         {
             var target = WriteTarget(assignment.Target, scope);
             var value = Expression(assignment.Value, scope);
@@ -595,24 +594,24 @@ public static partial class Transpiler
             Writer.Line($"{target} := {Parenthesize(current, level.Precedence)} {level.Text} {Parenthesize(value, level.Precedence + 1)}", assignment.Position);
         }
 
-        private string? WriteTarget(TsExpression target, Scope scope)
+        private string? WriteTarget(ScriptExpression target, Scope scope)
         {
             switch (target)
             {
-                case TsIdentifier identifier when scope.Names.TryGetValue(identifier.Name, out var bound):
+                case ScriptIdentifier identifier when scope.Names.TryGetValue(identifier.Name, out var bound):
                     if (bound.Kind is NameKind.Store)
                         return identifier.Name;
                     Refuse(RefusalCodes.UnsupportedSyntax, identifier.Position,
                         bound.Kind == NameKind.LoopIndex ? $"the loop index {identifier.Name} is the For node's count, which a step cannot write"
-                            : $"{identifier.Name} is a const: a store that steps write is declared with let");
+                            : Words.ConstWrite(identifier.Name));
                     return null;
-                case TsIndex or TsAs or TsMember or TsIdentifier or TsParenthesized:
+                case ScriptIndex or ScriptAs or ScriptMember or ScriptIdentifier or ScriptParenthesized:
                 {
-                    var rendered = Expression(target is TsParenthesized parenthesized ? parenthesized.Inner : target, scope);
+                    var rendered = Expression(target is ScriptParenthesized parenthesized ? parenthesized.Inner : target, scope);
                     return rendered?.Text;
                 }
                 default:
-                    Refuse(RefusalCodes.UnsupportedSyntax, target.Position, "a write goes into $[\"Path\"], a let store or a field of the object");
+                    Refuse(RefusalCodes.UnsupportedSyntax, target.Position, Words.WriteTargetUsage);
                     return null;
             }
         }

@@ -1,11 +1,10 @@
 using Resonite.Code.Syntax;
-using Resonite.Code.TypeScript.Syntax;
 
-namespace Resonite.Code.TypeScript;
+namespace Resonite.Code.Scripting;
 
-public static partial class Transpiler
+public static partial class ScriptTranspiler
 {
-    /// <summary>Resonite Code's precedence levels, lowest first (spec/LANGUAGE.md, Expressions).</summary>
+    // Resonite Code's precedence levels, lowest first (spec/LANGUAGE.md, Expressions).
     private static class Precedence
     {
         public const int Conditional = 0;
@@ -47,11 +46,11 @@ public static partial class Transpiler
 
     private sealed partial class Session
     {
-        private Rendered? Expression(TsExpression expression, Scope scope)
+        private Rendered? Expression(ScriptExpression expression, Scope scope)
         {
             switch (expression)
             {
-                case TsNumber number:
+                case ScriptNumber number:
                 {
                     var text = RcodeLexical.Number(number.Text);
                     if (text is null)
@@ -61,42 +60,42 @@ public static partial class Transpiler
                     }
                     return new Rendered(text, Precedence.Atom);
                 }
-                case TsString text:
+                case ScriptString text:
                     return new Rendered(RcodeLexical.String(text.Value), Precedence.Atom);
-                case TsTemplate template:
+                case ScriptTemplate template:
                     if (template.HasSubstitution)
                     {
                         Refuse(RefusalCodes.UnsupportedSyntax, template.Position, "a template literal with substitutions: join strings with +");
                         return null;
                     }
                     return new Rendered(RcodeLexical.String(template.Value), Precedence.Atom);
-                case TsKeywordLiteral { Word: "undefined" } undefined:
+                case ScriptKeywordLiteral { Word: "undefined" } undefined:
                     Refuse(RefusalCodes.UnsupportedSyntax, undefined.Position, "undefined: write null");
                     return null;
-                case TsKeywordLiteral keyword:
+                case ScriptKeywordLiteral keyword:
                     return new Rendered(keyword.Word, Precedence.Atom);
-                case TsIdentifier identifier:
+                case ScriptIdentifier identifier:
                     return Identifier(identifier, scope);
-                case TsParenthesized parenthesized:
+                case ScriptParenthesized parenthesized:
                     return Expression(parenthesized.Inner, scope);
-                case TsMember member:
+                case ScriptMember member:
                     return Member(member, scope);
-                case TsIndex index:
+                case ScriptIndex index:
                     return Index(index, scope);
-                case TsAs cast:
+                case ScriptAs cast:
                     return Cast(cast, scope);
-                case TsCall call:
+                case ScriptCall call:
                     return Call(call, scope);
-                case TsNew construction:
+                case ScriptNew construction:
                     return New(construction, scope);
-                case TsObject literal:
+                case ScriptObject literal:
                     return Structure(literal, scope);
-                case TsArray array:
+                case ScriptArray array:
                 {
                     var items = new List<string>();
                     foreach (var item in array.Items)
                     {
-                        if (item is TsSpread spread)
+                        if (item is ScriptSpread spread)
                         {
                             Refuse(RefusalCodes.UnsupportedSyntax, spread.Position, "a spread is not in the subset");
                             return null;
@@ -108,21 +107,21 @@ public static partial class Transpiler
                     }
                     return new Rendered($"[{string.Join(", ", items)}]", Precedence.Atom);
                 }
-                case TsTypeOf typeOf:
+                case ScriptTypeOf typeOf:
                 {
                     var type = TypeOfValue(typeOf.Operand);
                     if (type is null)
                     {
-                        Refuse(RefusalCodes.UnsupportedSyntax, typeOf.Position, "typeof names a type: typeof float3, typeof ValueField<int>");
+                        Refuse(RefusalCodes.UnsupportedSyntax, typeOf.Position, Words.TypeOfUsage);
                         return null;
                     }
                     return new Rendered($"typeof({type})", Precedence.Atom);
                 }
-                case TsUnary unary:
+                case ScriptUnary unary:
                     return Unary(unary, scope);
-                case TsBinary binary:
+                case ScriptBinary binary:
                     return Binary(binary, scope);
-                case TsConditional conditional:
+                case ScriptConditional conditional:
                 {
                     var condition = Expression(conditional.Condition, scope);
                     var whenTrue = Expression(conditional.WhenTrue, scope);
@@ -131,20 +130,20 @@ public static partial class Transpiler
                         return null;
                     return new Rendered($"{Parenthesize(condition, Precedence.Or)} ? {whenTrue.Text} : {whenFalse.Text}", Precedence.Conditional);
                 }
-                case TsFunctionExpression function:
+                case ScriptFunctionExpression function:
                     Refuse(RefusalCodes.Closure, function.Position,
-                        "a function value: ProtoFlux has no value that is a function; only the body of graph(...), when(...) or an output block is () => { ... }");
+                        Words.FunctionValue);
                     return null;
-                case TsAssignment assignment:
+                case ScriptAssignment assignment:
                     Refuse(RefusalCodes.UnsupportedSyntax, assignment.Position, "an assignment inside an expression: a write is a step of its own");
                     return null;
-                case TsSpread spread:
+                case ScriptSpread spread:
                     Refuse(RefusalCodes.UnsupportedSyntax, spread.Position, "a spread is not in the subset");
                     return null;
-                case TsInstantiation instantiation:
+                case ScriptInstantiation instantiation:
                     Refuse(RefusalCodes.UnsupportedSyntax, instantiation.Position, "a generic type named as a value: call it, or write typeof");
                     return null;
-                case TsRefusedExpression refused:
+                case ScriptRefusedExpression refused:
                     Refuse(refused.Code, refused.Position, $"{refused.Construct} is not in the subset");
                     return null;
                 default:
@@ -153,7 +152,7 @@ public static partial class Transpiler
             }
         }
 
-        private Rendered? Identifier(TsIdentifier identifier, Scope scope)
+        private Rendered? Identifier(ScriptIdentifier identifier, Scope scope)
         {
             var name = identifier.Name;
             if (scope.Mode == ExpressionMode.Graph && scope.Names.TryGetValue(name, out var bound))
@@ -163,13 +162,13 @@ public static partial class Transpiler
             if (_bindings.TryGetValue(name, out var foreign))
             {
                 Refuse(RefusalCodes.ForeignReference, identifier.Position, scope.Object is null
-                    ? $"{name} is an id of the object \"{foreign.Object.Name}\", which a graph outside it cannot reach; take it as an input<T>()"
+                    ? Words.GraphOutsideInput(name, foreign.Object.Name)
                     : $"{name} is an id of the object \"{foreign.Object.Name}\", not of \"{scope.Object.Name}\"; an object reaches another through an external or a dynamic variable");
                 return null;
             }
             if (name == "$")
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, identifier.Position, "$ reads a dynamic variable by its path: $[\"Space/Name\"]");
+                Refuse(RefusalCodes.UnsupportedSyntax, identifier.Position, Words.VariableByPath);
                 return null;
             }
             if (GraphStatements.Contains(name) || name == "unwired")
@@ -187,7 +186,7 @@ public static partial class Transpiler
             return new Rendered(name, Precedence.Atom);
         }
 
-        private Rendered? Member(TsMember member, Scope scope)
+        private Rendered? Member(ScriptMember member, Scope scope)
         {
             if (member.Optional)
             {
@@ -206,22 +205,22 @@ public static partial class Transpiler
             return new Rendered($"{Parenthesize(target, Precedence.Postfix)}.{member.Name}", Precedence.Postfix);
         }
 
-        private Rendered? Index(TsIndex index, Scope scope)
+        private Rendered? Index(ScriptIndex index, Scope scope)
         {
-            var key = index.Key is TsParenthesized parenthesized ? parenthesized.Inner : index.Key;
-            if (index.Target is TsIdentifier { Name: "$" })
+            var key = index.Key is ScriptParenthesized parenthesized ? parenthesized.Inner : index.Key;
+            if (index.Target is ScriptIdentifier { Name: "$" })
             {
-                if (key is TsString path)
+                if (key is ScriptString path)
                     return new Rendered("$" + RcodeLexical.Path(path.Value), Precedence.Atom);
-                if (key is TsTemplate { HasSubstitution: false } templatePath)
+                if (key is ScriptTemplate { HasSubstitution: false } templatePath)
                     return new Rendered("$" + RcodeLexical.Path(templatePath.Value), Precedence.Atom);
                 Refuse(RefusalCodes.DynamicProperty, index.Key.Position,
-                    "a dynamic variable path computed at run time: the path is fixed when the graph is built; write it as a string, $[\"Space/Name\"]");
+                    Words.ComputedPath);
                 return null;
             }
-            if (key is TsString memberName && Lexer.IsWord(memberName.Value))
-                return Member(new TsMember(index.Target, memberName.Value, false, index.Position), scope);
-            if (key is TsNumber element && RcodeLexical.Number(element.Text) is { } elementIndex && elementIndex.All(char.IsAsciiDigit))
+            if (key is ScriptString memberName && Lexer.IsWord(memberName.Value))
+                return Member(new ScriptMember(index.Target, memberName.Value, false, index.Position), scope);
+            if (key is ScriptNumber element && RcodeLexical.Number(element.Text) is { } elementIndex && elementIndex.All(char.IsAsciiDigit))
             {
                 var list = Expression(index.Target, scope);
                 if (list is null)
@@ -230,7 +229,7 @@ public static partial class Transpiler
                 if (list.Text.StartsWith('@'))
                     return new Rendered($"{list.Text}[{elementIndex}]", Precedence.Postfix);
             }
-            if (key is TsString or TsNumber)
+            if (key is ScriptString or ScriptNumber)
             {
                 Refuse(RefusalCodes.UnsupportedSyntax, index.Position, "element access by index: read a list's element with a node");
                 return null;
@@ -239,12 +238,12 @@ public static partial class Transpiler
             return null;
         }
 
-        private Rendered? Cast(TsAs cast, Scope scope)
+        private Rendered? Cast(ScriptAs cast, Scope scope)
         {
-            var inner = cast.Value is TsParenthesized parenthesized ? parenthesized.Inner : cast.Value;
-            if (inner is TsIndex { Target: TsIdentifier { Name: "$" } } variable)
+            var inner = cast.Value is ScriptParenthesized parenthesized ? parenthesized.Inner : cast.Value;
+            if (inner is ScriptIndex { Target: ScriptIdentifier { Name: "$" } } variable)
             {
-                if (variable.Key is not TsString path)
+                if (variable.Key is not ScriptString path)
                 {
                     Refuse(RefusalCodes.DynamicProperty, variable.Key.Position, "a dynamic variable path computed at run time: write it as a string");
                     return null;
@@ -256,11 +255,11 @@ public static partial class Transpiler
             return null;
         }
 
-        private Rendered? Call(TsCall call, Scope scope)
+        private Rendered? Call(ScriptCall call, Scope scope)
         {
-            if (call.Callee is not TsIdentifier callee)
+            if (call.Callee is not ScriptIdentifier callee)
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, call.Position, "a method call: a node is called by its type, T({ Input: value })");
+                Refuse(RefusalCodes.UnsupportedSyntax, call.Position, Words.MethodCall);
                 return null;
             }
             if (GraphStatements.Contains(callee.Name))
@@ -284,13 +283,13 @@ public static partial class Transpiler
             }
 
             var written = new List<string>();
-            if (call.Arguments is [TsObject named])
+            if (call.Arguments is [ScriptObject named])
             {
                 foreach (var property in named.Properties)
                 {
                     if (ReadPropertyValue(property) is not { } value)
                         return null;
-                    if (value is TsIdentifier { Name: "unwired" })
+                    if (value is ScriptIdentifier { Name: "unwired" })
                     {
                         Refuse(RefusalCodes.UnsupportedSyntax, value.Position, "unwired is a module input's default; leave the input out instead");
                         return null;
@@ -303,15 +302,15 @@ public static partial class Transpiler
             }
             else
             {
-                if (call.Arguments.Count > 1 && call.Arguments.OfType<TsObject>().Any() && call.Arguments.OfType<TsObject>().Any(argument =>
-                        argument.Properties.Any(property => property.Value is TsFunctionExpression)))
+                if (call.Arguments.Count > 1 && call.Arguments.OfType<ScriptObject>().Any() && call.Arguments.OfType<ScriptObject>().Any(argument =>
+                        argument.Properties.Any(property => property.Value is ScriptFunctionExpression)))
                 {
                     Refuse(RefusalCodes.UnsupportedSyntax, call.Position, "output blocks belong to a node fired in a when block, not to a value");
                     return null;
                 }
                 foreach (var argument in call.Arguments)
                 {
-                    if (argument is TsSpread spread)
+                    if (argument is ScriptSpread spread)
                     {
                         Refuse(RefusalCodes.UnsupportedSyntax, spread.Position, "a spread is not in the subset");
                         return null;
@@ -325,17 +324,17 @@ public static partial class Transpiler
             return new Rendered($"{type}({string.Join(", ", written)})", Precedence.Atom);
         }
 
-        private Rendered? New(TsNew construction, Scope scope)
+        private Rendered? New(ScriptNew construction, Scope scope)
         {
-            if (construction.Callee is TsIdentifier { Name: "Map" } && construction.Arguments is null or [] or [TsArray])
+            if (construction.Callee is ScriptIdentifier { Name: "Map" } && construction.Arguments is null or [] or [ScriptArray])
             {
                 var entries = new List<string>();
-                var items = construction.Arguments is [TsArray array] ? array.Items : [];
+                var items = construction.Arguments is [ScriptArray array] ? array.Items : [];
                 foreach (var item in items)
                 {
-                    if (item is not TsArray { Items.Count: 2 } pair)
+                    if (item is not ScriptArray { Items.Count: 2 } pair)
                     {
-                        Refuse(RefusalCodes.UnsupportedSyntax, item.Position, "a Map entry is [key, value]");
+                        Refuse(RefusalCodes.UnsupportedSyntax, item.Position, Words.MapEntry);
                         return null;
                     }
                     var key = Expression(pair.Items[0], scope);
@@ -346,11 +345,11 @@ public static partial class Transpiler
                 }
                 return new Rendered(entries.Count == 0 ? "{}" : $"{{ {string.Join(", ", entries)} }}", Precedence.Atom);
             }
-            Refuse(RefusalCodes.UnsupportedSyntax, construction.Position, "new: a component is added with x.add(Type, { ... }), a dictionary is new Map([[key, value]])");
+            Refuse(RefusalCodes.UnsupportedSyntax, construction.Position, Words.NewUsage);
             return null;
         }
 
-        private Rendered? Structure(TsObject literal, Scope scope)
+        private Rendered? Structure(ScriptObject literal, Scope scope)
         {
             var members = new List<string>();
             foreach (var property in literal.Properties)
@@ -365,7 +364,7 @@ public static partial class Transpiler
             return new Rendered(members.Count == 0 ? "{}" : $"{{ {string.Join("; ", members)} }}", Precedence.Atom);
         }
 
-        private Rendered? Unary(TsUnary unary, Scope scope)
+        private Rendered? Unary(ScriptUnary unary, Scope scope)
         {
             if (unary.Operator is "++" or "--")
             {
@@ -381,7 +380,7 @@ public static partial class Transpiler
             return operand is null ? null : new Rendered(unary.Operator + Parenthesize(operand, Precedence.Unary), Precedence.Unary);
         }
 
-        private Rendered? Binary(TsBinary binary, Scope scope)
+        private Rendered? Binary(ScriptBinary binary, Scope scope)
         {
             (string Text, int Precedence) level;
             if (binary.Operator == "|" && scope.Mode == ExpressionMode.Value)
