@@ -977,25 +977,13 @@ public sealed class DocumentIndex
 
     private static int AsIndex(List<Token> statement) => IndexOfKeyword(statement, "as");
 
-    private static int IndexOfKeyword(List<Token> statement, string keyword)
-    {
-        var depth = 0;
-        for (var index = 0; index < statement.Count; index++)
-        {
-            var token = statement[index];
-            if (token.IsSymbol("(") || token.IsSymbol("["))
-                depth++;
-            else if (token.IsSymbol(")") || token.IsSymbol("]"))
-                depth--;
-            else if (depth == 0 && token.IsKeyword(keyword))
-                return index;
-        }
+    private static int IndexOfKeyword(List<Token> statement, string keyword) =>
+        TopLevelIndex(statement, token => token.IsKeyword(keyword), 0, statement.Count);
 
-        return -1;
-    }
+    private static int IndexOf(List<Token> statement, string symbol, int start, int end) =>
+        TopLevelIndex(statement, token => token.IsSymbol(symbol), start, end);
 
-    // The first `symbol` outside brackets between start and end, or -1.
-    private static int IndexOf(List<Token> statement, string symbol, int start, int end)
+    private static int TopLevelIndex(List<Token> statement, Func<Token, bool> matches, int start, int end)
     {
         var depth = 0;
         for (var index = start; index < Math.Min(end, statement.Count); index++)
@@ -1005,7 +993,7 @@ public sealed class DocumentIndex
                 depth++;
             else if (token.IsSymbol(")") || token.IsSymbol("]"))
                 depth--;
-            else if (depth == 0 && token.IsSymbol(symbol))
+            else if (depth == 0 && matches(token))
                 return index;
         }
 

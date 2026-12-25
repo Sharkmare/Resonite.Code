@@ -1,3 +1,4 @@
+using Resonite.Code.Syntax;
 using Resonite.Code.TypeScript.Syntax;
 
 namespace Resonite.Code.TypeScript;
@@ -176,7 +177,7 @@ public static partial class Transpiler
                 Refuse(RefusalCodes.UnsupportedSyntax, identifier.Position, $"{name} is a statement of the subset, not a value");
                 return null;
             }
-            if (RcodeLexical.IsKeyword(name) || !RcodeLexical.IsIdentifier(name))
+            if (RcodeLexical.IsKeyword(name) || !Lexer.IsWord(name))
             {
                 Refuse(RcodeLexical.IsKeyword(name) ? RefusalCodes.ReservedName : RefusalCodes.UnsupportedSyntax, identifier.Position,
                     $"'{name}' cannot be written in Resonite Code");
@@ -196,7 +197,7 @@ public static partial class Transpiler
             var target = Expression(member.Target, scope);
             if (target is null)
                 return null;
-            if (!RcodeLexical.IsIdentifier(member.Name) || RcodeLexical.IsKeyword(member.Name))
+            if (!Lexer.IsWord(member.Name) || RcodeLexical.IsKeyword(member.Name))
             {
                 Refuse(RcodeLexical.IsKeyword(member.Name) ? RefusalCodes.ReservedName : RefusalCodes.UnsupportedSyntax, member.Position,
                     $"'{member.Name}' cannot name a member or output in Resonite Code");
@@ -218,7 +219,7 @@ public static partial class Transpiler
                     "a dynamic variable path computed at run time: the path is fixed when the graph is built; write it as a string, $[\"Space/Name\"]");
                 return null;
             }
-            if (key is TsString memberName && RcodeLexical.IsIdentifier(memberName.Value))
+            if (key is TsString memberName && Lexer.IsWord(memberName.Value))
                 return Member(new TsMember(index.Target, memberName.Value, false, index.Position), scope);
             if (key is TsNumber element && RcodeLexical.Number(element.Text) is { } elementIndex && elementIndex.All(char.IsAsciiDigit))
             {
@@ -267,7 +268,7 @@ public static partial class Transpiler
                 Refuse(RefusalCodes.UnsupportedSyntax, call.Position, $"{callee.Name}(...) is a statement of its own, not a value");
                 return null;
             }
-            if (!RcodeLexical.IsIdentifier(callee.Name) || RcodeLexical.IsKeyword(callee.Name))
+            if (!Lexer.IsWord(callee.Name) || RcodeLexical.IsKeyword(callee.Name))
             {
                 Refuse(RcodeLexical.IsKeyword(callee.Name) ? RefusalCodes.ReservedName : RefusalCodes.UnsupportedSyntax, call.Position,
                     $"'{callee.Name}' cannot name a node in Resonite Code");

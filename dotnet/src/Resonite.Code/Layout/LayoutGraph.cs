@@ -50,17 +50,17 @@ public sealed class LayoutGraph
     /// <summary>Add a target's reads in its port order, because its inputs stack in that order.</summary>
     public void AddRead(string target, string source)
     {
-        var sources = ListOf(_sources, target);
+        var sources = _sources.ListOf(target);
         if (!sources.Contains(source))
             sources.Add(source);
-        ListOf(_readers, source).Add(target);
+        _readers.ListOf(source).Add(target);
         _wires.Add((source, target));
     }
 
     /// <summary>An impulse wire, added in the source node's output order.</summary>
     public void AddFire(string source, string target)
     {
-        ListOf(_fires, source).Add(target);
+        _fires.ListOf(source).Add(target);
         _fired.Add(target);
         _wires.Add((source, target));
     }
@@ -73,11 +73,4 @@ public sealed class LayoutGraph
     public IReadOnlyList<string> ReadersOf(string id) => _readers.TryGetValue(id, out var list) ? list : [];
 
     public IReadOnlyList<string> FiresOf(string id) => _fires.TryGetValue(id, out var list) ? list : [];
-
-    private static List<string> ListOf(Dictionary<string, List<string>> map, string key)
-    {
-        if (!map.TryGetValue(key, out var list))
-            map[key] = list = [];
-        return list;
-    }
 }

@@ -48,11 +48,11 @@ public static class SourceCopies
         {
             var wire = graph.Reads[index];
             reading.Add(wire.Target);
-            ListOf(wiresInto, wire.Target).Add(index);
+            wiresInto.ListOf(wire.Target).Add(index);
             if (!sourcesOf.TryGetValue(wire.Target, out var upstream))
                 sourcesOf[wire.Target] = upstream = new HashSet<string>(StringComparer.Ordinal);
             upstream.Add(wire.Source);
-            ListOf(readIndicesOf, wire.Source).Add(index);
+            readIndicesOf.ListOf(wire.Source).Add(index);
             if (wire.SourceOutput is not null && wire.SourceOutput != WholeOutput)
                 partlyRead.Add(wire.Source);
         }
@@ -118,12 +118,5 @@ public static class SourceCopies
             copiedAny = true;
         }
         return copiedAny;
-    }
-
-    private static List<T> ListOf<T>(Dictionary<string, List<T>> map, string key)
-    {
-        if (!map.TryGetValue(key, out var list))
-            map[key] = list = [];
-        return list;
     }
 }

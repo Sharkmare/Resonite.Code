@@ -1,8 +1,8 @@
 using System.Globalization;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
+using Resonite.Code.Syntax;
 using Resonite.Code.Checking;
 
 namespace Resonite.Code.Ui;
@@ -111,7 +111,7 @@ public static class PressActions
         var members = new List<KeyValuePair<string, object>>();
         foreach (var key in ImpulseTagKeys)
             if (spec[key] is { } tag && Text(tag, $"{where} {key}") is { Length: > 0 } tagText)
-                members.Add(Member(ImpulseTagMembers[key], Literals.String(tagText)));
+                members.Add(Member(ImpulseTagMembers[key], RcodeText.String(tagText)));
         if (members.Count == 0)
             throw new PressActionException($"{where} (dynamicImpulse) needs 'tag' (fired on press) or one of hoverEnterTag, hoverLeaveTag, hoverStayTag, pressingTag, releasedTag");
         if (spec["excludeDisabled"] is { } exclude)
@@ -187,23 +187,6 @@ public static class PressActions
 
 internal static class Literals
 {
-    public static string String(string text)
-    {
-        var builder = new StringBuilder("\"");
-        foreach (char character in text)
-            builder.Append(character switch
-            {
-                '"' => "\\\"",
-                '\\' => "\\\\",
-                '\n' => "\\n",
-                '\r' => "\\r",
-                '\t' => "\\t",
-                < ' ' => $"\\u{(int)character:x4}",
-                _ => character.ToString(),
-            });
-        return builder.Append('"').ToString();
-    }
-
     public static string Bool(JsonNode node, string what) =>
         node is JsonValue value && value.GetValueKind() is JsonValueKind.True or JsonValueKind.False
             ? (value.GetValue<bool>() ? "true" : "false")
@@ -223,7 +206,7 @@ internal static class Literals
             case "bool":
                 return Bool(node, what);
             case "string":
-                return String(kind == JsonValueKind.String ? node.GetValue<string>() : node.ToJsonString());
+                return RcodeText.String(kind == JsonValueKind.String ? node.GetValue<string>() : node.ToJsonString());
             case "float" or "double":
                 return kind == JsonValueKind.Number ? Number(node) : throw new PressActionException($"{what}: a {type} is a number");
             case "byte" or "sbyte" or "short" or "ushort" or "int" or "uint" or "long" or "ulong":

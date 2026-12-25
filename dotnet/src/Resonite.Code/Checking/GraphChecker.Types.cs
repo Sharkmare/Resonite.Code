@@ -175,7 +175,7 @@ internal sealed partial class GraphChecker
         findings.Error(FindingCodes.TypeMismatch, position, $"{owner} takes {Article(target)}, and is given {described}");
     }
 
-    private static string Article(string type) => ("aeiouAEIOU".Contains(type[0]) ? "an " : "a ") + type;
+    internal static string Article(string type) => ("aeiouAEIOU".Contains(type[0]) ? "an " : "a ") + type;
 
     // An input takes its own type or a primitive it widens to (`OverloadSearchContext.CanAccomodate`).
     private static bool Accepts(string input, string output)

@@ -141,6 +141,8 @@ public static class Lexer
 
     public static bool IsIdentifierPart(char character) => char.IsLetterOrDigit(character) || character == '_';
 
+    public static bool IsWord(string text) => text.Length > 0 && IsIdentifierStart(text[0]) && text.All(IsIdentifierPart);
+
     public static bool IsPathCharacter(char character) => char.IsLetterOrDigit(character) || character is '/' or '.' or '-' or '_';
 
     private static Token ReadPath(Scanner scanner, SourcePosition position)

@@ -65,7 +65,7 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
             return null;
         }
 
-        var written = WrittenItems(component, listName);
+        var written = WrittenLength(component, listName) ?? 0;
         if (listIndex >= written)
         {
             findings.Error(FindingCodes.UndefinedReference, reference.Position,
@@ -89,7 +89,6 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
         return new ResolvedReference(element, true, FieldType(elementMember));
     }
 
-    /// <summary>A field element has a length to check only when the text writes its list.</summary>
     private ResolvedReference? ResolveFieldElement(ReferenceExpression reference, ObjectElement element, CatalogMember list, int listIndex)
     {
         var listName = reference.Members[0];
@@ -118,10 +117,6 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
     private int? WrittenLength(ObjectComponent component, string listName) =>
         _pendingMembers.LastOrDefault(pending => ReferenceEquals(pending.Component, component) && pending.Assignment.Name == listName).Assignment?.Value
             is ListExpression list ? list.Items.Count : null;
-
-    private int WrittenItems(ObjectComponent component, string listName) =>
-        _pendingMembers.LastOrDefault(pending => ReferenceEquals(pending.Component, component) && pending.Assignment.Name == listName).Assignment?.Value
-            is ListExpression list ? list.Items.Count : 0;
 
     public ResolvedReference? Resolve(ReferenceExpression reference)
     {
@@ -315,19 +310,19 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
                 {
                     case "missing" when !before && after:
                         findings.Warning(FindingCodes.EngineAdds, component.Position,
-                            $"the engine adds {Article(added)} when it attaches {name}, so the {added} written after it is a second one; write it before {name}");
+                            $"the engine adds {GraphChecker.Article(added)} when it attaches {name}, so the {added} written after it is a second one; write it before {name}");
                         break;
                     case "missing" when !before:
                         findings.Warning(FindingCodes.EngineAdds, component.Position,
-                            $"the engine adds {Article(added)} to this slot when it attaches {name}; write {added} before {name} so the text holds what the slot will");
+                            $"the engine adds {GraphChecker.Article(added)} to this slot when it attaches {name}; write {added} before {name} so the text holds what the slot will");
                         break;
                     case "always":
                         findings.Warning(FindingCodes.EngineAdds, component.Position,
-                            $"the engine adds {Article(added)} of its own to this slot when it attaches {name}, so the slot holds one {added} more than the text writes");
+                            $"the engine adds {GraphChecker.Article(added)} of its own to this slot when it attaches {name}, so the slot holds one {added} more than the text writes");
                         break;
                     case "conditional" when !before && !after:
                         findings.Warning(FindingCodes.EngineAdds, component.Position,
-                            $"the engine may add {Article(added)} to this slot when it attaches {name}, on a condition it checks then");
+                            $"the engine may add {GraphChecker.Article(added)} to this slot when it attaches {name}, on a condition it checks then");
                         break;
                 }
             }
@@ -336,8 +331,6 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
         foreach (var child in slot.Children)
             CheckEngineAdditions(child);
     }
-
-    private static string Article(string name) => ("AEIOU".Contains(name[0]) ? "an " : "a ") + name;
 
     private static bool Provides(ObjectComponent component, string type) =>
         component.Binding is { } binding && binding.Implements(type);

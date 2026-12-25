@@ -105,13 +105,13 @@ public static class GraphLayout
         var impulsesOut = new Dictionary<string, List<ImpulseWire>>(StringComparer.Ordinal);
         foreach (var wire in graph.Reads.Where(wire => members.Contains(wire.Source) && members.Contains(wire.Target)))
         {
-            ListOf(dataIn, wire.Target).Add(wire);
-            ListOf(dataOut, wire.Source).Add(wire);
+            dataIn.ListOf(wire.Target).Add(wire);
+            dataOut.ListOf(wire.Source).Add(wire);
         }
         foreach (var impulse in graph.Impulses.Where(impulse => members.Contains(impulse.Source) && members.Contains(impulse.Target)))
         {
-            ListOf(impulsesIn, impulse.Target).Add(impulse);
-            ListOf(impulsesOut, impulse.Source).Add(impulse);
+            impulsesIn.ListOf(impulse.Target).Add(impulse);
+            impulsesOut.ListOf(impulse.Source).Add(impulse);
         }
         int Count<T>(Dictionary<string, List<T>> map, string id) => map.TryGetValue(id, out var list) ? list.Count : 0;
         bool IsWireRelay(FluxNode node)
@@ -218,12 +218,5 @@ public static class GraphLayout
             if (!taken.Contains(id))
                 return id;
         }
-    }
-
-    private static List<T> ListOf<T>(Dictionary<string, List<T>> map, string key)
-    {
-        if (!map.TryGetValue(key, out var list))
-            map[key] = list = [];
-        return list;
     }
 }

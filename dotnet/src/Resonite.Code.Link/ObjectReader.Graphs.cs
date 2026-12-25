@@ -1,3 +1,4 @@
+using Resonite.Code.Syntax;
 using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
 
@@ -236,12 +237,12 @@ public sealed partial class ObjectReader
     {
         if (graph.Problems.Count > 0)
         {
-            Line(depth, $"// graph {Quote(graph.Name)}: not written, since {string.Join("; ", graph.Problems)}");
+            Line(depth, $"// graph {RcodeText.String(graph.Name)}: not written, since {string.Join("; ", graph.Problems)}");
             return;
         }
 
         var lines = GraphText.Write(graph, _catalog, field => Value(field));
-        Line(depth, $"graph {Quote(graph.Name)}{(graph.TextId is null ? "" : " as " + graph.TextId)} {{");
+        Line(depth, $"graph {RcodeText.String(graph.Name)}{(graph.TextId is null ? "" : " as " + graph.TextId)} {{");
         foreach (var line in lines)
             Line(depth + 1, line);
         Line(depth, "}");

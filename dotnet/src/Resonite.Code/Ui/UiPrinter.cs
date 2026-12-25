@@ -19,7 +19,7 @@ public static class UiPrinter
     {
         var text = new StringBuilder();
         string name = NameOf(spec);
-        text.Append("ui ").Append(Name(name));
+        text.Append("ui ").Append(RcodeText.Name(name));
         if (spec["stylePreset"] is { } preset)
             text.Append(" preset ").Append(preset.GetValue<string>());
         text.AppendLine(" {");
@@ -27,7 +27,7 @@ public static class UiPrinter
         {
             text.AppendLine(Indent + "styles {");
             foreach (var (sheetName, sheet) in sheets)
-                text.AppendLine($"{Indent}{Indent}{Name(sheetName)} {{ {Entries(sheet as JsonObject ?? throw new UiPrintException($"styles.{sheetName} is not an object"))} }}");
+                text.AppendLine($"{Indent}{Indent}{RcodeText.Name(sheetName)} {{ {Entries(sheet as JsonObject ?? throw new UiPrintException($"styles.{sheetName} is not an object"))} }}");
             text.AppendLine(Indent + "}");
         }
 
@@ -53,9 +53,9 @@ public static class UiPrinter
         string type = element["type"] is JsonValue typeValue && typeValue.GetValueKind() == JsonValueKind.String ? typeValue.GetValue<string>() : throw new UiPrintException("an element has no type");
         text.Append(pad).Append(type);
         if (element["id"] is JsonValue id)
-            text.Append(" as ").Append(Name(id.GetValue<string>()));
+            text.Append(" as ").Append(RcodeText.Name(id.GetValue<string>()));
         if (element["style"] is { } style)
-            text.Append(" style ").Append(style is JsonObject inline ? $"{{ {Entries(inline)} }}" : Name(style.GetValue<string>()));
+            text.Append(" style ").Append(style is JsonObject inline ? $"{{ {Entries(inline)} }}" : RcodeText.Name(style.GetValue<string>()));
         var props = element["props"] as JsonObject;
         var children = element["children"] as JsonArray;
         var actions = Actions(element["action"]);
@@ -91,7 +91,7 @@ public static class UiPrinter
         if (bind["dynvar"] is JsonValue dynvar)
         {
             string path = dynvar.GetValue<string>();
-            return "$" + (path.All(Lexer.IsPathCharacter) ? path : Literals.String(path));
+            return "$" + (path.All(Lexer.IsPathCharacter) ? path : RcodeText.String(path));
         }
 
         return Reference(bind);
@@ -141,17 +141,14 @@ public static class UiPrinter
         string.Join("; ", entries.Select(entry => $"{(entry.Key == "$use" ? "use" : Key(entry.Key))} = {Value(entry.Value)}"));
 
     private static string Key(string key) =>
-        key.Length > 0 && Lexer.IsIdentifierStart(key[0]) && key.All(Lexer.IsIdentifierPart) ? key : throw new UiPrintException($"the key '{key}' is not a name the ui text can write");
-
-    private static string Name(string name) =>
-        name.Length > 0 && Lexer.IsIdentifierStart(name[0]) && name.All(Lexer.IsIdentifierPart) && !Lexer.Keywords.Contains(name) ? name : Literals.String(name);
+        Lexer.IsWord(key) ? key : throw new UiPrintException($"the key '{key}' is not a name the ui text can write");
 
     private static string Value(JsonNode? node) => node switch
     {
         null => "null",
         JsonArray list => "[" + string.Join(", ", list.Select(Value)) + "]",
         JsonObject block => "{ " + string.Join("; ", block.Select(entry => $"{Key(entry.Key)} = {Value(entry.Value)}")) + " }",
-        JsonValue value when value.GetValueKind() == JsonValueKind.String => Literals.String(value.GetValue<string>()),
+        JsonValue value when value.GetValueKind() == JsonValueKind.String => RcodeText.String(value.GetValue<string>()),
         JsonValue value => value.GetValueKind() is JsonValueKind.True or JsonValueKind.False or JsonValueKind.Number ? value.ToJsonString() : throw new UiPrintException("a value is not a number, string or boolean"),
         _ => throw new UiPrintException("a value the ui text cannot hold"),
     };

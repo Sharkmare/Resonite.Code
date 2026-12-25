@@ -1,3 +1,4 @@
+using Resonite.Code.Syntax;
 using Resonite.Code.TypeScript.Syntax;
 
 namespace Resonite.Code.TypeScript;
@@ -293,7 +294,7 @@ public static partial class Transpiler
             switch (property.Kind)
             {
                 case TsPropertyKind.Value or TsPropertyKind.Shorthand:
-                    if (RcodeLexical.IsKeyword(property.Key!) || !RcodeLexical.IsIdentifier(property.Key!))
+                    if (RcodeLexical.IsKeyword(property.Key!) || !Lexer.IsWord(property.Key!))
                     {
                         Refuse(RcodeLexical.IsKeyword(property.Key!) ? RefusalCodes.ReservedName : RefusalCodes.UnsupportedSyntax, property.Position,
                             $"'{property.Key}' cannot name a member or port in Resonite Code");

@@ -1,3 +1,4 @@
+using Resonite.Code.Syntax;
 using Resonite.Code.TypeScript.Syntax;
 
 namespace Resonite.Code.TypeScript;
@@ -412,9 +413,9 @@ public static partial class Transpiler
                         Refuse(RefusalCodes.UnsupportedSyntax, emit.Position, "emit takes the name of a module's impulse output: emit(\"Done\")");
                         return;
                     }
-                    if (CheckName(output.Value, emit.Position) && RcodeLexical.IsIdentifier(output.Value))
+                    if (CheckName(output.Value, emit.Position) && Lexer.IsWord(output.Value))
                         Writer.Line("emit " + output.Value, position);
-                    else if (RcodeLexical.IsIdentifier(output.Value))
+                    else if (Lexer.IsWord(output.Value))
                         return;
                     else
                         Refuse(RefusalCodes.UnsupportedSyntax, emit.Position, $"\"{output.Value}\" cannot name an output");

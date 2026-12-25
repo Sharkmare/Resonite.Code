@@ -400,28 +400,20 @@ public sealed partial class Parser
         return Expect(TokenKind.Identifier).Text;
     }
 
-    private string ParseName()
+    private string ParseName() => ParseWord(TokenKind.Identifier, "expected a name");
+
+    private string ParsePath() => ParseWord(TokenKind.Path, "expected a variable path");
+
+    private string ParseWord(TokenKind bare, string expected)
     {
         var token = Current;
-        if (token.Kind is TokenKind.Identifier or TokenKind.String)
+        if (token.Kind == bare || token.Kind == TokenKind.String)
         {
             Advance();
             return token.Text;
         }
 
-        throw Error(token, "expected a name");
-    }
-
-    private string ParsePath()
-    {
-        var token = Current;
-        if (token.Kind is TokenKind.Path or TokenKind.String)
-        {
-            Advance();
-            return token.Text;
-        }
-
-        throw Error(token, "expected a variable path");
+        throw Error(token, expected);
     }
 
     private TypeName ParseType()

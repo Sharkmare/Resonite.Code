@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
+using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Link;
 
@@ -126,7 +127,7 @@ public sealed partial class ObjectReader
     private void WriteSlot(JsonObject slot, int depth, string keyword)
     {
         var name = slot["name"]?["value"]?.GetValue<string>() ?? "";
-        Line(depth, $"{keyword} {Quote(name)}{As(slot)} {{");
+        Line(depth, $"{keyword} {RcodeText.String(name)}{As(slot)} {{");
         WriteSlotProperties(slot, depth + 1);
         foreach (var component in Array(slot, "components"))
             WriteComponent(component, depth + 1);
@@ -283,7 +284,7 @@ public sealed partial class ObjectReader
             return Block((member["members"] as JsonObject ?? []).Select(pair => (pair.Key, pair.Value as JsonObject)), " = ", key => key);
         if (type.StartsWith("dictionary<", StringComparison.Ordinal))
             return Block((member["elements"] as JsonObject ?? []).Select(pair => (pair.Key, pair.Value as JsonObject)), ": ",
-                key => type is "dictionary<enum>" ? key : type == "dictionary<string>" ? Quote(key) : key);
+                key => type is "dictionary<enum>" ? key : type == "dictionary<string>" ? RcodeText.String(key) : key);
         if (type.EndsWith("[]", StringComparison.Ordinal))
         {
             var elementType = type[..^2];
@@ -298,7 +299,7 @@ public sealed partial class ObjectReader
             return value.GetValue<string>().Replace(", ", " | ", StringComparison.Ordinal);
         var bare = type.TrimEnd('?');
         if (bare is "string" or "Uri")
-            return Quote(value.GetValue<string>());
+            return RcodeText.String(value.GetValue<string>());
         if (bare == "bool")
             return value.GetValue<bool>() ? "true" : "false";
         if (value is JsonValue scalar && VectorElements.Contains(bare))
@@ -352,7 +353,6 @@ public sealed partial class ObjectReader
         return _treeIds.Contains(targetId) ? "@" + TextId(targetId) : null;
     }
 
-
     private static string Number(JsonValue value)
     {
         if (value.TryGetValue<bool>(out var flag))
@@ -362,25 +362,5 @@ public sealed partial class ObjectReader
         // Read through the JSON text, since a node built in memory may hold an int or decimal, not a double.
         var number = double.Parse(value.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture);
         return number.ToString("R", CultureInfo.InvariantCulture);
-    }
-
-    private static string Quote(string text)
-    {
-        var quoted = new StringBuilder("\"");
-        foreach (var character in text)
-        {
-            quoted.Append(character switch
-            {
-                '"' => "\\\"",
-                '\\' => "\\\\",
-                '\n' => "\\n",
-                '\r' => "\\r",
-                '\t' => "\\t",
-                < ' ' => $"\\u{(int)character:x4}",
-                _ => character.ToString(),
-            });
-        }
-
-        return quoted.Append('"').ToString();
     }
 }
