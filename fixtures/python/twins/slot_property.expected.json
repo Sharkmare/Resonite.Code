@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "code": "slot-property",
+      "line": 2
+    },
+    {
+      "code": "slot-property",
+      "line": 3
+    },
+    {
+      "code": "slot-property",
+      "line": 4
+    }
+  ]
+}

@@ -1,4 +1,4 @@
 namespace Resonite.Code.Scripting;
 
-// Parse throws ScriptSyntaxException.
-public sealed record ScriptLanguage(Func<string, ScriptProgram> Parse, ScriptWording Wording);
+// Review gets a null type when the checker did not learn it.
+public sealed record ScriptLanguage(Func<string, ScriptProgram> Parse, ScriptWording Wording, Func<OperatorUse, string?, ScriptFinding?> Review);

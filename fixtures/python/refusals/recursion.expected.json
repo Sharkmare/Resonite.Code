@@ -1,0 +1,19 @@
+{
+  "findings": [
+    {
+      "code": "reserved-name",
+      "line": 1,
+      "column": 27
+    },
+    {
+      "code": "reserved-name",
+      "line": 2,
+      "column": 13
+    },
+    {
+      "code": "recursion",
+      "line": 2,
+      "column": 20
+    }
+  ]
+}

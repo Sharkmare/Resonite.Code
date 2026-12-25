@@ -591,7 +591,8 @@ public static partial class ScriptTranspiler
             var current = Expression(assignment.Target, scope);
             if (current is null)
                 return;
-            Writer.Line($"{target} := {Parenthesize(current, level.Precedence)} {level.Text} {Parenthesize(value, level.Precedence + 1)}", assignment.Position);
+            var combined = Operation(current, level, value, op, assignment.Position, assignment.Target, assignment.Value);
+            Writer.Line($"{target} := {combined.Text}", assignment.Position);
         }
 
         private string? WriteTarget(ScriptExpression target, Scope scope)

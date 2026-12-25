@@ -1,0 +1,8 @@
+{
+  "findings": [
+    {
+      "code": "unused-input",
+      "line": 3
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "code": "variable-path",
+      "line": 2
+    },
+    {
+      "code": "variable-path",
+      "line": 3
+    },
+    {
+      "code": "variable-path",
+      "line": 4
+    }
+  ]
+}

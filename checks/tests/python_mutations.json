@@ -1,0 +1,138 @@
+[
+  {
+    "name": "int / int passes",
+    "file": "dotnet/src/Resonite.Code.Python/PythonLanguage.cs",
+    "anchor": "\"/\" when OperatorReview.IsWholeNumber(type) => Error",
+    "replacement": "\"/\" when OperatorReview.IsWholeNumber(type) => Warning",
+    "filter": "FullyQualifiedName~MeaningTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "a / of unknown type passes silently",
+    "file": "dotnet/src/Resonite.Code.Python/PythonLanguage.cs",
+    "anchor": "\"/\" when type is null => Warning(OperatorReview.WholeDivision, use, \"the types of this / are not known here; on two whole numbers ProtoFlux drops the fraction\"),",
+    "replacement": "\"/\" when type is null => null,",
+    "filter": "FullyQualifiedName~MeaningTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "idiv of floats passes",
+    "file": "dotnet/src/Resonite.Code.Python/PythonLanguage.cs",
+    "anchor": "\"idiv\" when !OperatorReview.IsWholeNumber(type)",
+    "replacement": "\"idiv\" when type == \"\"",
+    "filter": "FullyQualifiedName~MeaningTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "no remainder warning",
+    "file": "dotnet/src/Resonite.Code.Python/PythonLanguage.cs",
+    "anchor": "\"%\" when !use.NonNegativeLiterals",
+    "replacement": "\"%\" when type == \"\"",
+    "filter": "FullyQualifiedName~MeaningTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "a signed operand counts as a constant that is not negative",
+    "file": "dotnet/src/Resonite.Code.Scripting/ScriptTranspiler.Expressions.cs",
+    "anchor": "            ScriptParenthesized parenthesized => Literal(parenthesized.Inner),\n",
+    "replacement": "            ScriptParenthesized parenthesized => Literal(parenthesized.Inner),\n            ScriptUnary { Operator: \"-\" } negated => Literal(negated.Operand),\n",
+    "filter": "FullyQualifiedName~MeaningTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "and on ints passes",
+    "file": "dotnet/src/Resonite.Code.Python/PythonLanguage.cs",
+    "anchor": "\"&&\" or \"||\" or \"!\" when type != \"bool\"",
+    "replacement": "\"!\" when type != \"bool\"",
+    "filter": "FullyQualifiedName~MeaningTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "not on an int passes",
+    "file": "dotnet/src/Resonite.Code.Scripting/ScriptTranspiler.Expressions.cs",
+    "anchor": "var mark = unary.Operator == \"!\" ?",
+    "replacement": "var mark = unary.Operator == \"~\" ?",
+    "filter": "FullyQualifiedName~MeaningTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "a meaning error still writes the text",
+    "file": "dotnet/src/Resonite.Code.Scripting/ScriptCheck.cs",
+    "anchor": "            transpiled = transpiled with { Rcode = null };",
+    "replacement": "            transpiled = transpiled with { };",
+    "filter": "FullyQualifiedName~MeaningTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "a compound / is not reviewed",
+    "file": "dotnet/src/Resonite.Code.Scripting/ScriptTranspiler.Graphs.cs",
+    "anchor": "var combined = Operation(current, level, value, op,",
+    "replacement": "var combined = Operation(current, level, value, \"+\",",
+    "filter": "FullyQualifiedName~MeaningTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "a second = in a when block declares again",
+    "file": "dotnet/src/Resonite.Code.Python/Syntax/PyParser.cs",
+    "anchor": "context != Context.Steps || value is ScriptCall && _bound!.Add(name.Name)",
+    "replacement": "context != Context.File",
+    "filter": "FullyQualifiedName~TwinTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "a range with a start is taken",
+    "file": "dotnet/src/Resonite.Code.Python/Syntax/PyParser.cs",
+    "anchor": "[ScriptNumber { Text: \"0\" }, var end] => end,",
+    "replacement": "[_, var end] => end,",
+    "filter": "FullyQualifiedName~RefusalTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "else on a for is dropped",
+    "file": "dotnet/src/Resonite.Code.Python/Syntax/PyParser.cs",
+    "anchor": "        if (Current.Is(\"else\"))\n            return Refused(RefusalCodes.UnsupportedSyntax, \"else on a for\", Current.Position);",
+    "replacement": "        if (Current.Is(\"else\"))\n            SkipLine();",
+    "filter": "FullyQualifiedName~RefusalTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "a chained comparison is read left to right",
+    "file": "dotnet/src/Resonite.Code.Python/Syntax/PyParser.cs",
+    "anchor": "if (compared && level == CompareLevel)",
+    "replacement": "if (compared && level == NotLevel)",
+    "filter": "FullyQualifiedName~RefusalTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "while is read as an expression",
+    "file": "dotnet/src/Resonite.Code.Python/Syntax/PyParser.cs",
+    "anchor": "case \"while\":\n                    return Refused(RefusalCodes.UnboundedLoop",
+    "replacement": "case \"while\":\n                    return Refused(RefusalCodes.UnsupportedSyntax",
+    "filter": "FullyQualifiedName~RefusalTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "an operator is placed at its left operand",
+    "file": "dotnet/src/Resonite.Code.Python/Syntax/PyParser.cs",
+    "anchor": "left = new ScriptBinary(operation.Text switch { \"or\" => \"||\", \"and\" => \"&&\", var other => other }, left, right, operation.Position);",
+    "replacement": "left = new ScriptBinary(operation.Text switch { \"or\" => \"||\", \"and\" => \"&&\", var other => other }, left, right, left.Position);",
+    "filter": "FullyQualifiedName~MeaningTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "comments are lost",
+    "file": "dotnet/src/Resonite.Code.Python/Syntax/PyParser.cs",
+    "anchor": "return [statement with { Comments = first.Comments }];",
+    "replacement": "return [statement];",
+    "filter": "FullyQualifiedName~TwinTests",
+    "project": "Resonite.Code.Python.Tests"
+  },
+  {
+    "name": "a dictionary loses its values",
+    "file": "dotnet/src/Resonite.Code.Python/Syntax/PyParser.cs",
+    "anchor": "entries.Add(new ScriptArray([key, value], at));",
+    "replacement": "entries.Add(new ScriptArray([key, key], at));",
+    "filter": "FullyQualifiedName~TwinTests",
+    "project": "Resonite.Code.Python.Tests"
+  }
+]

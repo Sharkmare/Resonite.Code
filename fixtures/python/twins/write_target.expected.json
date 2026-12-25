@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "code": "write-target",
+      "line": 7
+    },
+    {
+      "code": "write-target",
+      "line": 9
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageId>Resonite.Code.Python</PackageId>
+    <Description>Turns a subset of Python into Resonite Code. No Python runtime is needed.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Resonite.Code.Scripting\Resonite.Code.Scripting.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Resonite.Code.Python.Tests" />
+  </ItemGroup>
+</Project>

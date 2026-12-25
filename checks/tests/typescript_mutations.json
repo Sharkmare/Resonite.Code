@@ -135,7 +135,7 @@
   {
     "name": "a compound write drops the old value",
     "file": "dotnet/src/Resonite.Code.Scripting/ScriptTranspiler.Graphs.cs",
-    "anchor": "Writer.Line($\"{target} := {Parenthesize(current, level.Precedence)} {level.Text} {Parenthesize(value, level.Precedence + 1)}\", assignment.Position);",
+    "anchor": "Writer.Line($\"{target} := {combined.Text}\", assignment.Position);",
     "replacement": "Writer.Line($\"{target} := {value.Text}\", assignment.Position);",
     "filter": "FullyQualifiedName~CompoundWrites"
   },
@@ -163,7 +163,7 @@
   {
     "name": "comments are dropped",
     "file": "dotnet/src/Resonite.Code.Scripting/RcodeWriter.cs",
-    "anchor": "            Line(comment.Length == 0 ? \"//\" : \"// \" + comment.TrimStart(), source);",
+    "anchor": "            Append(comment.Length == 0 ? \"//\" : \"// \" + comment.TrimStart().Replace(MarkEdge.ToString(), \"\", StringComparison.Ordinal), source);",
     "replacement": "            _ = comment;",
     "filter": "FullyQualifiedName~CommentsAbove|FullyQualifiedName~ExampleTwinTests"
   },

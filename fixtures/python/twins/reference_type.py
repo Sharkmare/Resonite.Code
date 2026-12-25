@@ -1,0 +1,7 @@
+thing = object("Thing")
+material = thing.add(PBS_Metallic)
+mesh = thing.add(BoxMesh)
+flag = thing.add(ValueField[bool])
+thing.add(MeshRenderer, Mesh=material, Materials=[mesh])
+thing.add(ValueCopy[float3], Source=flag.Value)
+thing.add(DynamicReferenceVariable[Slot], VariableName="Thing/Target", Reference=mesh)

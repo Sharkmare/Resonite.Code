@@ -8,7 +8,7 @@ public sealed record TranspileFinding(string Code, ScriptPosition Position, stri
 }
 
 // LineSources[n] is the source position Resonite Code line n + 1 came from.
-public sealed record TranspileResult(string? Rcode, IReadOnlyList<TranspileFinding> Findings, IReadOnlyList<ScriptPosition> LineSources)
+public sealed record TranspileResult(string? Rcode, IReadOnlyList<TranspileFinding> Findings, IReadOnlyList<ScriptPosition> LineSources, IReadOnlyList<OperatorUse> Operators)
 {
     public bool Succeeded => Rcode is not null;
 
@@ -28,14 +28,14 @@ public static partial class ScriptTranspiler
         }
         catch (ScriptSyntaxException exception)
         {
-            return new TranspileResult(null, [new TranspileFinding(RefusalCodes.Syntax, exception.Position, exception.Message)], []);
+            return new TranspileResult(null, [new TranspileFinding(RefusalCodes.Syntax, exception.Position, exception.Message)], [], []);
         }
         var session = new Session(language.Wording);
         session.Run(program);
         var findings = session.Findings.OrderBy(finding => finding.Position.Line).ThenBy(finding => finding.Position.Column).ToList();
         return findings.Count > 0
-            ? new TranspileResult(null, findings, [])
-            : new TranspileResult(session.Writer.Text, [], session.Writer.LineSources);
+            ? new TranspileResult(null, findings, [], [])
+            : new TranspileResult(session.Writer.Text, [], session.Writer.LineSources, session.Writer.Operators);
     }
 
     private enum ElementKind

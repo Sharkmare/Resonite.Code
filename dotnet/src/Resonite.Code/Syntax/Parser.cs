@@ -467,7 +467,7 @@ public sealed partial class Parser
             var operatorToken = Advance();
             SkipLineEnds();
             var right = ParseBinary(level + 1);
-            left = new BinaryExpression(operatorToken.Text, left, right, left.Position);
+            left = new BinaryExpression(operatorToken.Text, left, right, left.Position) { OperatorPosition = operatorToken.Position };
         }
 
         return left;

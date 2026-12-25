@@ -1,0 +1,8 @@
+{
+  "findings": [
+    {
+      "code": "missing-runner",
+      "line": 2
+    }
+  ]
+}

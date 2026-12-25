@@ -155,6 +155,8 @@ The transpiler refuses, by name and at the line and column it stands, what Proto
 | `foreign-reference` | an id of another object used in an object's members or graphs, or any object's id in a top-level graph or module: `.rcode` ids reach only inside their own object |
 | `unsupported-syntax` | everything else outside the subset, the construct named: classes, `this`, `switch`, `break`, `return` but a module's last, `**`, `??`, bitwise operators in a graph, template literals with substitutions, method calls, an index on anything but a reference's list, `new` but `new Map`, spreads, destructuring, `var`, `async`, `await`, optional chaining, type declarations |
 
+`/` on two whole numbers gives a whole number in ProtoFlux and a fraction in TypeScript. It is written as it stands, with the warning `whole-division` at its line and column.
+
 What ProtoFlux can say but the graph gets wrong (a missing runner, an unknown node, a type mismatch, a write to something that is not a store) is left to the checker, and comes back at the TypeScript line of the statement that wrote it.
 
 ## Positions

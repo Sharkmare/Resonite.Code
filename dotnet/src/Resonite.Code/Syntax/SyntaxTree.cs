@@ -109,7 +109,10 @@ public sealed record MemberExpression(Expression Target, string Member, SourcePo
 
 public sealed record UnaryExpression(string Operator, Expression Operand, SourcePosition Position) : Expression(Position);
 
-public sealed record BinaryExpression(string Operator, Expression Left, Expression Right, SourcePosition Position) : Expression(Position);
+public sealed record BinaryExpression(string Operator, Expression Left, Expression Right, SourcePosition Position) : Expression(Position)
+{
+    public SourcePosition OperatorPosition { get; init; }
+}
 
 public sealed record ConditionalExpression(Expression Condition, Expression WhenTrue, Expression WhenFalse, SourcePosition Position) : Expression(Position);
 

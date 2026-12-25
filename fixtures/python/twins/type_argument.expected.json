@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "code": "type-argument",
+      "line": 4
+    },
+    {
+      "code": "type-argument",
+      "line": 5
+    },
+    {
+      "code": "type-argument",
+      "line": 10
+    },
+    {
+      "code": "type-argument",
+      "line": 11
+    }
+  ]
+}

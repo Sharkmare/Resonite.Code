@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "dynamic-property",
+      "line": 4,
+      "column": 17
+    },
+    {
+      "code": "dynamic-property",
+      "line": 5,
+      "column": 17
+    }
+  ]
+}

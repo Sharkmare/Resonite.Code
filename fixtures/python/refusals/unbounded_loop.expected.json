@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "unbounded-loop",
+      "line": 3,
+      "column": 9
+    },
+    {
+      "code": "unbounded-loop",
+      "line": 5,
+      "column": 9
+    }
+  ]
+}

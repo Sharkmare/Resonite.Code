@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
+using Resonite.Code.Python;
 using Resonite.Code.Syntax;
 using Resonite.Code.TypeScript;
 
@@ -61,7 +62,9 @@ public static partial class Program
             }
         }
 
-        var result = TypeScriptCheck.Check(ReadSource(file), catalog, library);
+        var result = Path.GetExtension(file).Equals(".py", StringComparison.OrdinalIgnoreCase)
+            ? PythonCheck.Check(ReadSource(file), catalog, library)
+            : TypeScriptCheck.Check(ReadSource(file), catalog, library);
         outPath ??= Path.ChangeExtension(file, ".rcode");
         if (result.Transpiled.Succeeded)
             File.WriteAllText(outPath, result.Transpiled.Rcode, new System.Text.UTF8Encoding(false));

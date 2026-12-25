@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "unknown-receiver",
+      "line": 2,
+      "column": 1
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "exception",
+      "line": 3,
+      "column": 9
+    },
+    {
+      "code": "exception",
+      "line": 7,
+      "column": 9
+    }
+  ]
+}

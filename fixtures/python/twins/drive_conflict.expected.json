@@ -1,0 +1,8 @@
+{
+  "findings": [
+    {
+      "code": "drive-conflict",
+      "line": 6
+    }
+  ]
+}

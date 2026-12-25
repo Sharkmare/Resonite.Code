@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "code": "reference-type",
+      "line": 5
+    },
+    {
+      "code": "reference-type",
+      "line": 5
+    },
+    {
+      "code": "reference-type",
+      "line": 6
+    },
+    {
+      "code": "reference-type",
+      "line": 7
+    }
+  ]
+}

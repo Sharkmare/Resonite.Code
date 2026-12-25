@@ -1,0 +1,22 @@
+{
+  "findings": [
+    {
+      "code": "boolean-operands",
+      "line": 9,
+      "column": 18,
+      "severity": "error"
+    },
+    {
+      "code": "boolean-operands",
+      "line": 10,
+      "column": 20,
+      "severity": "error"
+    },
+    {
+      "code": "boolean-operands",
+      "line": 11,
+      "column": 15,
+      "severity": "error"
+    }
+  ]
+}

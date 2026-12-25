@@ -1,0 +1,9 @@
+{
+  "findings": [
+    {
+      "code": "syntax",
+      "line": 4,
+      "column": 4
+    }
+  ]
+}

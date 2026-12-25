@@ -1,0 +1,16 @@
+{
+  "findings": [
+    {
+      "code": "whole-division",
+      "line": 6
+    },
+    {
+      "code": "whole-division",
+      "line": 7
+    },
+    {
+      "code": "whole-division",
+      "line": 11
+    }
+  ]
+}

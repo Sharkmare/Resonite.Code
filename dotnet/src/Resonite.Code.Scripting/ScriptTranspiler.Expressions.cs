@@ -377,19 +377,25 @@ public static partial class ScriptTranspiler
                 return null;
             }
             var operand = Expression(unary.Operand, scope);
-            return operand is null ? null : new Rendered(unary.Operator + Parenthesize(operand, Precedence.Unary), Precedence.Unary);
+            if (operand is null)
+                return null;
+            var mark = unary.Operator == "!" ? Writer.Mark(new OperatorUse("!", unary.Position, false, false)) : "";
+            return new Rendered(mark + unary.Operator + Parenthesize(operand, Precedence.Unary), Precedence.Unary);
         }
 
         private Rendered? Binary(ScriptBinary binary, Scope scope)
         {
             (string Text, int Precedence) level;
-            if (binary.Operator == "|" && scope.Mode == ExpressionMode.Value)
+            if (binary.Operator == "idiv")
+                level = BinaryOperators["/"];
+            else if (binary.Operator == "|" && scope.Mode == ExpressionMode.Value)
                 level = ("|", Precedence.Flags);
             else if (!BinaryOperators.TryGetValue(binary.Operator, out level))
             {
                 var hint = binary.Operator switch
                 {
                     "**" => ": raise to a power with a node",
+                    "//" => ": write idiv(a, b) for whole division",
                     "??" => ": choose with a conditional or a null check node",
                     "|" => ": joining flags is a value of a member, not a graph operator",
                     _ => "",
@@ -401,7 +407,28 @@ public static partial class ScriptTranspiler
             var right = Expression(binary.Right, scope);
             if (left is null || right is null)
                 return null;
-            return new Rendered($"{Parenthesize(left, level.Precedence)} {level.Text} {Parenthesize(right, level.Precedence + 1)}", level.Precedence);
+            return Operation(left, level, right, binary.Operator, binary.Position, binary.Left, binary.Right);
         }
+
+        private Rendered Operation(Rendered left, (string Text, int Precedence) level, Rendered right, string written, ScriptPosition position,
+            ScriptExpression leftSource, ScriptExpression rightSource)
+        {
+            var mark = written is "/" or "idiv" or "%" or "&&" or "||"
+                ? Writer.Mark(new OperatorUse(written, position, IsWholeLiteral(leftSource) && IsWholeLiteral(rightSource),
+                    Literal(leftSource) is not null && Literal(rightSource) is not null))
+                : "";
+            return new Rendered($"{Parenthesize(left, level.Precedence)} {mark}{level.Text} {Parenthesize(right, level.Precedence + 1)}", level.Precedence);
+        }
+
+        // A number written with no sign, which is never negative.
+        private static string? Literal(ScriptExpression expression) => expression switch
+        {
+            ScriptNumber number => RcodeLexical.Number(number.Text),
+            ScriptParenthesized parenthesized => Literal(parenthesized.Inner),
+            _ => null,
+        };
+
+        private static bool IsWholeLiteral(ScriptExpression expression) =>
+            Literal(expression) is { } text && (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase) || text.All(char.IsAsciiDigit));
     }
 }

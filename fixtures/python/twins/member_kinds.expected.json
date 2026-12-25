@@ -1,0 +1,56 @@
+{
+  "findings": [
+    {
+      "code": "value-shape",
+      "line": 3
+    },
+    {
+      "code": "member-kind",
+      "line": 4
+    },
+    {
+      "code": "unknown-type",
+      "line": 5
+    },
+    {
+      "code": "member-kind",
+      "line": 6
+    },
+    {
+      "code": "unknown-member",
+      "line": 7
+    },
+    {
+      "code": "member-kind",
+      "line": 11
+    },
+    {
+      "code": "value-shape",
+      "line": 12
+    },
+    {
+      "code": "value-shape",
+      "line": 13
+    },
+    {
+      "code": "unknown-member",
+      "line": 14
+    },
+    {
+      "code": "value-shape",
+      "line": 14
+    },
+    {
+      "code": "member-kind",
+      "line": 15
+    },
+    {
+      "code": "value-shape",
+      "line": 16
+    },
+    {
+      "code": "value-shape",
+      "line": 17
+    }
+  ]
+}

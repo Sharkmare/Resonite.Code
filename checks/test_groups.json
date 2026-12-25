@@ -48,7 +48,7 @@
         "fixtures/check/**",
         "fixtures/catalog/**",
         "fixtures/typescript/**",
-        "checks/tests/sabotage_typescript.py",
+        "checks/tests/sabotage_scripting.py",
         "checks/tests/typescript_mutations.json"
       ],
       "run": [
@@ -61,171 +61,335 @@
       "sabotage": [
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "hex numbers stay hex"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a quote in a string is not escaped"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "=== is written as ==="
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a left operand of equal precedence gains parentheses"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a right operand of equal precedence loses its parentheses"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "flags are refused in a value"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "element ids lose their @"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a dictionary is written as a structure"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a computed variable path is read as a member"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a function value is let through"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a body function may take parameters"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "recursion is not looked for"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "mutual recursion is missed"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a loop that writes its index counts"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "the loop index reads the For node whole"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "an id of another object is let through"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a list element is not indexed"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a nested type loses its declaring type"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "else if opens a nested block"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a compound write drops the old value"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "impulse outputs of a module go unwritten"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "T | null loses its ?"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "via drops the output blocks"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "comments are dropped"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "findings keep the Resonite Code line"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a line break no longer ends a statement"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "a statement may run on without a break"
         ],
         [
           "{python}",
-          "{root}/checks/tests/sabotage_typescript.py",
+          "{root}/checks/tests/sabotage_scripting.py",
           "--mutation",
           "slot properties are dropped"
+        ]
+      ]
+    },
+    {
+      "id": "python",
+      "watch": [
+        "dotnet/*.props",
+        "dotnet/global.json",
+        "dotnet/src/Resonite.Code/**",
+        "dotnet/src/Resonite.Code.Scripting/**",
+        "dotnet/src/Resonite.Code.Python/**",
+        "dotnet/src/Resonite.Code.TypeScript/**",
+        "dotnet/src/Resonite.Code.Cli/**",
+        "dotnet/tests/Resonite.Code.Python.Tests/**",
+        "examples/**",
+        "fixtures/catalog/**",
+        "fixtures/python/**",
+        "fixtures/typescript/**",
+        "checks/tests/sabotage_scripting.py",
+        "checks/tests/python_mutations.json"
+      ],
+      "run": [
+        [
+          "dotnet",
+          "test",
+          "{root}/dotnet/tests/Resonite.Code.Python.Tests/Resonite.Code.Python.Tests.csproj"
+        ]
+      ],
+      "sabotage": [
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "int / int passes"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "a / of unknown type passes silently"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "idiv of floats passes"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "no remainder warning"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "a signed operand counts as a constant that is not negative"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "and on ints passes"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "not on an int passes"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "a meaning error still writes the text"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "a compound / is not reviewed"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "a second = in a when block declares again"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "a range with a start is taken"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "else on a for is dropped"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "a chained comparison is read left to right"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "while is read as an expression"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "an operator is placed at its left operand"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "comments are lost"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/python_mutations.json",
+          "--mutation",
+          "a dictionary loses its values"
         ]
       ]
     },

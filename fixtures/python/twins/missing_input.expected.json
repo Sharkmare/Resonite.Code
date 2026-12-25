@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "code": "missing-input",
+      "line": 6
+    },
+    {
+      "code": "unknown-port",
+      "line": 7
+    }
+  ]
+}

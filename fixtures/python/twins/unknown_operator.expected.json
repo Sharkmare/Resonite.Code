@@ -1,0 +1,12 @@
+{
+  "findings": [
+    {
+      "code": "unknown-operator",
+      "line": 7
+    },
+    {
+      "code": "unknown-operator",
+      "line": 8
+    }
+  ]
+}

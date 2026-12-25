@@ -29,6 +29,22 @@ public static class ScriptCheck
         var findings = check.Findings
             .Select(finding => new ScriptFinding(finding.Code, finding.Severity, transpiled.SourceOf(finding.Position.Line), finding.Message, true))
             .ToList();
+
+        var types = new Dictionary<SourcePosition, string>();
+        foreach (var (expression, resolved) in check.Operators!)
+        {
+            if (resolved.ResultType is { } type)
+                types[expression is BinaryExpression binary ? binary.OperatorPosition : expression.Position] = type;
+        }
+
+        var reviewed = transpiled.Operators
+            .Select(use => language.Review(use, types.GetValueOrDefault(use.Written) ?? (use.WholeLiterals ? "int" : null)))
+            .OfType<ScriptFinding>()
+            .Distinct()
+            .ToList();
+        if (reviewed.Any(finding => finding.Severity == Severity.Error))
+            transpiled = transpiled with { Rcode = null };
+        findings = findings.Concat(reviewed).OrderBy(finding => finding.Position.Line).ThenBy(finding => finding.Position.Column).ToList();
         return new ScriptCheckResult(transpiled, check, findings);
     }
 }

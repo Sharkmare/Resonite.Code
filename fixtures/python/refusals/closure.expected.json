@@ -1,0 +1,14 @@
+{
+  "findings": [
+    {
+      "code": "closure",
+      "line": 2,
+      "column": 5
+    },
+    {
+      "code": "closure",
+      "line": 5,
+      "column": 23
+    }
+  ]
+}
