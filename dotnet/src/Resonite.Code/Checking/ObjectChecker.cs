@@ -348,6 +348,8 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
         var single = property.Name == "Scale" && property.Value is LiteralExpression { Kind: LiteralKind.Integer or LiteralKind.Number };
         if (ValueShapes.Check(property.Value, single ? "float" : type, catalog) is { } problem)
             findings.Error(FindingCodes.SlotProperty, property.Position, $"{property.Name}: {problem}");
+        else
+            findings.Rounded(property.Value, single ? "float" : type, property.Name);
     }
 
     private ObjectComponent AddComponent(ObjectSlot slot, TypeName type, string? id, SourcePosition position)
@@ -423,6 +425,8 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
                 findings.Error(FindingCodes.MemberKind, condition.Position, $"'where' compares values, and {binding.DisplayName}.{condition.Name} is not a value field");
             else if (ValueShapes.Check(condition.Value, member.Type!, catalog) is { } problem)
                 findings.Error(FindingCodes.ValueShape, condition.Position, $"{binding.DisplayName}.{condition.Name} is a {member.Type}: {problem}");
+            else
+                findings.Rounded(condition.Value, member.Type!, $"{binding.DisplayName}.{condition.Name}");
         }
     }
 
@@ -478,7 +482,11 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
         }
 
         if (ValueShapes.Check(value, type, catalog) is not { } problem)
+        {
+            findings.Rounded(value, type, owner);
             return true;
+        }
+
         findings.Error(FindingCodes.ValueShape, value.Position, $"{owner} is a {type}: {problem}");
         return false;
     }

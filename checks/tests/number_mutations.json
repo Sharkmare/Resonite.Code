@@ -2,32 +2,32 @@
   {
     "name": "a literal past a double is infinity",
     "file": "dotnet/src/Resonite.Code/Syntax/Lexer.cs",
-    "anchor": "if (!double.IsFinite(number))",
-    "replacement": "if (double.IsNaN(number))",
+    "anchor": "return double.IsFinite(number) ? null :",
+    "replacement": "return !double.IsNaN(number) ? null :",
     "filter": "FullyQualifiedName~RefusalFixtureTests",
     "project": "Resonite.Code.TypeScript.Tests"
   },
   {
     "name": "a float takes any number",
     "file": "dotnet/src/Resonite.Code/Checking/ValueShapes.cs",
-    "anchor": "if (!float.IsFinite((float)number))",
-    "replacement": "if (double.IsNaN(number))",
+    "anchor": "when type == \"float\" && !float.IsFinite((float)number):",
+    "replacement": "when type == \"float\" && double.IsNaN(number):",
     "filter": "FullyQualifiedName~FixtureTwinTests",
     "project": "Resonite.Code.TypeScript.Tests"
   },
   {
-    "name": "an integer is rounded into a float",
+    "name": "a rounded integer is not warned about",
     "file": "dotnet/src/Resonite.Code/Checking/ValueShapes.cs",
-    "anchor": "return new BigInteger(held) == new BigInteger(whole) ? null",
-    "replacement": "return double.IsFinite(held) ? null",
+    "anchor": "return held == new BigInteger(whole) ? null",
+    "replacement": "return held.Sign == 0 || held.Sign != 0 ? null",
     "filter": "FullyQualifiedName~FixtureTwinTests",
     "project": "Resonite.Code.TypeScript.Tests"
   },
   {
     "name": "a long literal is an int",
     "file": "dotnet/src/Resonite.Code/Checking/ValueShapes.cs",
-    "anchor": ": (decimal)literal.Value! is >= long.MinValue and <= long.MaxValue ? \"long\" : \"ulong\",",
-    "replacement": ": \"int\",",
+    "anchor": ">= long.MinValue and <= long.MaxValue => \"long\",",
+    "replacement": ">= long.MinValue and <= long.MaxValue => \"int\",",
     "filter": "FullyQualifiedName~NumberTests",
     "project": "Resonite.Code.Tests"
   },
@@ -76,6 +76,14 @@
     "file": "dotnet/src/Resonite.Code/Checking/GraphChecker.Types.cs",
     "anchor": "Math.Abs(number) < (double)decimal.MaxValue)",
     "replacement": "Math.Abs(number) >= 0)",
+    "filter": "FullyQualifiedName~FixtureTwinTests",
+    "project": "Resonite.Code.TypeScript.Tests"
+  },
+  {
+    "name": "a number too small for a double is zero in silence",
+    "file": "dotnet/src/Resonite.Code/Syntax/Parser.cs",
+    "anchor": "RoundedAway = Lexer.RoundsToZero(token.Text, (double)token.Value!) ? token.Text : null,",
+    "replacement": "RoundedAway = null,",
     "filter": "FullyQualifiedName~FixtureTwinTests",
     "project": "Resonite.Code.TypeScript.Tests"
   }

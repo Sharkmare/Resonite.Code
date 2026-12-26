@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "code": "rounded-number",
+      "line": 2
+    },
+    {
+      "code": "rounded-number",
+      "line": 2
+    },
+    {
+      "code": "rounded-number",
+      "line": 2
+    },
+    {
+      "code": "rounded-number",
+      "line": 3
+    },
+    {
+      "code": "rounded-number",
+      "line": 4
+    },
+    {
+      "code": "rounded-number",
+      "line": 5
+    },
+    {
+      "code": "rounded-number",
+      "line": 8
+    },
+    {
+      "code": "rounded-number",
+      "line": 9
+    },
+    {
+      "code": "rounded-number",
+      "line": 14
+    }
+  ]
+}

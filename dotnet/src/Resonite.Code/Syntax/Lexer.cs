@@ -230,12 +230,11 @@ public static class Lexer
                 : $"the integer {literal} is larger than any integer type";
         if (!double.TryParse(literal, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
             return $"{literal} is not a number";
-        if (!double.IsFinite(number))
-            return $"{literal} is past the range of a double";
-        return number == 0 && literal.TakeWhile(character => character is not ('e' or 'E')).Any(character => character is > '0' and <= '9')
-            ? $"{literal} is too small for a double"
-            : null;
+        return double.IsFinite(number) ? null : $"{literal} is past the range of a double";
     }
+
+    public static bool RoundsToZero(string literal, double number) =>
+        number == 0 && literal.TakeWhile(character => character is not ('e' or 'E')).Any(character => character is > '0' and <= '9');
 
     private sealed class Scanner(string source)
     {

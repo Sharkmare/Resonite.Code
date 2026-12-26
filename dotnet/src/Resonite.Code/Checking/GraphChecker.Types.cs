@@ -68,7 +68,10 @@ internal sealed partial class GraphChecker
         switch (expression)
         {
             case LiteralExpression literal:
-                return ValueShapes.LiteralType(literal);
+                var inferred = ValueShapes.LiteralType(literal);
+                if (inferred is not null)
+                    findings.Rounded(literal, inferred, "this constant");
+                return inferred;
             case NameExpression name when _names.TryGetValue(name.Name, out var entry):
                 if (!_typing.Add(name.Name))
                     return null;
@@ -193,8 +196,12 @@ internal sealed partial class GraphChecker
             WarnOfDecimalCast(value);
         if (value is LiteralExpression)
         {
-            if (IsValueType(target) && ValueShapes.Check(value, target, catalog) is { } problem)
+            if (!IsValueType(target))
+                return;
+            if (ValueShapes.Check(value, target, catalog) is { } problem)
                 findings.Error(FindingCodes.ValueShape, position, $"{owner} is a {target}: {problem}");
+            else
+                findings.Rounded(value, target, owner);
             return;
         }
 
@@ -281,7 +288,10 @@ internal sealed partial class GraphChecker
             if (operand is not LiteralExpression literal)
                 return TypeOf(operand);
             if (typed is not null && typed != ElementReference && IsValueType(typed) && literal.Kind != LiteralKind.Boolean && ValueShapes.Check(literal, typed, catalog) is null)
+            {
+                findings.Rounded(literal, typed, "this constant");
                 return typed;
+            }
             return TypeOf(literal);
         }).ToList();
     }

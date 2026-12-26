@@ -88,7 +88,11 @@ public enum LiteralKind
 }
 
 // An Integer holds a decimal so every integer type's range can be checked.
-public sealed record LiteralExpression(LiteralKind Kind, object? Value, SourcePosition Position) : Expression(Position);
+public sealed record LiteralExpression(LiteralKind Kind, object? Value, SourcePosition Position) : Expression(Position)
+{
+    // The text of a number too small for a double, whose Value is zero.
+    public string? RoundedAway { get; init; }
+}
 
 public sealed record NameExpression(string Name, SourcePosition Position) : Expression(Position);
 

@@ -57,7 +57,7 @@ object "Sliding Door" as door {
 | Identifier | A letter or `_`, then letters, digits and `_`. Case matters. |
 | Name | An identifier, or a string. Slot and graph names with spaces are strings: `slot "Toggle Button"`. |
 | String | `"..."` with the escapes `\"`, `\\`, `\n`, `\r`, `\t` and `\uXXXX`. |
-| Number | `12`, `-3`, `0.5`, `1e-3`, `2.5E+2`. A number with no `.` and no exponent is an integer literal. A literal larger than any integer type, past the range of a double or too small for one is refused. |
+| Number | `12`, `-3`, `0.5`, `1e-3`, `2.5E+2`. A number with no `.` and no exponent is an integer literal. A literal larger than any integer type or past the range of a double is refused. |
 | Variable path | After `var`, `space` or `$`: letters, digits, `/`, `.`, `-` and `_`, as in `Door/IsOpen`. A path with any other character in it, a space included, is written as a string: `$"Door/Is Open"`. |
 | Keywords | `object` `slot` `graph` `module` `external` `space` `var` `in` `out` `let` `when` `if` `else` `runs` `drive` `fire` `emit` `via` `as` `where` `index` `true` `false` `null` `impulse` |
 
@@ -106,7 +106,7 @@ The type is the engine's type name without its namespace, with its type argument
 | Value | Written |
 |---|---|
 | boolean | `true`, `false` |
-| integer, float, double | a number inside the type's range. An integer literal fits a float or double that holds it exactly. `-0.0` is negative zero and `-0` is zero. Infinity and NaN have no text form. |
+| integer, float, double | a number inside the type's range. One the type holds only rounded, such as `16777217` or `1e-50` in a float, is taken with the warning `rounded-number`; `0.1` is rounded as usual and not warned about. `-0.0` is negative zero and `-0` is zero. Infinity and NaN have no text form. |
 | string, Uri | a string |
 | vector | `float2(x, y)`, `float3(x, y, z)`, `float4(x, y, z, w)`, and the same for `int`, `uint`, `long`, `ulong`, `double`, `bool`, `byte`, `short` and the other element types: `int3(1, 2, 3)`, `bool2(true, false)` |
 | quaternion | `floatQ(x, y, z, w)`, `doubleQ(...)`, or `euler(x, y, z)` in degrees for either |
@@ -383,6 +383,7 @@ The checker reads a file against a catalog (see [CATALOG.md](CATALOG.md)) and li
 | `delegate-target` | error | A delegate given a method the component does not have, one whose parameters are not the delegate's, or something other than a component. |
 | `unknown-operator` | error | An operator whose overload group has no node that takes its operands' types. |
 | `type-argument` | error, warning | A component or node given a type argument its constraint (`ValueEquals<Slot>`: `unmanaged`) or its `validWhen` (`ValueField<Slot>`) refuses: an error. An object generic given a value type its value twin takes (`ObjectEquals<int>`): a warning. Each names the twin that takes the argument as `close:`. |
+| `rounded-number` | warning | An integer a float or double cannot hold exactly, or a number that is not zero and rounds to it. |
 | `decimal-cast` | warning | A constant that is infinity, NaN or past the range of a decimal is cast to one, where the engine throws. |
 | `engine-adds` | warning | A slot will hold a component the text leaves out, because the engine adds it when it attaches another (the component's `attaches` in the catalog). For one added when missing (`Button` adds a `RectTransform`): written before the component, no finding; left out, or written after it (then a second one), a warning. For one always added (`Canvas` adds its own `BoxCollider`), and one added on a condition the engine checks then (`Mask` adds an `Image` when the slot has no graphic), a warning naming it. |
 | `ui-structure` | error | A ui block without one canvas first, a repeat with an id, or a prop that belongs to a live build. |

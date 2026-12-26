@@ -58,7 +58,15 @@
           "--mutations",
           "{root}/checks/tests/number_mutations.json",
           "--mutation",
-          "an integer is rounded into a float"
+          "a number too small for a double is zero in silence"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/number_mutations.json",
+          "--mutation",
+          "a rounded integer is not warned about"
         ],
         [
           "{python}",

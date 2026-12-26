@@ -123,4 +123,15 @@ internal sealed class FindingList
     public void Error(string code, SourcePosition position, string message) => Items.Add(new Finding(code, Severity.Error, position, message));
 
     public void Warning(string code, SourcePosition position, string message) => Items.Add(new Finding(code, Severity.Warning, position, message));
+
+    public void Rounded(Expression value, string type, string owner)
+    {
+        foreach (var (position, message) in ValueShapes.Roundings(value, type))
+        {
+            var finding = new Finding(FindingCodes.RoundedNumber, Severity.Warning, position, $"{owner}: {message}");
+            // A literal's type is asked for more than once.
+            if (!Items.Any(item => item.Code == finding.Code && item.Position == position))
+                Items.Add(finding);
+        }
+    }
 }

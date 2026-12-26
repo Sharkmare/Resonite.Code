@@ -1,0 +1,17 @@
+object Thing as thing {
+  Position = float3(16777217, 1e-50, -1e-400)
+  Scale = -9223372036854775809
+  var Thing/Tiny: double = 1e-400
+  var Thing/Odd: double = 9007199254740993
+  var Thing/Single: float = 0.1
+  graph Logic {
+    let tiny = 1e-50
+    let gone = 1e-400
+    runs HostUser()
+    when ButtonEvents().Pressed {
+      $Thing/Single := tiny
+      $Thing/Tiny := gone
+      $Thing/Single := 16777217
+    }
+  }
+}

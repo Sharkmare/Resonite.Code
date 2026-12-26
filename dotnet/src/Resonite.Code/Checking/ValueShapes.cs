@@ -143,14 +143,9 @@ public static partial class ValueShapes
     {
         switch (value)
         {
-            case LiteralExpression { Kind: LiteralKind.Integer, Value: decimal whole }:
-                var held = type == "float" ? (float)whole : (double)whole;
-                return new BigInteger(held) == new BigInteger(whole) ? null : string.Create(CultureInfo.InvariantCulture, $"a {type} cannot hold {whole} exactly");
-            case LiteralExpression { Kind: LiteralKind.Number, Value: double number } when type == "float":
-                if (!float.IsFinite((float)number))
-                    return string.Create(CultureInfo.InvariantCulture, $"{number} is past the range of a float");
-                return (float)number == 0 && number != 0 ? string.Create(CultureInfo.InvariantCulture, $"{number} is too small for a float") : null;
-            case LiteralExpression { Kind: LiteralKind.Number }:
+            case LiteralExpression { Kind: LiteralKind.Number, Value: double number } when type == "float" && !float.IsFinite((float)number):
+                return string.Create(CultureInfo.InvariantCulture, $"{number} is past the range of a float");
+            case LiteralExpression { Kind: LiteralKind.Integer or LiteralKind.Number }:
                 return null;
             default:
                 return $"a {type} is written as a number";
@@ -161,11 +156,48 @@ public static partial class ValueShapes
     {
         LiteralKind.Boolean => "bool",
         LiteralKind.String => "string",
-        LiteralKind.Integer => (decimal)literal.Value! is >= int.MinValue and <= int.MaxValue ? "int"
-            : (decimal)literal.Value! is >= long.MinValue and <= long.MaxValue ? "long" : "ulong",
+        LiteralKind.Integer => (decimal)literal.Value! switch
+        {
+            >= int.MinValue and <= int.MaxValue => "int",
+            >= long.MinValue and <= long.MaxValue => "long",
+            > 0 => "ulong",
+            _ => "double",
+        },
         LiteralKind.Number => CheckReal(literal, "float") is null ? "float" : "double",
         _ => null,
     };
+
+    // Each literal of a value that a float or double holds only rounded.
+    public static IEnumerable<(SourcePosition Position, string Message)> Roundings(Expression value, string typeName)
+    {
+        var type = typeName.TrimEnd('?');
+        if (value is CallExpression call)
+        {
+            var vector = VectorName().Match(type);
+            var element = vector.Success ? vector.Groups[1].Value : type == "doubleQ" ? "double" : "float";
+            return call.Arguments.SelectMany(argument => argument.Value is LiteralExpression ? Roundings(argument.Value, element) : []);
+        }
+
+        return value is LiteralExpression literal && type is "float" or "double" && Rounding(literal, type) is { } message
+            ? [(literal.Position, message)]
+            : [];
+    }
+
+    private static string? Rounding(LiteralExpression literal, string type)
+    {
+        if (literal.RoundedAway is { } tiny)
+            return $"a {type} holds {tiny} as 0";
+        switch (literal.Value)
+        {
+            case decimal whole:
+                var held = new BigInteger(type == "float" ? (float)whole : (double)whole);
+                return held == new BigInteger(whole) ? null : string.Create(CultureInfo.InvariantCulture, $"a {type} holds {whole} as {held}");
+            case double number when type == "float" && number != 0 && (float)number == 0:
+                return string.Create(CultureInfo.InvariantCulture, $"a float holds {number} as 0");
+            default:
+                return null;
+        }
+    }
 
     private static string? CheckConstructor(Expression value, string name, int count, string element, Catalog catalog, string? expected = null)
     {

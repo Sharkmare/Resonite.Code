@@ -483,11 +483,9 @@ public sealed partial class Parser
         // A minus written on a number is part of the constant, not a negate node.
         if (token.Text == "-" && operand is LiteralExpression { Kind: LiteralKind.Integer or LiteralKind.Number } literal)
         {
-            if (literal.Value is decimal below && below > -(decimal)long.MinValue)
-                throw new SyntaxException(token.Position, $"-{below.ToString(System.Globalization.CultureInfo.InvariantCulture)} is below every integer type");
             // -0.0 is negative zero, -0 is not.
             object negated = literal.Value is decimal whole ? whole == 0 ? 0m : -whole : -(double)literal.Value!;
-            return literal with { Value = negated, Position = token.Position };
+            return literal with { Value = negated, Position = token.Position, RoundedAway = literal.RoundedAway is { } tiny ? "-" + tiny : null };
         }
 
         return new UnaryExpression(token.Text, operand, token.Position);
@@ -516,7 +514,10 @@ public sealed partial class Parser
                 return new LiteralExpression(LiteralKind.Integer, token.Value, token.Position);
             case TokenKind.Number:
                 Advance();
-                return new LiteralExpression(LiteralKind.Number, token.Value, token.Position);
+                return new LiteralExpression(LiteralKind.Number, token.Value, token.Position)
+                {
+                    RoundedAway = Lexer.RoundsToZero(token.Text, (double)token.Value!) ? token.Text : null,
+                };
             case TokenKind.String:
                 Advance();
                 return new LiteralExpression(LiteralKind.String, token.Value, token.Position);

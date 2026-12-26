@@ -150,7 +150,7 @@ The transpiler refuses, by name and at the line and column it stands, what Proto
 | `closure` | a function value anywhere but the body of `graph`, `when` or an output block; a body that takes parameters; a function declared inside a graph; a method in an object literal; a function type |
 | `exception` | `throw`, `try` |
 | `dynamic-property` | a property or variable path computed at run time: `$[path]` with a key that is not a string, `x[key]`, `{ [key]: v }` |
-| `number` | a literal with digits its prefix does not allow (`0b2`), larger than any integer type, past the range of a double or too small for one |
+| `number` | a literal with digits its prefix does not allow (`0b2`), larger than any integer type or past the range of a double |
 | `reserved-name` | an id, node, input or output named with a Resonite Code keyword (`in`, `out`, `index`, `where`, ...) |
 | `unknown-receiver` | `x.add(...)` and the like where `x` is not an object or slot declared above |
 | `foreign-reference` | an id of another object used in an object's members or graphs, or any object's id in a top-level graph or module: `.rcode` ids reach only inside their own object |
