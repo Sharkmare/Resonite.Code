@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Net.WebSockets;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
@@ -10,7 +11,7 @@ namespace Resonite.Code.Tests;
 /// <summary>Answers as ResoniteLinkService does, so it proves the wire format, not that the engine accepts it.</summary>
 internal sealed class FakeLinkHost : IDisposable
 {
-    private readonly HttpListener _listener = new();
+    private readonly TcpListener[] _listeners;
     private readonly Catalog _catalog;
     private readonly Dictionary<string, JsonObject> _slots = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (JsonObject Component, string SlotId)> _components = new(StringComparer.Ordinal);
@@ -21,11 +22,11 @@ internal sealed class FakeLinkHost : IDisposable
     public FakeLinkHost(Catalog catalog)
     {
         _catalog = catalog;
-        Port = FreePort();
-        _listener.Prefixes.Add($"http://localhost:{Port}/");
-        _listener.Start();
+        _listeners = Listen();
+        Port = ((IPEndPoint)_listeners[0].LocalEndpoint).Port;
         _slots["Root"] = new JsonObject { ["id"] = "Root", ["name"] = Field("string", "Root"), ["children"] = new JsonArray() };
-        _ = Task.Run(Serve);
+        foreach (var listener in _listeners)
+            _ = Task.Run(() => Serve(listener));
     }
 
     public int Port { get; }
@@ -48,37 +49,68 @@ internal sealed class FakeLinkHost : IDisposable
     public void Dispose()
     {
         _stop.Cancel();
-        _listener.Close();
+        foreach (var listener in _listeners)
+            listener.Stop();
     }
 
-    private static int FreePort()
+    // http.sys would listen on every address.
+    private static TcpListener[] Listen()
     {
-        var probe = new TcpListener(IPAddress.Loopback, 0);
-        probe.Start();
-        var port = ((IPEndPoint)probe.LocalEndpoint).Port;
-        probe.Stop();
-        return port;
+        while (true)
+        {
+            var first = new TcpListener(IPAddress.Loopback, 0);
+            first.Start();
+            var second = new TcpListener(IPAddress.IPv6Loopback, ((IPEndPoint)first.LocalEndpoint).Port);
+            try
+            {
+                second.Start();
+                return [first, second];
+            }
+            catch (SocketException)
+            {
+                first.Stop();
+            }
+        }
     }
 
     private static JsonObject Field(string type, string value) => new() { ["$type"] = type, ["value"] = value };
 
-    private async Task Serve()
+    private async Task Serve(TcpListener listener)
     {
         while (!_stop.IsCancellationRequested)
         {
-            HttpListenerContext context;
+            TcpClient client;
             try
             {
-                context = await _listener.GetContextAsync();
+                client = await listener.AcceptTcpClientAsync(_stop.Token);
             }
-            catch (Exception exception) when (exception is HttpListenerException or ObjectDisposedException)
+            catch (Exception exception) when (exception is OperationCanceledException or SocketException or ObjectDisposedException)
             {
                 return;
             }
 
-            var socket = (await context.AcceptWebSocketAsync(null)).WebSocket;
-            _ = Task.Run(() => Talk(socket));
+            _ = Task.Run(async () =>
+            {
+                using (client)
+                    await Talk(await Upgrade(client.GetStream()));
+            });
         }
+    }
+
+    private async Task<WebSocket> Upgrade(NetworkStream stream)
+    {
+        var request = new StringBuilder();
+        var next = new byte[1];
+        while (!request.ToString().EndsWith("\r\n\r\n", StringComparison.Ordinal))
+        {
+            await stream.ReadExactlyAsync(next, _stop.Token);
+            request.Append((char)next[0]);
+        }
+
+        var key = request.ToString().Split("\r\n").Single(line => line.StartsWith("Sec-WebSocket-Key:", StringComparison.OrdinalIgnoreCase)).Split(':')[1].Trim();
+        var accept = Convert.ToBase64String(SHA1.HashData(Encoding.ASCII.GetBytes(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")));
+        await stream.WriteAsync(Encoding.ASCII.GetBytes($"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n"), _stop.Token);
+        return WebSocket.CreateFromStream(stream, new WebSocketCreationOptions { IsServer = true });
     }
 
     private async Task Talk(WebSocket socket)

@@ -37,7 +37,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     {
         var (name, id) = UniqueSession("Link Test World");
         using var announcer = new Announcer(name, id, 43210);
-        var sessions = await SessionFinder.Listen(TimeSpan.FromSeconds(5), name, TimeSpan.FromMilliseconds(200), CancellationToken.None);
+        var sessions = await SessionFinder.Listen(TimeSpan.FromSeconds(5), name, TimeSpan.FromMilliseconds(200), CancellationToken.None, IPAddress.Loopback);
         var heard = Assert.Single(sessions, session => session.Name == name);
         Assert.Equal(43210, heard.Port);
         Assert.Equal(id, heard.Id);
@@ -48,11 +48,11 @@ public sealed class LinkTests(ITestOutputHelper output)
     {
         var (name, id) = UniqueSession("Closing World");
         using (new Announcer(name, id, 43211))
-            Assert.Contains(await SessionFinder.Listen(TimeSpan.FromSeconds(5), name, TimeSpan.FromMilliseconds(200), CancellationToken.None), session => session.Id == id);
+            Assert.Contains(await SessionFinder.Listen(TimeSpan.FromSeconds(5), name, TimeSpan.FromMilliseconds(200), CancellationToken.None, IPAddress.Loopback), session => session.Id == id);
 
         // linkPort < 0 is the engine's "this session closed" (LinkSessionListener.Decode).
         using var closing = new Announcer(name, id, -1);
-        var sessions = await SessionFinder.Listen(TimeSpan.FromSeconds(1), name, TimeSpan.FromMilliseconds(200), CancellationToken.None);
+        var sessions = await SessionFinder.Listen(TimeSpan.FromSeconds(1), name, TimeSpan.FromMilliseconds(200), CancellationToken.None, IPAddress.Loopback);
         Assert.DoesNotContain(sessions, session => session.Id == id);
     }
 
@@ -335,7 +335,7 @@ public sealed class LinkTests(ITestOutputHelper output)
             var datagram = Encoding.UTF8.GetBytes(new JsonObject { ["sessionName"] = name, ["sessionID"] = id, ["linkPort"] = port }.ToJsonString());
             _loop = Task.Run(async () =>
             {
-                using var sender = new UdpClient();
+                using var sender = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
                 while (!_stop.IsCancellationRequested)
                 {
                     await sender.SendAsync(datagram, new IPEndPoint(IPAddress.Loopback, SessionFinder.AnnouncePort));

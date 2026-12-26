@@ -20,11 +20,11 @@ public static class SessionFinder
     private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(100);
 
     // Returns before `wait` once a session matching `name` is heard and `settle` passes with no new one.
-    public static async Task<IReadOnlyList<FoundSession>> Listen(TimeSpan wait, string? name, TimeSpan settle, CancellationToken cancellation)
+    public static async Task<IReadOnlyList<FoundSession>> Listen(TimeSpan wait, string? name, TimeSpan settle, CancellationToken cancellation, IPAddress? address = null)
     {
         using var listener = new UdpClient();
         listener.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-        listener.Client.Bind(new IPEndPoint(IPAddress.Any, AnnouncePort));
+        listener.Client.Bind(new IPEndPoint(address ?? IPAddress.Any, AnnouncePort));
         var deadline = DateTime.UtcNow + wait;
         var heard = new Dictionary<string, FoundSession>(StringComparer.Ordinal);
         DateTime? settledAt = null;

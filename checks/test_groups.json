@@ -26,10 +26,14 @@
         "spec/**",
         "editors/grammar/**",
         "checks/tests/sabotage_scripting.py",
-        "checks/tests/number_mutations.json"
+        "checks/tests/number_mutations.json",
+        "checks/loopback_only.py"
       ],
       "run": [
         [
+          "{python}",
+          "{root}/checks/loopback_only.py",
+          "--",
           "dotnet",
           "test",
           "{root}/dotnet/tests/Resonite.Code.Tests/Resonite.Code.Tests.csproj"
