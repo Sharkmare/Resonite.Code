@@ -41,6 +41,40 @@ public sealed class GraphReadTests(ITestOutputHelper output)
         Path.Combine(RepositoryPaths.Root, "fixtures", "link", "graph_round_trip.rcode"),
     };
 
+    [Fact]
+    public async Task AGraphWithLetsOfNodesSavesItsOwnReadBack()
+    {
+        const string Source = """
+            object Lamp {
+              BoxMesh as shape { Size = float3(1, 1, 1) }
+              SkinnedMeshRenderer as skin { Mesh = @shape; BlendShapeWeights = [0, 0] }
+              BoxCollider { Size = float3(1, 1, 1) }
+              TouchButton as press
+              graph Glow {
+                runs GetActiveUserSelf()
+                let level = ValueInput<float>(Value = 2)
+                let sum = ValueAdd<float>(A = level, B = 1)
+                let on = ValueInput<bool>(Value = false)
+                drive @skin.BlendShapeWeights[0] = sum
+                drive @skin.BlendShapeWeights[1] = ValueAdd<float>(A = sum, B = level)
+                when FireOnTrue(Condition = on).OnChanged {
+                  if on {
+                    $(Lamp/Count: int) := 1
+                  }
+                }
+              }
+            }
+            """;
+        var (read, catalog, _) = await PushAndRead(Source);
+        output.WriteLine(read.Text);
+        var live = Assert.Single(read.Graphs);
+        Assert.Empty(live.Problems);
+        Assert.Contains("let ", read.Text);
+
+        Assert.Empty(Compare(Source, catalog, live.Shape));
+        Assert.Empty(Compare(read.Text, catalog, live.Shape));
+    }
+
     private static IReadOnlyList<string> Compare(string text, Catalog catalog, GraphShape live)
     {
         var result = Checker.Check(text, catalog);

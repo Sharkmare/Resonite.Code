@@ -191,7 +191,7 @@ A graph is a set of ProtoFlux nodes. A graph block inside a slot is placed on th
 
 | Written | Node |
 |---|---|
-| `Type(Port = value, ...)` | A node of that type with those inputs wired. `Type<T>(...)` for a generic node. |
+| `Type(Port = value, ...)` | A node of that type with those inputs wired. `Type<T>(...)` for a generic node. A member of the node itself, such as `Value` of `ValueInput<T>`, is set the same way, with a constant or `@id`. |
 | `name`, `name.Output` | A named node, or one of its outputs. |
 | `Module(input = value, ...)`, `.output` | A use of a [module](#modules). |
 | literal | A constant input node of the type of the port that reads it. |

@@ -430,7 +430,10 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
         if (argumentsKnown && argumentTexts.Count > 0)
             TypeArguments.Check(typeName.Name, argumentTexts, TypeArguments.Of(node),
                 (name, count) => catalog.FindNode(name, count) is { } twin ? TypeArguments.Of(twin) : null, catalog, typeName.Position, findings);
-        var ports = node.Inputs.Concat(node.References).ToDictionary(pair => pair.Key, pair => TypeText.Substitute(pair.Value, node.TypeParameters, argumentTexts));
+        var members = node.Members.Where(member => !member.Key.StartsWith('_'))
+            .Select(member => KeyValuePair.Create(member.Key, member.Value.Type ?? member.Value.Target ?? ""));
+        var ports = node.Inputs.Concat(node.References).Concat(members)
+            .ToDictionary(pair => pair.Key, pair => TypeText.Substitute(pair.Value, node.TypeParameters, argumentTexts));
         foreach (var argument in call.Arguments)
         {
             if (argument.Name is null)
@@ -455,13 +458,33 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
             }
 
             CheckExpression(argument.Value);
+            var owner = $"{TypeText.Format(typeName)}.{argument.Name}";
             if (node.Inputs.ContainsKey(argument.Name))
-                CheckAssignable(argument.Value, portType, argument.Position, $"{TypeText.Format(typeName)}.{argument.Name}");
+                CheckAssignable(argument.Value, portType, argument.Position, owner);
+            else if (node.Members.ContainsKey(argument.Name))
+                CheckMemberValue(argument.Value, portType, argument.Position, owner);
         }
 
         if (node.Fires is { } fires && call.Arguments.All(argument => argument.Name != fires.Port))
             _unboundRunners.Add((call, node));
         return new Callable(node, null);
+    }
+
+    // A node's own member is saved with the node, so nothing can be wired into it.
+    private void CheckMemberValue(Expression value, string type, SourcePosition position, string owner)
+    {
+        switch (value)
+        {
+            case LiteralExpression { Kind: LiteralKind.Null }:
+                return;
+            case LiteralExpression or ReferenceExpression or UnaryExpression { Operator: "-", Operand: LiteralExpression }:
+            case CallExpression call when catalog.FindNode(call.Type.Name, call.Type.Arguments.Count) is null:
+                CheckAssignable(value, type, position, owner);
+                return;
+            default:
+                findings.Error(FindingCodes.ValueShape, position, $"{owner} is a member of the node: it takes a constant or @id");
+                return;
+        }
     }
 
     private void CheckModuleUse(CallExpression call, ModuleDeclaration module)

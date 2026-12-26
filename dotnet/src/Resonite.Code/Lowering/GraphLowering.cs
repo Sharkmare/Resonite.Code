@@ -46,6 +46,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
     private readonly Dictionary<string, Source> _letSources = new(StringComparer.Ordinal);
     private readonly Dictionary<string, PendingNode> _namedSteps = new(StringComparer.Ordinal);
     private readonly Dictionary<string, InputItem> _inputs = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _takenNames = new(StringComparer.Ordinal);
     private Expression? _runner;
     private int _counter;
 
@@ -68,6 +69,9 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
                     throw new LoweringException(item.Position, "a module's impulse inputs and outputs are not lowered yet");
             }
         }
+
+        _takenNames.UnionWith(_lets.Keys);
+        _takenNames.UnionWith(items.OfType<WhenItem>().SelectMany(whenItem => StepNames(whenItem.Steps)));
 
         foreach (var item in items)
             CollectNamedSteps(item);
@@ -98,6 +102,13 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
 
         return _graph;
     }
+
+    private static IEnumerable<string> StepNames(IReadOnlyList<Step> steps) => steps.SelectMany(step => step switch
+    {
+        NodeStep node => node.Outputs.SelectMany(block => StepNames(block.Steps)).Concat(node.Name is { } name ? [name] : []),
+        IfStep branch => StepNames(branch.Then).Concat(branch.Else is null ? [] : StepNames(branch.Else)),
+        _ => [],
+    });
 
     private void CollectNamedSteps(GraphItem item)
     {
@@ -146,9 +157,18 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
 
     private PendingNode Add(CatalogNode node, IReadOnlyList<string> arguments, string? name = null)
     {
-        var pending = new PendingNode(name ?? $"n{++_counter}", node, arguments, name);
+        var pending = new PendingNode(name ?? NextId(), node, arguments, name);
         _pending.Add(pending);
         return pending;
+    }
+
+    private string NextId()
+    {
+        string id;
+        do
+            id = $"n{++_counter}";
+        while (_takenNames.Contains(id));
+        return id;
     }
 
     private string Bind(PendingNode pending, string type) => TypeText.Substitute(type, pending.Node.TypeParameters, pending.Arguments);
@@ -230,9 +250,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
             case LiteralExpression literal:
                 return Constant(literal, expected ?? LiteralType(literal));
             case CallExpression call when catalog.FindNode(call.Type.Name, call.Type.Arguments.Count) is null && IsConstructor(call):
-                if (call.Arguments.Any(argument => !IsConstant(argument.Value)))
-                    throw new LoweringException(call.Position, $"{TypeText.Format(call.Type)}(...) built from values that are not constants is not lowered yet: use the Pack node");
-                return Constant(call, call.Type.Name == "euler" ? "floatQ" : call.Type.Name);
+                return ConstructorConstant(call);
             case CallExpression call:
                 return Whole(NewNode(call, null), call.Position);
             case NameExpression name:
@@ -284,39 +302,26 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
     {
         if (_letSources.TryGetValue(name, out var known))
             return known;
-        var let = _lets[name];
-        var source = let.Value is CallExpression call && catalog.FindNode(call.Type.Name, call.Type.Arguments.Count) is { } node && node.Outputs.Count != 1
-            ? new Source(NewNode(call, name).Id, null, "")
-            : Value(let.Value, null);
-        if (let.Value is CallExpression && Pending(source.NodeId) is { Name: null } unnamed)
-            Rename(unnamed, name);
-        return _letSources[name] = _letSources.TryGetValue(name, out var renamed) ? renamed : source with { NodeId = Pending(source.NodeId).Id };
+        var value = _lets[name].Value;
+        if (value is not CallExpression call)
+            return _letSources[name] = Value(value, null);
+        if (catalog.FindNode(call.Type.Name, call.Type.Arguments.Count) is null && IsConstructor(call))
+            return _letSources[name] = ConstructorConstant(call, name);
+        var pending = NewNode(call, name);
+        return _letSources[name] = pending.Node.Outputs.Count == 1 ? Whole(pending, call.Position) : new Source(pending.Id, null, "");
     }
 
-    private void Rename(PendingNode unnamed, string name)
+    private Source ConstructorConstant(CallExpression call, string? name = null)
     {
-        var index = _pending.IndexOf(unnamed);
-        var named = unnamed with { Id = name, Name = name };
-        foreach (var (key, member) in unnamed.Members)
-            named.Members[key] = member;
-        named.DriveTarget = unnamed.DriveTarget;
-        named.DrivesCompanion = unnamed.DrivesCompanion;
-        _pending[index] = named;
-        for (var wire = 0; wire < _graph.Reads.Count; wire++)
-        {
-            var read = _graph.Reads[wire];
-            if (read.Source == unnamed.Id || read.Target == unnamed.Id)
-                _graph.Reads[wire] = read with { Source = read.Source == unnamed.Id ? name : read.Source, Target = read.Target == unnamed.Id ? name : read.Target };
-        }
-
-        foreach (var other in _pending.Where(other => other.DrivesCompanion?.NodeId == unnamed.Id))
-            other.DrivesCompanion = new CompanionTarget(name, other.DrivesCompanion!.Port);
+        if (call.Arguments.Any(argument => !IsConstant(argument.Value)))
+            throw new LoweringException(call.Position, $"{TypeText.Format(call.Type)}(...) built from values that are not constants is not lowered yet: use the Pack node");
+        return Constant(call, call.Type.Name == "euler" ? "floatQ" : call.Type.Name, name);
     }
 
-    private Source Constant(Expression value, string type)
+    private Source Constant(Expression value, string type, string? name = null)
     {
         var family = IsUnmanaged(type) ? "ValueInput" : "ValueObjectInput";
-        var pending = Add(Node(family, 1, value.Position), [type]);
+        var pending = Add(Node(family, 1, value.Position), [type], name);
         pending.Members["Value"] = new LiteralNodeValue(value, type);
         return new Source(pending.Id, null, type);
     }

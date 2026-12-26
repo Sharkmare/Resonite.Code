@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
+using Resonite.Code.Lowering;
 using Resonite.Code.Scripting;
 using TypeScript = Resonite.Code.TypeScript;
 
@@ -108,6 +109,46 @@ public sealed class RefusalTests
             .SelectMany(path => Paths.Expected(path)).Select(finding => finding["code"]!.GetValue<string>()).ToHashSet();
         Assert.DoesNotContain(RefusalCodes.All, code => !covered.Contains(code));
     }
+}
+
+public sealed class SharedNodeTests
+{
+    private const string Python = """
+        lamp = object("Lamp")
+        shade = lamp.slot("Shade")
+        with lamp.graph("Glow"):
+            total = ValueAdd[float3](A=float3(1, 0, 0), B=float3(0, 1, 0))
+            drive(lamp.Position, total)
+            drive(shade.Position, ValueAdd[float3](A=total, B=total))
+        """;
+
+    private const string TypeScriptSource = """
+        const lamp = object("Lamp");
+        const shade = lamp.slot("Shade");
+        lamp.graph("Glow", () => {
+          let total = ValueAdd<float3>({ A: float3(1, 0, 0), B: float3(0, 1, 0) });
+          drive(lamp.Position, total);
+          drive(shade.Position, ValueAdd<float3>({ A: total, B: total }));
+        });
+        """;
+
+    private static void AssertOneNodeFeedsBoth(string? rcode)
+    {
+        Assert.NotNull(rcode);
+        var result = Checker.Check(rcode, Paths.Catalog);
+        Assert.False(result.HasErrors, string.Join("\n", result.Findings) + "\n" + rcode);
+        var owner = Assert.Single(result.Objects);
+        var graph = GraphLowering.Lower(owner.Root.Graphs.Single(), result, Paths.Catalog, owner);
+        Assert.Equal(2, graph.Nodes.Count(node => node.Type == "ValueAdd<float3>"));
+        Assert.Equal(2, graph.Reads.Count(read => read.Source == "total" && read.Target != "total" && read.TargetPort is "A" or "B"));
+        Assert.Single(graph.Reads, read => read.Source == "total" && read.TargetPort == "Value");
+    }
+
+    [Fact]
+    public void APythonNameOfANodeIsOneNode() => AssertOneNodeFeedsBoth(PythonCheck.Check(Python, Paths.Catalog).Transpiled.Rcode);
+
+    [Fact]
+    public void ATypeScriptNameOfANodeIsOneNode() => AssertOneNodeFeedsBoth(TypeScript.TypeScriptCheck.Check(TypeScriptSource, Paths.Catalog).Transpiled.Rcode);
 }
 
 public sealed class MeaningTests

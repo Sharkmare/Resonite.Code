@@ -31,6 +31,89 @@ public sealed class LoweringTests
         return graph.Nodes.Single(node => node.Id == wire.Source);
     }
 
+    private static FluxGraph LowerDrives(string body) => LowerFirstGraph($$"""
+        object Lamp {
+          BoxMesh as shape { Size = float3(1, 1, 1) }
+          SkinnedMeshRenderer as skin { Mesh = @shape; BlendShapeWeights = [0, 0] }
+          graph Glow {
+            {{body}}
+          }
+        }
+        """);
+
+    [Fact]
+    public void ALetOfANodeReadOnceIsThatNode()
+    {
+        var graph = LowerDrives("""
+            let level = ValueInput<float>()
+            drive @skin.BlendShapeWeights[0] = level
+            """);
+
+        Assert.Equal("level", Single(graph, "ValueInput<float>").Id);
+        Assert.Equal("level", Single(graph, "ValueInput<float>").Name);
+        Assert.Equal("level", Source(graph, Single(graph, "ValueFieldDrive<float>"), "Value").Id);
+    }
+
+    [Fact]
+    public void ALetOfANodeReadTwiceIsOneNodeForBothReaders()
+    {
+        var graph = LowerDrives("""
+            let sum = ValueAdd<float>(A = 1, B = 2)
+            drive @skin.BlendShapeWeights[0] = sum
+            drive @skin.BlendShapeWeights[1] = sum
+            """);
+
+        Assert.Single(graph.Nodes, node => node.Type.StartsWith("ValueAdd", StringComparison.Ordinal));
+        Assert.Equal(["sum", "sum"], graph.Reads.Where(read => read.TargetPort == "Value").Select(read => read.Source));
+        Assert.Equal(2, graph.Reads.Count(read => read.Target == "sum"));
+    }
+
+    [Fact]
+    public void ALetOfANodeFeedsAnotherNodesInput()
+    {
+        var graph = LowerDrives("""
+            let base = ValueInput<float>()
+            let double = ValueAdd<float>(A = base, B = base)
+            drive @skin.BlendShapeWeights[0] = ValueAdd<float>(A = double, B = 1)
+            """);
+
+        var outer = Source(graph, Single(graph, "ValueFieldDrive<float>"), "Value");
+        var inner = Source(graph, outer, "A");
+        Assert.Equal("double", inner.Id);
+        Assert.Equal("base", Source(graph, inner, "A").Id);
+        Assert.Equal("base", Source(graph, inner, "B").Id);
+    }
+
+    [Theory]
+    [InlineData("ValueInput<float>(Value = 1 + 2)", "value-shape")]
+    [InlineData("ValueInput<float>(Value = ValueInput<float>())", "value-shape")]
+    [InlineData("ValueInput<float>(Value = true)", "value-shape")]
+    public void AMemberOfANodeTakesAConstantOfItsType(string call, string code)
+    {
+        var result = Checker.Check($$"""
+            object Lamp {
+              graph Glow {
+                let level = {{call}}
+              }
+            }
+            """, TestCatalog);
+
+        Assert.Equal([code], result.Findings.Select(finding => finding.Code));
+    }
+
+    [Fact]
+    public void ALetNamedLikeAGeneratedIdKeepsItsOwnNode()
+    {
+        var graph = LowerDrives("""
+            let n2 = ValueAdd<float>(A = 1, B = 2)
+            drive @skin.BlendShapeWeights[0] = n2
+            """);
+
+        Assert.Equal(graph.Nodes.Count, graph.Nodes.Select(node => node.Id).Distinct().Count());
+        Assert.Equal("n2", Source(graph, Single(graph, "ValueFieldDrive<float>"), "Value").Id);
+        Assert.Equal(2, graph.Reads.Count(read => read.Target == "n2"));
+    }
+
     [Fact]
     public void AGraphDrivesAndReadsAnElementOfAListOfFields()
     {
