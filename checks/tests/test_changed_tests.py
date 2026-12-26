@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import os
 import re
 import subprocess
@@ -8,6 +9,7 @@ import unittest
 
 CHECKS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 LAUNCHER = os.path.join(CHECKS, "changed_tests.py")
+WORKFLOW = os.path.join(CHECKS, "..", ".github", "workflows", "build-and-test.yml")
 # An absolute Windows or POSIX home path, which a fresh clone on another machine would not have.
 MACHINE_PATH = re.compile(r"[A-Za-z]:[/\\]|/home/|/Users/")
 
@@ -21,6 +23,27 @@ def load_launcher():
 
 def environment_without_override():
     return {name: value for name, value in os.environ.items() if name != "CHANGED_TESTS_RUNNER"}
+
+
+def groups_neither_run_nor_excused(group_ids, workflow):
+    run = {name for line in re.findall(r"changed_tests\.py .*--only (.+)", workflow) for name in line.split()}
+    # A local-only group starts its comment line, so a word in a sentence does not excuse it.
+    comment = re.search(r"^# Local only.*\n((?:#.*\n)*)", workflow, re.MULTILINE)
+    excused = re.findall(r"^# ([\w-]+)", comment.group(1), re.MULTILINE) if comment else []
+    return [name for name in group_ids if name not in run and name not in excused]
+
+
+class WorkflowTests(unittest.TestCase):
+    def test_every_group_runs_on_github_or_is_named_local_only(self):
+        with open(os.path.join(CHECKS, "test_groups.json"), encoding="utf-8") as file:
+            group_ids = [group["id"] for group in json.load(file)["groups"]]
+        with open(WORKFLOW, encoding="utf-8") as file:
+            self.assertEqual([], groups_neither_run_nor_excused(group_ids, file.read()))
+
+    def test_a_forgotten_group_is_found(self):
+        workflow = "# Local only:\n# The dotnet tests of a live session.\n# slow needs a machine.\n" \
+                   "run: python checks/changed_tests.py --all --only fast\n"
+        self.assertEqual(["dotnet"], groups_neither_run_nor_excused(["fast", "slow", "dotnet"], workflow))
 
 
 class LauncherTests(unittest.TestCase):

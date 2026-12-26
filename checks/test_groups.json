@@ -433,7 +433,9 @@
       "watch": [
         "checks/changed_tests.py",
         "checks/test_runner.py",
-        "checks/tests/test_changed_tests.py"
+        "checks/tests/test_changed_tests.py",
+        "checks/test_groups.json",
+        ".github/workflows/build-and-test.yml"
       ],
       "run": [
         [
