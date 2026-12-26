@@ -49,6 +49,7 @@ public static class FindingCodes
     public const string DelegateTarget = "delegate-target";
     public const string TypeArgument = "type-argument";
     public const string EngineAdds = "engine-adds";
+    public const string DecimalCast = "decimal-cast";
     public const string UiStructure = "ui-structure";
     public const string UiValue = "ui-value";
     public const string UiPlacement = "ui-placement";

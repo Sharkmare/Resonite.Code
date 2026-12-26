@@ -1,0 +1,3 @@
+object Thing {
+  OrderOffset = -9223372036854775809
+}

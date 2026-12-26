@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
@@ -215,6 +216,7 @@ public sealed partial class ObjectPush
     private static (double X, double Y, double Z) SlotPosition(JsonObject slot)
     {
         var value = slot["position"]?["value"];
-        return (value?["x"]?.GetValue<double>() ?? 0, value?["y"]?.GetValue<double>() ?? 0, value?["z"]?.GetValue<double>() ?? 0);
+        double Axis(string name) => value?[name] is { } part ? part.Deserialize<double>(LinkConnection.WireOptions) : 0;
+        return (Axis("x"), Axis("y"), Axis("z"));
     }
 }

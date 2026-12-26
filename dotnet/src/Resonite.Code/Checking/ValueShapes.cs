@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Numerics;
 using System.Text.RegularExpressions;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Syntax;
@@ -61,7 +63,7 @@ public static partial class ValueShapes
         if (IntegerRanges.TryGetValue(type, out var range))
             return CheckInteger(value, type, range);
         if (type is "float" or "double")
-            return value is LiteralExpression { Kind: LiteralKind.Integer or LiteralKind.Number } ? null : $"a {type} is written as a number";
+            return CheckReal(value, type);
         if (type is "string" or "Uri")
             return value is LiteralExpression { Kind: LiteralKind.String } ? null : $"a {type} is written as a string";
 
@@ -136,6 +138,34 @@ public static partial class ValueShapes
             return $"a {type} is written as a whole number";
         return whole < range.Minimum || whole > range.Maximum ? $"{whole} is outside the range of a {type}" : null;
     }
+
+    private static string? CheckReal(Expression value, string type)
+    {
+        switch (value)
+        {
+            case LiteralExpression { Kind: LiteralKind.Integer, Value: decimal whole }:
+                var held = type == "float" ? (float)whole : (double)whole;
+                return new BigInteger(held) == new BigInteger(whole) ? null : string.Create(CultureInfo.InvariantCulture, $"a {type} cannot hold {whole} exactly");
+            case LiteralExpression { Kind: LiteralKind.Number, Value: double number } when type == "float":
+                if (!float.IsFinite((float)number))
+                    return string.Create(CultureInfo.InvariantCulture, $"{number} is past the range of a float");
+                return (float)number == 0 && number != 0 ? string.Create(CultureInfo.InvariantCulture, $"{number} is too small for a float") : null;
+            case LiteralExpression { Kind: LiteralKind.Number }:
+                return null;
+            default:
+                return $"a {type} is written as a number";
+        }
+    }
+
+    public static string? LiteralType(LiteralExpression literal) => literal.Kind switch
+    {
+        LiteralKind.Boolean => "bool",
+        LiteralKind.String => "string",
+        LiteralKind.Integer => (decimal)literal.Value! is >= int.MinValue and <= int.MaxValue ? "int"
+            : (decimal)literal.Value! is >= long.MinValue and <= long.MaxValue ? "long" : "ulong",
+        LiteralKind.Number => CheckReal(literal, "float") is null ? "float" : "double",
+        _ => null,
+    };
 
     private static string? CheckConstructor(Expression value, string name, int count, string element, Catalog catalog, string? expected = null)
     {

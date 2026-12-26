@@ -158,6 +158,7 @@ A refused file writes no Resonite Code. The codes are those of [TypeScript](TYPE
 | `closure` | `lambda`, a `def` inside a graph |
 | `exception` | `try`, `raise` |
 | `dynamic-property` | a variable path or key computed at run time |
+| `number` | a literal with digits its prefix does not allow (`0b2`), larger than any integer type, past the range of a double or too small for one |
 | `reserved-name` | an id, node, input or output named with a Resonite Code keyword (`slot`, `out`, `index`, ...) |
 | `unknown-receiver` | `x.add(...)` where `x` is not an object or slot declared above |
 | `foreign-reference` | an id of another object, or any object's id in a top-level graph or module |

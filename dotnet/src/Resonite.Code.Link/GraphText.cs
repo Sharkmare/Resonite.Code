@@ -347,7 +347,7 @@ public sealed partial class GraphText
                     break;
                 case ShapeGlobal { Field: { } field }:
                     if (!(runnerDriven && port == "SkipIfNull" && field["value"] is JsonValue flag && flag.TryGetValue<bool>(out var on) && on))
-                        arguments.Add($"{port} = {_literalText(field) ?? "null"}");
+                        AddLiteral(arguments, node.Type, port, field);
                     break;
                 case ShapeGlobal:
                     arguments.Add($"{port} = null");
@@ -356,11 +356,19 @@ public sealed partial class GraphText
                     arguments.Add($"{port} = {element.Text}");
                     break;
                 case ShapeLiteral literal:
-                    arguments.Add($"{port} = {_literalText(literal.Field) ?? "null"}");
+                    AddLiteral(arguments, node.Type, port, literal.Field);
                     break;
             }
         }
 
         return $"{node.Type.Replace(",", ", ", StringComparison.Ordinal)}({string.Join(", ", arguments)})";
+    }
+
+    private void AddLiteral(List<string> arguments, string nodeType, string port, JsonObject field)
+    {
+        if (_literalText(field) is { } text)
+            arguments.Add($"{port} = {text}");
+        else
+            _lines.Add($"// {nodeType}.{port}: not written by version 1, so it is left at its default");
     }
 }

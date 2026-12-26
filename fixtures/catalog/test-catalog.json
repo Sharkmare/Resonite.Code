@@ -2578,6 +2578,24 @@
         "VariableName"
       ]
     },
+    "Cast_double_To_decimal": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Casts.Cast_double_To_decimal",
+      "inputs": {
+        "Input": "double"
+      },
+      "outputs": {
+        "*": "decimal"
+      }
+    },
+    "Cast_float_To_decimal": {
+      "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.Casts.Cast_float_To_decimal",
+      "inputs": {
+        "Input": "float"
+      },
+      "outputs": {
+        "*": "decimal"
+      }
+    },
     "ValueInput<T>": {
       "encoded": "[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.ValueInput",
       "typeParameters": [

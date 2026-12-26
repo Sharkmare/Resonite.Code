@@ -2,8 +2,8 @@
   {
     "name": "hex numbers stay hex",
     "file": "dotnet/src/Resonite.Code.Scripting/RcodeWriter.cs",
-    "anchor": "        if (text.Length > 2 && text[0] == '0' && char.IsLetter(text[1]))",
-    "replacement": "        if (text.Length > 99 && text[0] == '0' && char.IsLetter(text[1]))",
+    "anchor": "        if (text.Length > 1 && text[0] == '0' && char.ToLowerInvariant(text[1]) is 'x' or 'b' or 'o')",
+    "replacement": "        if (text.Length > 99 && text[0] == '0' && char.ToLowerInvariant(text[1]) is 'x' or 'b' or 'o')",
     "filter": "FullyQualifiedName~LiteralsAreWritten"
   },
   {

@@ -94,18 +94,26 @@ internal static class RcodeLexical
     public static string String(string value) => RcodeText.String(value, character =>
         char.IsControl(character) || char.IsSurrogate(character) || character is '\u2028' or '\u2029' || character > '\u007E' && !char.IsLetterOrDigit(character));
 
+    public static string? NumberProblem(string text) =>
+        Number(text) is { } written ? Lexer.NumberProblem(written) : $"{text} is not a number";
+
     public static string? Number(string text)
     {
         if (text.EndsWith('n'))
             return null;
         text = text.Replace("_", "", StringComparison.Ordinal);
-        if (text.Length > 2 && text[0] == '0' && char.IsLetter(text[1]))
+        if (text.Length > 1 && text[0] == '0' && char.ToLowerInvariant(text[1]) is 'x' or 'b' or 'o')
         {
             int radix = char.ToLowerInvariant(text[1]) switch { 'x' => 16, 'b' => 2, _ => 8 };
             var value = System.Numerics.BigInteger.Zero;
             foreach (char digit in text[2..])
-                value = value * radix + Convert.ToInt32(digit.ToString(), 16);
-            return value.ToString(CultureInfo.InvariantCulture);
+            {
+                int place = char.IsAsciiHexDigit(digit) ? Convert.ToInt32(digit.ToString(), 16) : radix;
+                if (place >= radix)
+                    return null;
+                value = value * radix + place;
+            }
+            return text.Length > 2 ? value.ToString(CultureInfo.InvariantCulture) : null;
         }
         if (text.StartsWith('.'))
             text = "0" + text;

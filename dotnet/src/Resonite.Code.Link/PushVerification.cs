@@ -9,7 +9,6 @@ namespace Resonite.Code.Link;
 public static class PushVerification
 {
     /// <summary>Floats travel as 32-bit, so a value printed and parsed again may move in its last digit.</summary>
-    private const double Tolerance = 1e-5;
 
     public static IReadOnlyList<string> Differences(ObjectModel source, ObjectModel readBack, Catalog catalog)
     {
@@ -164,21 +163,20 @@ public static class PushVerification
         _ => value.ToString(),
     };
 
-    private static bool JsonEquals(JsonNode? left, JsonNode? right)
+    private static bool JsonEquals(JsonNode? left, JsonNode? right, bool whole = false)
     {
+        whole = LinkJson.IsWhole(left, whole);
         switch (left, right)
         {
             case (null, null):
                 return true;
             case (JsonObject leftObject, JsonObject rightObject):
-                return leftObject.Count == rightObject.Count && leftObject.All(pair => rightObject.ContainsKey(pair.Key) && JsonEquals(pair.Value, rightObject[pair.Key]));
+                return leftObject.Count == rightObject.Count && leftObject.All(pair => rightObject.ContainsKey(pair.Key) && JsonEquals(pair.Value, rightObject[pair.Key], whole));
             case (JsonArray leftArray, JsonArray rightArray):
-                return leftArray.Count == rightArray.Count && leftArray.Zip(rightArray).All(pair => JsonEquals(pair.First, pair.Second));
+                return leftArray.Count == rightArray.Count && leftArray.Zip(rightArray).All(pair => JsonEquals(pair.First, pair.Second, whole));
             case (JsonValue leftValue, JsonValue rightValue):
-                if (leftValue.TryGetValue<double>(out var leftNumber) && rightValue.TryGetValue<double>(out var rightNumber))
-                    return Math.Abs(leftNumber - rightNumber) <= Tolerance * Math.Max(1, Math.Abs(leftNumber));
-                if (leftValue.TryGetValue<decimal>(out var leftWhole) && rightValue.TryGetValue<decimal>(out var rightWhole))
-                    return Math.Abs((double)(leftWhole - rightWhole)) <= Tolerance * Math.Max(1, Math.Abs((double)leftWhole));
+                if (!whole && leftValue.TryGetValue<double>(out var leftNumber) && rightValue.TryGetValue<double>(out var rightNumber))
+                    return LinkJson.Close(leftNumber, rightNumber);
                 return leftValue.ToJsonString() == rightValue.ToJsonString();
             default:
                 return false;

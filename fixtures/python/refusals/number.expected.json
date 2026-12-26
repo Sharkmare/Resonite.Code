@@ -1,0 +1,34 @@
+{
+  "findings": [
+    {
+      "code": "number",
+      "line": 3,
+      "column": 14
+    },
+    {
+      "code": "number",
+      "line": 4,
+      "column": 13
+    },
+    {
+      "code": "number",
+      "line": 5,
+      "column": 18
+    },
+    {
+      "code": "number",
+      "line": 6,
+      "column": 16
+    },
+    {
+      "code": "number",
+      "line": 7,
+      "column": 17
+    },
+    {
+      "code": "number",
+      "line": 8,
+      "column": 12
+    }
+  ]
+}

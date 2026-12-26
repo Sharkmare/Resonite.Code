@@ -345,9 +345,8 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
         }
 
         // One number scales all three axes.
-        if (property.Name == "Scale" && ValueShapes.Check(property.Value, "float", catalog) is null)
-            return;
-        if (ValueShapes.Check(property.Value, type, catalog) is { } problem)
+        var single = property.Name == "Scale" && property.Value is LiteralExpression { Kind: LiteralKind.Integer or LiteralKind.Number };
+        if (ValueShapes.Check(property.Value, single ? "float" : type, catalog) is { } problem)
             findings.Error(FindingCodes.SlotProperty, property.Position, $"{property.Name}: {problem}");
     }
 

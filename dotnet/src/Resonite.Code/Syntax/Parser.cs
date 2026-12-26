@@ -483,7 +483,10 @@ public sealed partial class Parser
         // A minus written on a number is part of the constant, not a negate node.
         if (token.Text == "-" && operand is LiteralExpression { Kind: LiteralKind.Integer or LiteralKind.Number } literal)
         {
-            object negated = literal.Value is decimal whole ? -whole : -(double)literal.Value!;
+            if (literal.Value is decimal below && below > -(decimal)long.MinValue)
+                throw new SyntaxException(token.Position, $"-{below.ToString(System.Globalization.CultureInfo.InvariantCulture)} is below every integer type");
+            // -0.0 is negative zero, -0 is not.
+            object negated = literal.Value is decimal whole ? whole == 0 ? 0m : -whole : -(double)literal.Value!;
             return literal with { Value = negated, Position = token.Position };
         }
 

@@ -1,0 +1,20 @@
+{
+  "findings": [
+    {
+      "code": "decimal-cast",
+      "line": 4
+    },
+    {
+      "code": "decimal-cast",
+      "line": 5
+    },
+    {
+      "code": "decimal-cast",
+      "line": 6
+    },
+    {
+      "code": "decimal-cast",
+      "line": 7
+    }
+  ]
+}

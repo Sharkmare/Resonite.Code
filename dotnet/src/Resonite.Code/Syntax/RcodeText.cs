@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using System.Text;
 
 namespace Resonite.Code.Syntax;
@@ -34,7 +35,7 @@ public static class RcodeText
             return "-0.0";
         string shortest = value.ToString("R", CultureInfo.InvariantCulture);
         // A float reads back as a narrowed double, so the shortest text is kept only if it narrows exactly.
-        return (float)double.Parse(shortest, CultureInfo.InvariantCulture) == value ? shortest : Double(value);
+        return (float)double.Parse(shortest, CultureInfo.InvariantCulture) == value ? Real(shortest, value) : Double(value);
     }
 
     public static string? Double(double value)
@@ -42,6 +43,11 @@ public static class RcodeText
         if (!double.IsFinite(value))
             return null;
         // An integer literal reads as a decimal, which has no negative zero.
-        return value == 0 && double.IsNegative(value) ? "-0.0" : value.ToString("R", CultureInfo.InvariantCulture);
+        return value == 0 && double.IsNegative(value) ? "-0.0" : Real(value.ToString("R", CultureInfo.InvariantCulture), value);
     }
+
+    private static string Real(string shortest, double value) =>
+        BigInteger.TryParse(shortest, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var whole) && whole != new BigInteger(value)
+            ? shortest + ".0"
+            : shortest;
 }

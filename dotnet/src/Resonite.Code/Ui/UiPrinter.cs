@@ -149,6 +149,7 @@ public static class UiPrinter
         JsonArray list => "[" + string.Join(", ", list.Select(Value)) + "]",
         JsonObject block => "{ " + string.Join("; ", block.Select(entry => $"{Key(entry.Key)} = {Value(entry.Value)}")) + " }",
         JsonValue value when value.GetValueKind() == JsonValueKind.String => RcodeText.String(value.GetValue<string>()),
+        JsonValue value when value.ToJsonString() == "-0" => "-0.0",
         JsonValue value => value.GetValueKind() is JsonValueKind.True or JsonValueKind.False or JsonValueKind.Number ? value.ToJsonString() : throw new UiPrintException("a value is not a number, string or boolean"),
         _ => throw new UiPrintException("a value the ui text cannot hold"),
     };

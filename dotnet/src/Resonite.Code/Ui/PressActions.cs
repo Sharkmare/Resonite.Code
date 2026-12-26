@@ -208,7 +208,7 @@ internal static class Literals
             case "string":
                 return RcodeText.String(kind == JsonValueKind.String ? node.GetValue<string>() : node.ToJsonString());
             case "float" or "double":
-                return kind == JsonValueKind.Number ? Number(node) : throw new PressActionException($"{what}: a {type} is a number");
+                return kind == JsonValueKind.Number ? Number(node, type) : throw new PressActionException($"{what}: a {type} is a number");
             case "byte" or "sbyte" or "short" or "ushort" or "int" or "uint" or "long" or "ulong":
                 return kind == JsonValueKind.Number && Whole(node) is { } whole ? whole : throw new PressActionException($"{what}: a {type} is a whole number");
         }
@@ -217,20 +217,24 @@ internal static class Literals
             : targets.Literal(node, type) ?? throw new PressActionException($"{what}: cannot write {node.ToJsonString()} as a {type}");
     }
 
-    private static string Number(JsonNode node)
+    private static string Number(JsonNode node, string type)
     {
-        double value = node.GetValue<double>();
-        if (!double.IsFinite(value))
-            throw new PressActionException($"{node.ToJsonString()} is not a finite number");
-        string text = value.ToString("R", CultureInfo.InvariantCulture);
-        return text.Contains('E') ? value.ToString("0.###################", CultureInfo.InvariantCulture) : text;
+        if (!double.TryParse(node.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            || !double.IsFinite(value) || type == "float" && !float.IsFinite((float)value))
+            throw new PressActionException($"{node.ToJsonString()} is past the range of a {type}");
+        return Plain(RcodeText.Double(value)!, value);
     }
 
-    private static string? Whole(JsonNode node)
+    private static string Plain(string shortest, double value)
     {
-        double value = node.GetValue<double>();
-        return Math.Truncate(value) == value ? value.ToString("0", CultureInfo.InvariantCulture) : null;
+        var positional = value.ToString("0.###################", CultureInfo.InvariantCulture);
+        return shortest.Contains('E') && double.Parse(positional, CultureInfo.InvariantCulture) == value ? positional : shortest;
     }
+
+    private static string? Whole(JsonNode node) =>
+        decimal.TryParse(node.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) && decimal.Truncate(value) == value
+            ? value.ToString("0", CultureInfo.InvariantCulture)
+            : null;
 
     private static string? ColorX(JsonNode node)
     {
@@ -255,9 +259,6 @@ internal static class Literals
         return null;
     }
 
-    private static string Channel(float value)
-    {
-        string shortest = value.ToString("R", CultureInfo.InvariantCulture);
-        return shortest.Contains('E') ? ((double)value).ToString("0.###################", CultureInfo.InvariantCulture) : shortest;
-    }
+    private static string Channel(float value) =>
+        RcodeText.Float(value) is { } shortest ? Plain(shortest, value) : throw new PressActionException("a color channel is past the range of a float");
 }

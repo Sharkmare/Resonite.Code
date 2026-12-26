@@ -1,0 +1,10 @@
+object Money {
+  graph Logic {
+    let huge = 1e30
+    let infinite = Cast_float_To_decimal(Input = 1.0 / 0.0)
+    let undefined_value = Cast_double_To_decimal(Input = 0.0 / 0.0)
+    let large = Cast_double_To_decimal(Input = huge)
+    let negated = Cast_float_To_decimal(Input = -huge)
+    let fine = Cast_float_To_decimal(Input = 7.5)
+  }
+}

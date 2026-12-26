@@ -24,13 +24,97 @@
         "fixtures/**",
         "examples/**",
         "spec/**",
-        "editors/grammar/**"
+        "editors/grammar/**",
+        "checks/tests/sabotage_scripting.py",
+        "checks/tests/number_mutations.json"
       ],
       "run": [
         [
           "dotnet",
           "test",
           "{root}/dotnet/tests/Resonite.Code.Tests/Resonite.Code.Tests.csproj"
+        ]
+      ],
+      "sabotage": [
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/number_mutations.json",
+          "--mutation",
+          "a literal past a double is infinity"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/number_mutations.json",
+          "--mutation",
+          "a float takes any number"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/number_mutations.json",
+          "--mutation",
+          "an integer is rounded into a float"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/number_mutations.json",
+          "--mutation",
+          "a long literal is an int"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/number_mutations.json",
+          "--mutation",
+          "any digit passes for a radix"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/number_mutations.json",
+          "--mutation",
+          "a whole zero keeps a sign"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/number_mutations.json",
+          "--mutation",
+          "infinity is read back as a name"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/number_mutations.json",
+          "--mutation",
+          "whole numbers compare within a tolerance"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/number_mutations.json",
+          "--mutation",
+          "a press action rounds a long"
+        ],
+        [
+          "{python}",
+          "{root}/checks/tests/sabotage_scripting.py",
+          "--mutations",
+          "{root}/checks/tests/number_mutations.json",
+          "--mutation",
+          "no decimal cast warning"
         ]
       ]
     },

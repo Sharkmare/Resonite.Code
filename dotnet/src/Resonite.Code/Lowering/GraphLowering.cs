@@ -573,11 +573,6 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
 
     private static bool IsConstructor(CallExpression call) => call.Type.Arguments.Count == 0 && call.Arguments.All(argument => argument.Name is null);
 
-    private static string LiteralType(LiteralExpression literal) => literal.Kind switch
-    {
-        LiteralKind.Boolean => "bool",
-        LiteralKind.Integer => "int",
-        LiteralKind.Number => "float",
-        _ => "string",
-    };
+    private static string LiteralType(LiteralExpression literal) =>
+        ValueShapes.LiteralType(literal) ?? throw new LoweringException(literal.Position, "null has no type here");
 }

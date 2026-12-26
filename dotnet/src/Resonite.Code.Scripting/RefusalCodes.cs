@@ -22,6 +22,8 @@ public static class RefusalCodes
 
     public const string ForeignReference = "foreign-reference";
 
+    public const string Number = "number";
+
     public static readonly IReadOnlyList<string> All =
-        [Syntax, UnboundedLoop, Recursion, Closure, Exception, DynamicProperty, UnsupportedSyntax, ReservedName, UnknownReceiver, ForeignReference];
+        [Syntax, UnboundedLoop, Recursion, Closure, Exception, DynamicProperty, UnsupportedSyntax, ReservedName, UnknownReceiver, ForeignReference, Number];
 }

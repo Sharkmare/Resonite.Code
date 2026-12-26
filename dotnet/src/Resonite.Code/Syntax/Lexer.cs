@@ -215,11 +215,26 @@ public static class Lexer
         if (IsIdentifierStart(scanner.Peek()))
             throw new SyntaxException(position, $"a number runs into '{scanner.Peek()}'");
         var literal = text.ToString();
-        if (!isInteger)
-            return new Token(TokenKind.Number, literal, double.Parse(literal, NumberStyles.Float, CultureInfo.InvariantCulture), position);
-        if (decimal.TryParse(literal, NumberStyles.None, CultureInfo.InvariantCulture, out var whole) && whole <= ulong.MaxValue)
-            return new Token(TokenKind.Integer, literal, whole, position);
-        throw new SyntaxException(position, $"the integer {literal} is larger than any integer type");
+        if (NumberProblem(literal) is { } problem)
+            throw new SyntaxException(position, problem);
+        return isInteger
+            ? new Token(TokenKind.Integer, literal, decimal.Parse(literal, NumberStyles.None, CultureInfo.InvariantCulture), position)
+            : new Token(TokenKind.Number, literal, double.Parse(literal, NumberStyles.Float, CultureInfo.InvariantCulture), position);
+    }
+
+    public static string? NumberProblem(string literal)
+    {
+        if (literal.All(char.IsAsciiDigit))
+            return decimal.TryParse(literal, NumberStyles.None, CultureInfo.InvariantCulture, out var whole) && whole <= ulong.MaxValue
+                ? null
+                : $"the integer {literal} is larger than any integer type";
+        if (!double.TryParse(literal, NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+            return $"{literal} is not a number";
+        if (!double.IsFinite(number))
+            return $"{literal} is past the range of a double";
+        return number == 0 && literal.TakeWhile(character => character is not ('e' or 'E')).Any(character => character is > '0' and <= '9')
+            ? $"{literal} is too small for a double"
+            : null;
     }
 
     private sealed class Scanner(string source)

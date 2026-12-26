@@ -1,0 +1,18 @@
+object Thing as thing {
+  Position = float3(-0.0, 16777216, 3.4028235e38)
+  OrderOffset = -9223372036854775808
+  var Thing/Small: int = -2147483648
+  var Thing/Large: long = 9223372036854775807
+  var Thing/Unsigned: ulong = 18446744073709551615
+  var Thing/Zero: double = -0.0
+  var Thing/Exact: double = 9007199254740992
+  graph Logic {
+    let past_int = 5000000000
+    let past_float = 1e39
+    runs HostUser()
+    when ButtonEvents().Pressed {
+      $Thing/Large := past_int
+      $Thing/Zero := past_float
+    }
+  }
+}

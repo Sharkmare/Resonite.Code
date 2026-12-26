@@ -303,7 +303,7 @@ public sealed partial class ObjectReader
         if (bare == "bool")
             return value.GetValue<bool>() ? "true" : "false";
         if (value is JsonValue scalar && VectorElements.Contains(bare))
-            return Number(scalar);
+            return Number(scalar, bare);
         if (value is not JsonObject parts)
             return null;
         if (bare is "floatQ" or "doubleQ" || IsVector(bare))
@@ -312,8 +312,8 @@ public sealed partial class ObjectReader
             return Constructor(bare, parts, ["r", "g", "b", "a"]);
         if (bare == "colorX")
         {
-            var channels = new[] { "r", "g", "b", "a" }.Select(channel => parts[channel] is JsonValue number ? Number(number) : "0");
-            return $"colorX({string.Join(", ", channels)}, {parts["profile"]?.GetValue<string>()})";
+            var channels = new[] { "r", "g", "b", "a" }.Select(channel => parts[channel] is JsonValue number ? Number(number, "float") : "0").ToList();
+            return channels.Contains(null) ? null : $"colorX({string.Join(", ", channels)}, {parts["profile"]?.GetValue<string>()})";
         }
 
         return null;
@@ -334,10 +334,11 @@ public sealed partial class ObjectReader
     private static bool IsVector(string type) =>
         type.Length > 1 && type[^1] is '2' or '3' or '4' && VectorElements.Contains(type[..^1]);
 
-    private static string Constructor(string type, JsonObject parts, string[] names)
+    private static string? Constructor(string type, JsonObject parts, string[] names)
     {
-        var values = names.Where(parts.ContainsKey).Select(name => parts[name] is JsonValue part ? Number(part) : "0");
-        return $"{type}({string.Join(", ", values)})";
+        var element = type is "color" or "floatQ" ? "float" : type == "doubleQ" ? "double" : type[..^1];
+        var values = names.Where(parts.ContainsKey).Select(name => parts[name] is JsonValue part ? Number(part, element) : "0").ToList();
+        return values.Contains(null) ? null : $"{type}({string.Join(", ", values)})";
     }
 
     private string? ReferenceText(string? targetId)
@@ -353,14 +354,17 @@ public sealed partial class ObjectReader
         return _treeIds.Contains(targetId) ? "@" + TextId(targetId) : null;
     }
 
-    private static string Number(JsonValue value)
+    private static string? Number(JsonValue value, string type)
     {
         if (value.TryGetValue<bool>(out var flag))
             return flag ? "true" : "false";
-        if (value.TryGetValue<string>(out var named))
-            return named;
-        // Read through the JSON text, since a node built in memory may hold an int or decimal, not a double.
-        var number = double.Parse(value.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture);
-        return number.ToString("R", CultureInfo.InvariantCulture);
+        if (value.TryGetValue<string>(out _))
+            return null;
+        // As text, since a double loses the low digits of a long.
+        var text = value.ToJsonString();
+        if (type is not ("float" or "double"))
+            return text;
+        var number = double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
+        return type == "float" ? RcodeText.Float((float)number) : RcodeText.Double(number);
     }
 }

@@ -52,13 +52,17 @@ public static partial class ScriptTranspiler
             {
                 case ScriptNumber number:
                 {
-                    var text = RcodeLexical.Number(number.Text);
-                    if (text is null)
+                    if (number.Text.EndsWith('n'))
                     {
                         Refuse(RefusalCodes.UnsupportedSyntax, number.Position, "a bigint: write the number without n");
                         return null;
                     }
-                    return new Rendered(text, Precedence.Atom);
+                    if (RcodeLexical.NumberProblem(number.Text) is { } problem)
+                    {
+                        Refuse(RefusalCodes.Number, number.Position, problem);
+                        return null;
+                    }
+                    return new Rendered(RcodeLexical.Number(number.Text)!, Precedence.Atom);
                 }
                 case ScriptString text:
                     return new Rendered(RcodeLexical.String(text.Value), Precedence.Atom);

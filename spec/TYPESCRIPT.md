@@ -69,7 +69,7 @@ A chained `parent.slot("Logic").graph(...)` adds a slot with no id. Children and
 | enum, flags | the bare name, `A \| B` (in a value only) |
 | `null` | `null` |
 | strings | `"..."`, `'...'`, or a template literal with no substitution |
-| numbers | any TypeScript number but a bigint: `0x1F` is `31`, `1_000` is `1000`, `.5` is `0.5` |
+| numbers | any TypeScript number but a bigint: `0x1F` is `31`, `1_000` is `1000`, `.5` is `0.5`; digits are passed on as written, so an integer above 2^53 keeps every one |
 
 TypeScript has no separate reference syntax, so a name that is not an id of the object is written as a bare name: an enum value such as `sRGB`. A misspelt id is therefore reported by the checker as a value where a reference belongs (`member-kind`), not as an undefined reference.
 
@@ -150,6 +150,7 @@ The transpiler refuses, by name and at the line and column it stands, what Proto
 | `closure` | a function value anywhere but the body of `graph`, `when` or an output block; a body that takes parameters; a function declared inside a graph; a method in an object literal; a function type |
 | `exception` | `throw`, `try` |
 | `dynamic-property` | a property or variable path computed at run time: `$[path]` with a key that is not a string, `x[key]`, `{ [key]: v }` |
+| `number` | a literal with digits its prefix does not allow (`0b2`), larger than any integer type, past the range of a double or too small for one |
 | `reserved-name` | an id, node, input or output named with a Resonite Code keyword (`in`, `out`, `index`, `where`, ...) |
 | `unknown-receiver` | `x.add(...)` and the like where `x` is not an object or slot declared above |
 | `foreign-reference` | an id of another object used in an object's members or graphs, or any object's id in a top-level graph or module: `.rcode` ids reach only inside their own object |

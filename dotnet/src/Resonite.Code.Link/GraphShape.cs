@@ -62,8 +62,9 @@ public sealed class GraphShape
         return text.ToString();
     }
 
-    private static void WriteCanon(JsonNode? node, StringBuilder text)
+    private static void WriteCanon(JsonNode? node, StringBuilder text, bool whole = false)
     {
+        whole = LinkJson.IsWhole(node, whole);
         switch (node)
         {
             case null:
@@ -74,7 +75,7 @@ public sealed class GraphShape
                 foreach (var (key, child) in container.Where(pair => pair.Key != "id").OrderBy(pair => pair.Key, StringComparer.Ordinal))
                 {
                     text.Append(key).Append(':');
-                    WriteCanon(child, text);
+                    WriteCanon(child, text, whole);
                     text.Append(',');
                 }
 
@@ -84,7 +85,7 @@ public sealed class GraphShape
                 text.Append('[');
                 foreach (var child in items)
                 {
-                    WriteCanon(child, text);
+                    WriteCanon(child, text, whole);
                     text.Append(',');
                 }
 
@@ -96,9 +97,12 @@ public sealed class GraphShape
             case JsonValue value when value.TryGetValue<bool>(out var flag):
                 text.Append(flag ? "true" : "false");
                 break;
+            case JsonValue value when whole:
+                text.Append(value.ToJsonString());
+                break;
             case JsonValue value:
                 var number = double.Parse(value.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture);
-                text.Append(number == 0 ? "0" : number.ToString("G6", CultureInfo.InvariantCulture));
+                text.Append(number.ToString("G6", CultureInfo.InvariantCulture));
                 break;
         }
     }

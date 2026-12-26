@@ -1,3 +1,4 @@
+using System.Globalization;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Syntax;
 
@@ -67,14 +68,7 @@ internal sealed partial class GraphChecker
         switch (expression)
         {
             case LiteralExpression literal:
-                return literal.Kind switch
-                {
-                    LiteralKind.Boolean => "bool",
-                    LiteralKind.Integer => "int",
-                    LiteralKind.Number => "float",
-                    LiteralKind.String => "string",
-                    _ => null,
-                };
+                return ValueShapes.LiteralType(literal);
             case NameExpression name when _names.TryGetValue(name.Name, out var entry):
                 if (!_typing.Add(name.Name))
                     return null;
@@ -155,11 +149,48 @@ internal sealed partial class GraphChecker
     private static string Bind(CatalogNode node, TypeName written, string type) =>
         TypeText.Substitute(type, node.TypeParameters, written.Arguments.Select(TypeText.Format).ToList());
 
+    // The engine casts unchecked, so .NET throws.
+    private void WarnOfDecimalCast(Expression value)
+    {
+        if (TypeOf(value) is not ("float" or "double") || ConstantNumber(value, []) is not { } number || Math.Abs(number) < (double)decimal.MaxValue)
+            return;
+        findings.Warning(FindingCodes.DecimalCast, value.Position,
+            string.Create(CultureInfo.InvariantCulture, $"the engine throws when it casts {number} to a decimal"));
+    }
+
+    private double? ConstantNumber(Expression value, HashSet<string> seen)
+    {
+        switch (value)
+        {
+            case LiteralExpression { Value: decimal whole }:
+                return (double)whole;
+            case LiteralExpression { Value: double number }:
+                return number;
+            case UnaryExpression { Operator: "-" } negation:
+                return -ConstantNumber(negation.Operand, seen);
+            case NameExpression name when _names.TryGetValue(name.Name, out var entry) && entry.Kind == NameKind.Let && seen.Add(name.Name):
+                var held = ConstantNumber(entry.Value!, seen);
+                seen.Remove(name.Name);
+                return held;
+            case CallExpression { Type.Name: "ValueInput", Arguments: [var argument] }:
+                return ConstantNumber(argument.Value, seen);
+            case BinaryExpression binary when TypeOf(binary) is "float" or "double":
+                if (ConstantNumber(binary.Left, seen) is not { } left || ConstantNumber(binary.Right, seen) is not { } right)
+                    return null;
+                double? computed = binary.Operator switch { "+" => left + right, "-" => left - right, "*" => left * right, "/" => left / right, _ => null };
+                return computed is { } wide && TypeOf(binary) == "float" ? (float)wide : computed;
+            default:
+                return null;
+        }
+    }
+
     // A value given to a port, a write or a drive whose type is `target`.
     private void CheckAssignable(Expression value, string? target, SourcePosition position, string owner)
     {
         if (target is null || target.Contains('<') && !IsValueType(target))
             return;
+        if (target == "decimal")
+            WarnOfDecimalCast(value);
         if (value is LiteralExpression)
         {
             if (IsValueType(target) && ValueShapes.Check(value, target, catalog) is { } problem)

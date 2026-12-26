@@ -234,7 +234,7 @@ public static class UiLowering
             case LiteralExpression { Kind: LiteralKind.Integer } literal:
                 return Number(((decimal)literal.Value!).ToString(CultureInfo.InvariantCulture));
             case LiteralExpression { Kind: LiteralKind.Number } literal:
-                return Number(((double)literal.Value!).ToString("R", CultureInfo.InvariantCulture));
+                return Number(RcodeText.Double((double)literal.Value!)!);
             case LiteralExpression { Kind: LiteralKind.String } literal:
                 return JsonValue.Create((string)literal.Value!);
             case LiteralExpression { Kind: LiteralKind.Null }:
@@ -299,7 +299,7 @@ public static class UiLowering
         }
 
         private static int? Literal(UiElement element, string key) =>
-            element.Props.FirstOrDefault(prop => prop.Name == key)?.Value is LiteralExpression { Kind: LiteralKind.Integer } number && (decimal)number.Value! <= int.MaxValue ? (int)(decimal)number.Value! : null;
+            element.Props.FirstOrDefault(prop => prop.Name == key)?.Value is LiteralExpression { Kind: LiteralKind.Integer } number && (decimal)number.Value! is >= int.MinValue and <= int.MaxValue ? (int)(decimal)number.Value! : null;
 
         private static string Expand(string text, (string Name, int Index, int Count)? tokens)
         {

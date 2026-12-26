@@ -1,0 +1,82 @@
+[
+  {
+    "name": "a literal past a double is infinity",
+    "file": "dotnet/src/Resonite.Code/Syntax/Lexer.cs",
+    "anchor": "if (!double.IsFinite(number))",
+    "replacement": "if (double.IsNaN(number))",
+    "filter": "FullyQualifiedName~RefusalFixtureTests",
+    "project": "Resonite.Code.TypeScript.Tests"
+  },
+  {
+    "name": "a float takes any number",
+    "file": "dotnet/src/Resonite.Code/Checking/ValueShapes.cs",
+    "anchor": "if (!float.IsFinite((float)number))",
+    "replacement": "if (double.IsNaN(number))",
+    "filter": "FullyQualifiedName~FixtureTwinTests",
+    "project": "Resonite.Code.TypeScript.Tests"
+  },
+  {
+    "name": "an integer is rounded into a float",
+    "file": "dotnet/src/Resonite.Code/Checking/ValueShapes.cs",
+    "anchor": "return new BigInteger(held) == new BigInteger(whole) ? null",
+    "replacement": "return double.IsFinite(held) ? null",
+    "filter": "FullyQualifiedName~FixtureTwinTests",
+    "project": "Resonite.Code.TypeScript.Tests"
+  },
+  {
+    "name": "a long literal is an int",
+    "file": "dotnet/src/Resonite.Code/Checking/ValueShapes.cs",
+    "anchor": ": (decimal)literal.Value! is >= long.MinValue and <= long.MaxValue ? \"long\" : \"ulong\",",
+    "replacement": ": \"int\",",
+    "filter": "FullyQualifiedName~NumberTests",
+    "project": "Resonite.Code.Tests"
+  },
+  {
+    "name": "any digit passes for a radix",
+    "file": "dotnet/src/Resonite.Code.Scripting/RcodeWriter.cs",
+    "anchor": "if (place >= radix)",
+    "replacement": "if (place > 16)",
+    "filter": "FullyQualifiedName~RefusalFixtureTests",
+    "project": "Resonite.Code.TypeScript.Tests"
+  },
+  {
+    "name": "a whole zero keeps a sign",
+    "file": "dotnet/src/Resonite.Code/Syntax/RcodeText.cs",
+    "anchor": "return value == 0 && double.IsNegative(value) ? \"-0.0\" :",
+    "replacement": "return value == 0 && double.IsNegative(value) ? \"-0\" :",
+    "filter": "FullyQualifiedName~NumberTests",
+    "project": "Resonite.Code.Tests"
+  },
+  {
+    "name": "infinity is read back as a name",
+    "file": "dotnet/src/Resonite.Code.Link/ObjectReader.cs",
+    "anchor": "if (value.TryGetValue<string>(out _))\n            return null;",
+    "replacement": "if (value.TryGetValue<string>(out var named))\n            return named;",
+    "filter": "FullyQualifiedName~NumberTests",
+    "project": "Resonite.Code.Tests"
+  },
+  {
+    "name": "whole numbers compare within a tolerance",
+    "file": "dotnet/src/Resonite.Code.Link/LinkJson.cs",
+    "anchor": "return whole ? wantedValue.ToJsonString() == liveValue.ToJsonString() : Close(wantedNumber, liveNumber);",
+    "replacement": "return Close(wantedNumber, liveNumber);",
+    "filter": "FullyQualifiedName~NumberTests",
+    "project": "Resonite.Code.Tests"
+  },
+  {
+    "name": "a press action rounds a long",
+    "file": "dotnet/src/Resonite.Code/Ui/PressActions.cs",
+    "anchor": "? value.ToString(\"0\", CultureInfo.InvariantCulture)",
+    "replacement": "? ((double)value).ToString(\"0\", CultureInfo.InvariantCulture)",
+    "filter": "FullyQualifiedName~NumberTests",
+    "project": "Resonite.Code.Tests"
+  },
+  {
+    "name": "no decimal cast warning",
+    "file": "dotnet/src/Resonite.Code/Checking/GraphChecker.Types.cs",
+    "anchor": "Math.Abs(number) < (double)decimal.MaxValue)",
+    "replacement": "Math.Abs(number) >= 0)",
+    "filter": "FullyQualifiedName~FixtureTwinTests",
+    "project": "Resonite.Code.TypeScript.Tests"
+  }
+]
