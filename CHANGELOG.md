@@ -4,6 +4,11 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- fix: Save a graph that names a node with let (32efe9b)
+- ci: Run the Python test group on GitHub (19d0b27)
+- chore: Merge main (1b03e9d)
+- fix: Name .py in the transpile help (ae0690f)
+- feat: Python subset that turns into Resonite Code (e26926d)
 - feat: Public writer for a graph block (54ea7c8)
 - refactor: Move the transpiler to Resonite.Code.Scripting (0a2853c)
 - docs: Code style and commit title rules (a941c74)
