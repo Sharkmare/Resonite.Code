@@ -17,7 +17,6 @@ def is_loopback(endpoint):
 
 
 def parse_netstat(text):
-    """Each socket as (protocol, local, remote, pid)."""
     sockets = []
     for line in text.splitlines():
         fields = line.split()
@@ -49,8 +48,7 @@ def image_path(pid):
     return path.value if found else ""
 
 
-def is_our_test_host(path):
-    """Leaves out test hosts other checkouts started."""
+def is_test_host_of_this_checkout(path):
     return ntpath.basename(path).lower() in TEST_HOSTS and pathlib.Path(path).resolve().is_relative_to(REPOSITORY)
 
 
@@ -58,8 +56,7 @@ def http_listeners(sockets):
     return {local for protocol, local, remote, pid in sockets if pid == HTTP_SYS_PID and protocol == "TCP" and remote in UNBOUND_REMOTES}
 
 
-def watch(command):
-    """Returns the exit code, the test hosts' sockets and new http.sys listeners."""
+def run_watching_sockets(command):
     before = netstat()
     listeners_before = http_listeners(before)
     # A test host that already has a socket belongs to another run.
@@ -71,7 +68,7 @@ def watch(command):
         for pid in {pid for *_, pid in sockets} - hosts - others:
             # Asked again until it has a name, since a process id can turn up before its image can be read.
             path = image_path(pid)
-            if path and is_our_test_host(path):
+            if path and is_test_host_of_this_checkout(path):
                 hosts.add(pid)
             elif path:
                 others.add(pid)
@@ -91,7 +88,7 @@ def main():
         print("loopback_only: the socket table is read on Windows only; running unwatched")
         return subprocess.run(command).returncode
 
-    code, seen, listeners = watch(command)
+    code, seen, listeners = run_watching_sockets(command)
     exposed = sorted(socket for socket in seen if beyond_loopback(socket))
     for protocol, local, remote, pid in exposed:
         print(f"loopback_only: {protocol} {local} -> {remote} (test host {pid}) reaches beyond loopback")

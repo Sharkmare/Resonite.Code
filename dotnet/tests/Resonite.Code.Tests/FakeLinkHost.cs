@@ -60,15 +60,19 @@ internal sealed class FakeLinkHost : IDisposable
         {
             var first = new TcpListener(IPAddress.Loopback, 0);
             first.Start();
-            var second = new TcpListener(IPAddress.IPv6Loopback, ((IPEndPoint)first.LocalEndpoint).Port);
             try
             {
+                var second = new TcpListener(IPAddress.IPv6Loopback, ((IPEndPoint)first.LocalEndpoint).Port);
                 second.Start();
                 return [first, second];
             }
-            catch (SocketException)
+            catch (SocketException exception) when (exception.SocketErrorCode == SocketError.AddressAlreadyInUse)
             {
                 first.Stop();
+            }
+            catch (SocketException)
+            {
+                return [first];
             }
         }
     }
