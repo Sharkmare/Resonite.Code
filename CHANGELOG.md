@@ -4,6 +4,10 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- test: Run the link tests where ::1 is missing (33ce933)
+- test: Keep every test socket on loopback (156a456)
+- fix: Warn on a rounded number instead of refusing it (e6b9dba)
+- fix: Keep every number exact or refuse it (e570ae3)
 - fix: Save a graph that names a node with let (32efe9b)
 - ci: Run the Python test group on GitHub (19d0b27)
 - chore: Merge main (1b03e9d)
