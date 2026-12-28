@@ -347,6 +347,13 @@ public sealed class TranspilerTests
     }
 
     [Fact]
+    public void AnEscapePastTheLastCodePointIsASyntaxError()
+    {
+        var finding = Assert.Single(Transpiler.Transpile("const s = \"\\u{110000}\";").Findings);
+        Assert.Equal((RefusalCodes.Syntax, 1), (finding.Code, finding.Position.Line));
+    }
+
+    [Fact]
     public void ARefusedFileGivesNoText()
     {
         var result = Transpiler.Transpile("""

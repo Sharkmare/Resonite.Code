@@ -245,7 +245,7 @@ public static class TsLexer
             case 'u' when Peek(source, index) == '{':
             {
                 int close = source.IndexOf('}', index);
-                if (close < 0 || !int.TryParse(source.AsSpan(index + 1, close - index - 1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int codePoint))
+                if (close < 0 || !int.TryParse(source.AsSpan(index + 1, close - index - 1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int codePoint) || codePoint is < 0 or > 0x10FFFF or >= 0xD800 and <= 0xDFFF)
                     throw new ScriptSyntaxException(position, "a \\u{...} escape is not a code point");
                 text.Append(char.ConvertFromUtf32(codePoint));
                 index = close + 1;
