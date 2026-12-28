@@ -469,7 +469,7 @@ public static partial class ScriptTranspiler
         {
             if (call.Arguments.Count is < 1 or > 2 || call.Arguments[0] is not ScriptString name)
             {
-                Refuse(RefusalCodes.UnsupportedSyntax, position, "slot takes a name string and an optional object of slot properties: x.slot(\"Panel\", { Position: ... })");
+                Refuse(RefusalCodes.UnsupportedSyntax, position, Words.SlotUsage);
                 return null;
             }
             var child = new SlotBuild(parent.Owner, name.Value, id);

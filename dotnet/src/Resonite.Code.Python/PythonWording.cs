@@ -11,6 +11,7 @@ internal static class PythonWording
         DeclaredTwice = (id) => $"the name {id} is bound twice",
         AddUsage = "add takes a component type and its members as named arguments: x.add(BoxMesh, Size=float3(1, 1, 1))",
         MembersUsage = "a component\'s members are named arguments",
+        SlotUsage = "slot takes a name string and optional slot properties: x.slot(\"Panel\", Position=...)",
         SpaceUsage = "space takes its name as a string: x.space(\"Door\")",
         VariableUsage = "variable takes its type and path, and an optional value: x.variable[bool](\"Door/IsOpen\", False)",
         ExternalUsage = "an external is bound to a name: font = x.external(FontChain, \"Root/Assets\", where=..., index=0)",

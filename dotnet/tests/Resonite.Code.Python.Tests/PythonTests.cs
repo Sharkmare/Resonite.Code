@@ -211,6 +211,13 @@ public sealed class CommandTests : IDisposable
         Assert.False(Transpiler.Transpile("with when(a):\n    x = Foo()\n").Succeeded);
 
     [Fact]
+    public void ASlotWithoutANameIsExplainedInPython()
+    {
+        var finding = Assert.Single(Transpiler.Transpile("thing = object(\"Thing\")\nthing.slot()\n").Findings);
+        Assert.Contains("Position=...", finding.Message);
+    }
+
+    [Fact]
     public void AnOctalEscapeIsOneCharacter() =>
         Assert.Contains("\"A B\"", Transpiler.Transpile("thing = object(\"\\101 \\102\")\n").Rcode);
 

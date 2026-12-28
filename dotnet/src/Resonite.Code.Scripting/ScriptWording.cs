@@ -12,6 +12,8 @@ public sealed record ScriptWording
 
     public required string MembersUsage { get; init; }
 
+    public string SlotUsage { get; init; } = "slot takes a name string and an optional object of slot properties: x.slot(\"Panel\", { Position: ... })";
+
     public required string SpaceUsage { get; init; }
 
     public required string VariableUsage { get; init; }
