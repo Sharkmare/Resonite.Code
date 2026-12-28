@@ -356,83 +356,23 @@ public static partial class ScriptTranspiler
         {
             if (!CheckId(id, position))
                 return;
-            var arguments = call.Arguments;
             switch (method)
             {
                 case "slot":
                     AddSlot(slot, call, id, comments, position);
                     return;
                 case "add":
-                {
-                    if (arguments.Count is < 1 or > 2 || TypeOfValue(arguments[0]) is not { } type)
-                    {
-                        Refuse(RefusalCodes.UnsupportedSyntax, position, Words.AddUsage);
-                        return;
-                    }
-                    ScriptObject? members = null;
-                    if (arguments.Count == 2)
-                    {
-                        members = arguments[1] as ScriptObject;
-                        if (members is null)
-                        {
-                            Refuse(RefusalCodes.UnsupportedSyntax, arguments[1].Position, Words.MembersUsage);
-                            return;
-                        }
-                    }
-                    slot.Entries.Add(new ComponentEntry(type, id, members, position, comments));
-                    Bind(slot, id, ElementKind.Component, null, position);
+                    AddComponent(slot, call, id, comments, position);
                     return;
-                }
                 case "space":
-                    if (arguments.Count != 1 || arguments[0] is not ScriptString spaceName)
-                    {
-                        Refuse(RefusalCodes.UnsupportedSyntax, position, Words.SpaceUsage);
-                        return;
-                    }
-                    slot.Entries.Add(new SpaceEntry(spaceName.Value, id, position, comments));
-                    Bind(slot, id, ElementKind.Space, null, position);
+                    AddSpace(slot, call, id, comments, position);
                     return;
                 case "variable":
-                {
-                    if (call.TypeArguments.Count != 1 || arguments.Count is < 1 or > 2 || arguments[0] is not ScriptString path)
-                    {
-                        Refuse(RefusalCodes.UnsupportedSyntax, position, Words.VariableUsage);
-                        return;
-                    }
-                    var variableType = TypeText(call.TypeArguments[0]);
-                    if (variableType is null)
-                        return;
-                    slot.Entries.Add(new VariableEntry(path.Value, variableType, arguments.Count == 2 ? arguments[1] : null, id, position, comments));
-                    Bind(slot, id, ElementKind.Variable, null, position);
+                    AddVariable(slot, call, id, comments, position);
                     return;
-                }
                 case "external":
-                {
-                    if (id is null || arguments.Count is < 2 or > 4 || TypeOfValue(arguments[0]) is not { } externalType || arguments[1] is not ScriptString externalPath)
-                    {
-                        Refuse(RefusalCodes.UnsupportedSyntax, position, Words.ExternalUsage);
-                        return;
-                    }
-                    if (slot != slot.Owner.Root)
-                    {
-                        Refuse(RefusalCodes.UnknownReceiver, position, "an external belongs to the object itself, not one of its slots");
-                        return;
-                    }
-                    ScriptObject? where = null;
-                    ScriptExpression? index = null;
-                    if (arguments.Count >= 3)
-                    {
-                        if (arguments[2] is ScriptObject whereObject)
-                            where = whereObject;
-                        else if (arguments[2] is not ScriptKeywordLiteral { Word: "null" or "undefined" })
-                            index = arguments[2];
-                    }
-                    if (arguments.Count == 4)
-                        index = arguments[3];
-                    slot.Entries.Add(new ExternalEntry(id, externalType, externalPath.Value, where, index, position, comments));
-                    Bind(slot, id, ElementKind.External, null, position);
+                    AddExternal(slot, call, id, comments, position);
                     return;
-                }
                 case "graph":
                 {
                     var graph = ReadGraphCall(call, id, comments);
@@ -446,6 +386,83 @@ public static partial class ScriptTranspiler
                     Refuse(RefusalCodes.UnsupportedSyntax, position, $"an object or slot has no method {method}: slot, add, space, variable, external, graph");
                     return;
             }
+        }
+
+        private void AddComponent(SlotBuild slot, ScriptCall call, string? id, IReadOnlyList<string> comments, ScriptPosition position)
+        {
+            var arguments = call.Arguments;
+            if (arguments.Count is < 1 or > 2 || TypeOfValue(arguments[0]) is not { } type)
+            {
+                Refuse(RefusalCodes.UnsupportedSyntax, position, Words.AddUsage);
+                return;
+            }
+            ScriptObject? members = null;
+            if (arguments.Count == 2)
+            {
+                members = arguments[1] as ScriptObject;
+                if (members is null)
+                {
+                    Refuse(RefusalCodes.UnsupportedSyntax, arguments[1].Position, Words.MembersUsage);
+                    return;
+                }
+            }
+            slot.Entries.Add(new ComponentEntry(type, id, members, position, comments));
+            Bind(slot, id, ElementKind.Component, null, position);
+        }
+
+        private void AddSpace(SlotBuild slot, ScriptCall call, string? id, IReadOnlyList<string> comments, ScriptPosition position)
+        {
+            var arguments = call.Arguments;
+            if (arguments.Count != 1 || arguments[0] is not ScriptString spaceName)
+            {
+                Refuse(RefusalCodes.UnsupportedSyntax, position, Words.SpaceUsage);
+                return;
+            }
+            slot.Entries.Add(new SpaceEntry(spaceName.Value, id, position, comments));
+            Bind(slot, id, ElementKind.Space, null, position);
+        }
+
+        private void AddVariable(SlotBuild slot, ScriptCall call, string? id, IReadOnlyList<string> comments, ScriptPosition position)
+        {
+            var arguments = call.Arguments;
+            if (call.TypeArguments.Count != 1 || arguments.Count is < 1 or > 2 || arguments[0] is not ScriptString path)
+            {
+                Refuse(RefusalCodes.UnsupportedSyntax, position, Words.VariableUsage);
+                return;
+            }
+            var variableType = TypeText(call.TypeArguments[0]);
+            if (variableType is null)
+                return;
+            slot.Entries.Add(new VariableEntry(path.Value, variableType, arguments.Count == 2 ? arguments[1] : null, id, position, comments));
+            Bind(slot, id, ElementKind.Variable, null, position);
+        }
+
+        private void AddExternal(SlotBuild slot, ScriptCall call, string? id, IReadOnlyList<string> comments, ScriptPosition position)
+        {
+            var arguments = call.Arguments;
+            if (id is null || arguments.Count is < 2 or > 4 || TypeOfValue(arguments[0]) is not { } externalType || arguments[1] is not ScriptString externalPath)
+            {
+                Refuse(RefusalCodes.UnsupportedSyntax, position, Words.ExternalUsage);
+                return;
+            }
+            if (slot != slot.Owner.Root)
+            {
+                Refuse(RefusalCodes.UnknownReceiver, position, "an external belongs to the object itself, not one of its slots");
+                return;
+            }
+            ScriptObject? where = null;
+            ScriptExpression? index = null;
+            if (arguments.Count >= 3)
+            {
+                if (arguments[2] is ScriptObject whereObject)
+                    where = whereObject;
+                else if (arguments[2] is not ScriptKeywordLiteral { Word: "null" or "undefined" })
+                    index = arguments[2];
+            }
+            if (arguments.Count == 4)
+                index = arguments[3];
+            slot.Entries.Add(new ExternalEntry(id, externalType, externalPath.Value, where, index, position, comments));
+            Bind(slot, id, ElementKind.External, null, position);
         }
 
         private SlotBuild? AddSlot(SlotBuild parent, ScriptCall call, string? id, IReadOnlyList<string> comments, ScriptPosition position)
