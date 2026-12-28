@@ -83,206 +83,242 @@ public static class ColumnLayout
         return best;
     }
 
-    private static Placement Place(LayoutGraph graph, double wrap)
+    private static Placement Place(LayoutGraph graph, double wrap) => new TreePlacer(graph, wrap).Run();
+
+    private sealed class TreePlacer
     {
-        var result = new Placement();
-        var placed = result.Placed;
-        var owner = new Dictionary<string, string>(StringComparer.Ordinal);
-        var shared = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var id in graph.Order)
+        private readonly LayoutGraph _graph;
+        private readonly double _wrap;
+        private readonly Placement _result = new();
+        private readonly Dictionary<string, (int Block, int Column, double Top, double Z)> _placed;
+        private readonly Dictionary<string, string> _owner = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _shared = new(StringComparer.Ordinal);
+
+        // block to where its next band starts
+        private readonly Dictionary<int, double> _blockBottoms = new();
+
+        // node to the entry statements (fired by nothing) that fire it and nothing else, in order
+        private readonly Dictionary<string, List<string>> _entryFirers = new(StringComparer.Ordinal);
+
+        private int _block;
+        private int _leftmost;   // the leftmost column the tree being placed reaches
+        private double _nextTop, _deepest;
+
+        public TreePlacer(LayoutGraph graph, double wrap)
         {
-            if (graph.InChain(id))
-                continue;
-            var readers = graph.ReadersOf(id);
-            if (readers.Count == 1 && readers[0] != id)
-                owner[id] = readers[0];
-            else if (readers.Count > 1)
-                shared.Add(id);
+            _graph = graph;
+            _wrap = wrap;
+            _placed = _result.Placed;
+            FindSources();
+            FindEntryFirers();
         }
-        int block = 0;
-        int leftmost = 0;   // the leftmost column the tree being placed reaches
-        double nextTop = 0, deepest = 0;
+
+        public Placement Run()
+        {
+            PlaceTrees();
+            SendFansBehind();
+            _result.Bottom = _deepest;
+            return _result;
+        }
+
+        private void FindSources()
+        {
+            foreach (var id in _graph.Order)
+            {
+                if (_graph.InChain(id))
+                    continue;
+                var readers = _graph.ReadersOf(id);
+                if (readers.Count == 1 && readers[0] != id)
+                    _owner[id] = readers[0];
+                else if (readers.Count > 1)
+                    _shared.Add(id);
+            }
+        }
+
+        private void FindEntryFirers()
+        {
+            foreach (var id in _graph.Order)
+            {
+                var targets = _graph.FiresOf(id);
+                if (!_graph.InChain(id) || _graph.Fired.Contains(id) || targets.Count == 0 || targets.Any(target => target != targets[0]))
+                    continue;
+                if (!_entryFirers.TryGetValue(targets[0], out var firers))
+                    _entryFirers[targets[0]] = firers = [];
+                firers.Add(id);
+            }
+        }
 
         // A wrapped group starts half a row lower so its wires run through the gaps between the rows.
-        double PlaceTree(string id, int column, double top, double depth)
+        private double PlaceTree(string id, int column, double top, double depth)
         {
-            placed[id] = (block, column, top, depth);
-            leftmost = Math.Min(leftmost, column);
-            double bottom = top + graph.Height(id), childTop = top;
+            _placed[id] = (_block, column, top, depth);
+            _leftmost = Math.Min(_leftmost, column);
+            double bottom = top + _graph.Height(id), childTop = top;
             int childColumn = column - 1, groupLeft = column;
             double? groupFirstHeight = null;
-            foreach (var source in graph.SourcesOf(id))
+            foreach (var source in _graph.SourcesOf(id))
             {
-                if (placed.ContainsKey(source))
+                if (_placed.ContainsKey(source))
                     continue;
                 double sourceDepth;
-                if (owner.TryGetValue(source, out var sourceOwner) && sourceOwner == id)
+                if (_owner.TryGetValue(source, out var sourceOwner) && sourceOwner == id)
                     sourceDepth = depth;
-                else if (shared.Contains(source))
+                else if (_shared.Contains(source))
                     sourceDepth = BehindPlane;
                 else
                     continue;
-                if (wrap > 0 && groupFirstHeight.HasValue && childTop - top > wrap)
+                if (_wrap > 0 && groupFirstHeight.HasValue && childTop - top > _wrap)
                 {
                     childColumn = groupLeft - 1;
                     childTop = top + (groupFirstHeight.Value + StackGap) / 2;
                     groupLeft = childColumn + 1;
                     groupFirstHeight = null;
                 }
-                groupFirstHeight ??= graph.Height(source);
-                int outerLeftmost = leftmost;
-                leftmost = childColumn;
+                groupFirstHeight ??= _graph.Height(source);
+                int outerLeftmost = _leftmost;
+                _leftmost = childColumn;
                 double childBottom = PlaceTree(source, childColumn, childTop, sourceDepth);
-                groupLeft = Math.Min(groupLeft, leftmost);
-                leftmost = Math.Min(outerLeftmost, leftmost);
+                groupLeft = Math.Min(groupLeft, _leftmost);
+                _leftmost = Math.Min(outerLeftmost, _leftmost);
                 bottom = Math.Max(bottom, childBottom);
                 childTop = childBottom + StackGap;
             }
             return bottom;
         }
 
-        var blockBottoms = new Dictionary<int, double>();   // block to where its next band starts
-        // node to the entry statements (fired by nothing) that fire it and nothing else, in order
-        var entryFirers = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        foreach (var id in graph.Order)
+        private void Band(string id, int column, double depth = 0)
         {
-            var targets = graph.FiresOf(id);
-            if (!graph.InChain(id) || graph.Fired.Contains(id) || targets.Count == 0 || targets.Any(target => target != targets[0]))
-                continue;
-            if (!entryFirers.TryGetValue(targets[0], out var firers))
-                entryFirers[targets[0]] = firers = [];
-            firers.Add(id);
+            _nextTop = PlaceTree(id, column, _nextTop, depth) + BandGap;
+            _blockBottoms[_block] = _nextTop;
+            _deepest = Math.Max(_deepest, _nextTop);
         }
 
-        void Band(string id, int column, double depth = 0)
+        private void StartUnit()
         {
-            nextTop = PlaceTree(id, column, nextTop, depth) + BandGap;
-            blockBottoms[block] = nextTop;
-            deepest = Math.Max(deepest, nextTop);
-        }
-
-        void StartUnit()
-        {
-            if (wrap > 0 && nextTop > wrap)
+            if (_wrap > 0 && _nextTop > _wrap)
             {
-                block++;
-                nextTop = 0;
+                _block++;
+                _nextTop = 0;
             }
         }
 
         // A node sits beside the earlier block it fires into, so its impulses never run leftwards.
-        int? EarlierHome(string id)
+        private int? EarlierHome(string id)
         {
-            var targets = graph.FiresOf(id);
-            if (wrap <= 0 || targets.Count == 0 || targets.Any(target => !placed.ContainsKey(target)))
+            var targets = _graph.FiresOf(id);
+            if (_wrap <= 0 || targets.Count == 0 || targets.Any(target => !_placed.ContainsKey(target)))
                 return null;
-            var homes = targets.Select(target => placed[target].Block).Distinct().ToList();
+            var homes = targets.Select(target => _placed[target].Block).Distinct().ToList();
             int home = homes.Min();
-            return homes.Count == 1 && home != block ? home : null;
+            return homes.Count == 1 && home != _block ? home : null;
         }
 
-        void BandAtHome(string id, int column, int home)
+        private void BandAtHome(string id, int column, int home)
         {
-            int currentBlock = block;
-            block = home;
-            int targetColumn = graph.FiresOf(id).Min(target => placed[target].Column) - 1;
-            blockBottoms[home] = PlaceTree(id, Math.Min(column, targetColumn), blockBottoms[home], 0) + BandGap;
-            deepest = Math.Max(deepest, blockBottoms[home]);
-            block = currentBlock;
+            int currentBlock = _block;
+            _block = home;
+            int targetColumn = _graph.FiresOf(id).Min(target => _placed[target].Column) - 1;
+            _blockBottoms[home] = PlaceTree(id, Math.Min(column, targetColumn), _blockBottoms[home], 0) + BandGap;
+            _deepest = Math.Max(_deepest, _blockBottoms[home]);
+            _block = currentBlock;
         }
 
-        void Chain(string start, int column)
+        private void Chain(string start, int column)
         {
             var pending = new List<(string Id, int Column)> { (start, column) };
             while (pending.Count > 0)
             {
                 var (current, currentColumn) = pending[^1];
                 pending.RemoveAt(pending.Count - 1);
-                if (placed.ContainsKey(current))
+                if (_placed.ContainsKey(current))
                     continue;
-                entryFirers.TryGetValue(current, out var firersOfCurrent);
+                _entryFirers.TryGetValue(current, out var firersOfCurrent);
                 if (EarlierHome(current) is int home)
                 {
                     BandAtHome(current, currentColumn, home);
                     foreach (var firer in firersOfCurrent ?? [])
-                        if (!placed.ContainsKey(firer))
+                        if (!_placed.ContainsKey(firer))
                             BandAtHome(firer, currentColumn - 1, home);
                     continue;
                 }
                 foreach (var firer in firersOfCurrent ?? [])
-                    if (!placed.ContainsKey(firer))
+                    if (!_placed.ContainsKey(firer))
                     {
                         StartUnit();
                         Band(firer, currentColumn - 1);
                     }
                 StartUnit();   // a graph that is one statement still wraps: a block may break between two bands of a chain
                 Band(current, currentColumn);
-                var fires = graph.FiresOf(current);
+                var fires = _graph.FiresOf(current);
                 for (int index = fires.Count - 1; index >= 0; index--)
                     pending.Add((fires[index], currentColumn + 1));
             }
         }
 
-        foreach (var id in graph.Order)
-            if (graph.InChain(id) && !graph.Fired.Contains(id) && !placed.ContainsKey(id))
-            {
-                StartUnit();
-                Chain(id, 0);
-            }
-        // an impulse loop nothing outside it enters, then what nothing fires or reads (drives, displays)
-        foreach (var id in graph.Order)
-            if (!placed.ContainsKey(id) && graph.InChain(id))
-            {
-                StartUnit();
-                Chain(id, 0);
-            }
-        // a shared source waits for a reader to place it beside itself
-        foreach (var id in graph.Order)
-            if (!placed.ContainsKey(id) && !owner.ContainsKey(id) && !shared.Contains(id))
-            {
-                StartUnit();
-                Band(id, 0);
-            }
-        foreach (var id in graph.Order)
-            if (!placed.ContainsKey(id))
-            {
-                StartUnit();
-                Band(id, 0, shared.Contains(id) ? BehindPlane : 0);
-            }
-
-        // Two or more distant readers send the action behind the plane, so the fan runs behind the rest.
-        var distantReaders = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-        var fanOrder = new List<string>();
-        foreach (var (source, target) in graph.Wires)
+        private void PlaceTrees()
         {
-            var at = placed[target];
-            var from = placed[source];
-            bool readsADistantAction = graph.InChain(source) && (at.Block != from.Block || at.Column != from.Column + 1);
-            if (!readsADistantAction || graph.InChain(target) || at.Z != 0)
-                continue;
-            if (!distantReaders.TryGetValue(source, out var readers))
-            {
-                distantReaders[source] = readers = new HashSet<string>(StringComparer.Ordinal);
-                fanOrder.Add(source);
-            }
-            readers.Add(target);
-        }
-        foreach (var source in fanOrder)
-        {
-            if (distantReaders[source].Count >= FannedReaders)
-            {
-                var from = placed[source];
-                placed[source] = (from.Block, from.Column, from.Top, BehindPlane);
-            }
-            else
-                foreach (var reader in distantReaders[source])
+            foreach (var id in _graph.Order)
+                if (_graph.InChain(id) && !_graph.Fired.Contains(id) && !_placed.ContainsKey(id))
                 {
-                    var at = placed[reader];
-                    placed[reader] = (at.Block, at.Column, at.Top, FrontOfPlane);
+                    StartUnit();
+                    Chain(id, 0);
+                }
+            // an impulse loop nothing outside it enters, then what nothing fires or reads (drives, displays)
+            foreach (var id in _graph.Order)
+                if (!_placed.ContainsKey(id) && _graph.InChain(id))
+                {
+                    StartUnit();
+                    Chain(id, 0);
+                }
+            // a shared source waits for a reader to place it beside itself
+            foreach (var id in _graph.Order)
+                if (!_placed.ContainsKey(id) && !_owner.ContainsKey(id) && !_shared.Contains(id))
+                {
+                    StartUnit();
+                    Band(id, 0);
+                }
+            foreach (var id in _graph.Order)
+                if (!_placed.ContainsKey(id))
+                {
+                    StartUnit();
+                    Band(id, 0, _shared.Contains(id) ? BehindPlane : 0);
                 }
         }
-        result.Bottom = deepest;
-        return result;
+
+        // Two or more distant readers send the action behind the plane, so the fan runs behind the rest.
+        private void SendFansBehind()
+        {
+            var distantReaders = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            var fanOrder = new List<string>();
+            foreach (var (source, target) in _graph.Wires)
+            {
+                var at = _placed[target];
+                var from = _placed[source];
+                bool readsADistantAction = _graph.InChain(source) && (at.Block != from.Block || at.Column != from.Column + 1);
+                if (!readsADistantAction || _graph.InChain(target) || at.Z != 0)
+                    continue;
+                if (!distantReaders.TryGetValue(source, out var readers))
+                {
+                    distantReaders[source] = readers = new HashSet<string>(StringComparer.Ordinal);
+                    fanOrder.Add(source);
+                }
+                readers.Add(target);
+            }
+            foreach (var source in fanOrder)
+            {
+                if (distantReaders[source].Count >= FannedReaders)
+                {
+                    var from = _placed[source];
+                    _placed[source] = (from.Block, from.Column, from.Top, BehindPlane);
+                }
+                else
+                    foreach (var reader in distantReaders[source])
+                    {
+                        var at = _placed[reader];
+                        _placed[reader] = (at.Block, at.Column, at.Top, FrontOfPlane);
+                    }
+            }
+        }
     }
 
     /// <summary>Per block: each column's left edge and width, and the block's own left and right edge.</summary>
