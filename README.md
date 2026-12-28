@@ -83,7 +83,7 @@ dotnet run --project dotnet/src/Resonite.Code.Cli -- catalog --out resonite.cata
 
 ## Laying out graphs
 
-A graph built from text has no positions, and a graph nobody can follow in the world is unfinished. `Resonite.Code.Layout` places the nodes of a ProtoFlux graph to be read, with a column layout:
+A graph built from text has no positions, and a graph nobody can follow in the world is unfinished. `Resonite.Code.Layout` places the nodes of a ProtoFlux graph to be read, with a column layout ported from our internal EX0Link mod:
 
 - a statement is a band, the bands follow each other downwards, and the node an impulse fires stands one column right of the node that fires it
 - what a node reads stands one column left, stacked in port order; a source read from several places stands behind the plane beside its first reader
