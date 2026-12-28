@@ -460,11 +460,15 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
             CheckExpression(argument.Value);
             var owner = $"{TypeText.Format(typeName)}.{argument.Name}";
             if (node.Inputs.ContainsKey(argument.Name))
+            {
                 CheckAssignable(argument.Value, portType, argument.Position, owner);
                 if (node.Outputs.Values.FirstOrDefault() == "decimal")
                     WarnOfDecimalCast(argument.Value);
+            }
             else if (node.Members.ContainsKey(argument.Name))
+            {
                 CheckMemberValue(argument.Value, portType, argument.Position, owner);
+            }
         }
 
         if (node.Fires is { } fires && call.Arguments.All(argument => argument.Name != fires.Port))
