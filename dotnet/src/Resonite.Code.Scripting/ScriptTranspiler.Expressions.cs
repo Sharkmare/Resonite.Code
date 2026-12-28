@@ -180,12 +180,8 @@ public static partial class ScriptTranspiler
                 Refuse(RefusalCodes.UnsupportedSyntax, identifier.Position, $"{name} is a statement of the subset, not a value");
                 return null;
             }
-            if (RcodeLexical.IsKeyword(name) || !Lexer.IsWord(name))
-            {
-                Refuse(RcodeLexical.IsKeyword(name) ? RefusalCodes.ReservedName : RefusalCodes.UnsupportedSyntax, identifier.Position,
-                    $"'{name}' cannot be written in Resonite Code");
+            if (!CheckWord(name, identifier.Position, "cannot be written"))
                 return null;
-            }
             // TypeScript has no '@', so an unbound name is taken as an enum value and left to the checker.
             return new Rendered(name, Precedence.Atom);
         }
@@ -200,12 +196,8 @@ public static partial class ScriptTranspiler
             var target = Expression(member.Target, scope);
             if (target is null)
                 return null;
-            if (!Lexer.IsWord(member.Name) || RcodeLexical.IsKeyword(member.Name))
-            {
-                Refuse(RcodeLexical.IsKeyword(member.Name) ? RefusalCodes.ReservedName : RefusalCodes.UnsupportedSyntax, member.Position,
-                    $"'{member.Name}' cannot name a member or output in Resonite Code");
+            if (!CheckWord(member.Name, member.Position, "cannot name a member or output"))
                 return null;
-            }
             return new Rendered($"{Parenthesize(target, Precedence.Postfix)}.{member.Name}", Precedence.Postfix);
         }
 
@@ -271,12 +263,8 @@ public static partial class ScriptTranspiler
                 Refuse(RefusalCodes.UnsupportedSyntax, call.Position, $"{callee.Name}(...) is a statement of its own, not a value");
                 return null;
             }
-            if (!Lexer.IsWord(callee.Name) || RcodeLexical.IsKeyword(callee.Name))
-            {
-                Refuse(RcodeLexical.IsKeyword(callee.Name) ? RefusalCodes.ReservedName : RefusalCodes.UnsupportedSyntax, call.Position,
-                    $"'{callee.Name}' cannot name a node in Resonite Code");
+            if (!CheckWord(callee.Name, call.Position, "cannot name a node"))
                 return null;
-            }
             var type = callee.Name;
             if (call.TypeArguments.Count > 0)
             {

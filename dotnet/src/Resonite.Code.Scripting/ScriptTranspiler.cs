@@ -293,13 +293,7 @@ public static partial class ScriptTranspiler
             switch (property.Kind)
             {
                 case ScriptPropertyKind.Value or ScriptPropertyKind.Shorthand:
-                    if (RcodeLexical.IsKeyword(property.Key!) || !Lexer.IsWord(property.Key!))
-                    {
-                        Refuse(RcodeLexical.IsKeyword(property.Key!) ? RefusalCodes.ReservedName : RefusalCodes.UnsupportedSyntax, property.Position,
-                            $"'{property.Key}' cannot name a member or port in Resonite Code");
-                        return null;
-                    }
-                    return property.Value;
+                    return CheckWord(property.Key!, property.Position, "cannot name a member or port") ? property.Value : null;
                 case ScriptPropertyKind.Computed:
                     Refuse(RefusalCodes.DynamicProperty, property.Position, "a computed property name: members and ports are named when the object is built");
                     return null;
@@ -310,6 +304,14 @@ public static partial class ScriptTranspiler
                     Refuse(RefusalCodes.Closure, property.Position, $"the method {property.Key}: ProtoFlux has no value that is a function");
                     return null;
             }
+        }
+
+        private bool CheckWord(string word, ScriptPosition position, string complaint)
+        {
+            if (!RcodeLexical.IsKeyword(word) && Lexer.IsWord(word))
+                return true;
+            Refuse(RcodeLexical.IsKeyword(word) ? RefusalCodes.ReservedName : RefusalCodes.UnsupportedSyntax, position, $"'{word}' {complaint} in Resonite Code");
+            return false;
         }
 
         private SlotBuild? ResolveReceiver(ScriptExpression receiver)
