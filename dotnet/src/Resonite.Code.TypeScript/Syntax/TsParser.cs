@@ -125,11 +125,8 @@ public sealed class TsParser
                 if (Current.IsWord("catch"))
                 {
                     Advance();
-                    if (Accept("("))
-                    {
-                        SkipBalancedUntil(")");
-                        Expect(")");
-                    }
+                    if (Current.Is("("))
+                        SkipGroup();
                     ParseBlock();
                 }
                 if (Current.IsWord("finally"))
@@ -241,6 +238,14 @@ public sealed class TsParser
         Expect("}");
     }
 
+    private string SkipGroup()
+    {
+        var open = Advance().Text;
+        SkipBalancedUntil(open switch { "{" => "}", "(" => ")", "[" => "]", _ => ">" });
+        Advance();
+        return open;
+    }
+
     private void SkipBalancedUntil(string close)
     {
         int depth = 0;
@@ -278,9 +283,7 @@ public sealed class TsParser
             }
             if (token.Is("(") || token.Is("["))
             {
-                Advance();
-                SkipBalancedUntil(token.Is("(") ? ")" : "]");
-                Advance();
+                SkipGroup();
                 continue;
             }
             if (token.Is(";"))
@@ -303,9 +306,7 @@ public sealed class TsParser
             var start = Current.Position;
             if (Current.Is("{") || Current.Is("["))
             {
-                var open = Advance().Text;
-                SkipBalancedUntil(open == "{" ? "}" : "]");
-                Advance();
+                var open = SkipGroup();
                 ScriptExpression? patternValue = null;
                 if (Accept("="))
                     patternValue = ParseAssignment();
@@ -335,9 +336,7 @@ public sealed class TsParser
         if (Current.Is("<"))
         {
             typeParameters = true;
-            Advance();
-            SkipBalancedUntil(">");
-            Advance();
+            SkipGroup();
         }
         var parameters = ParseParameters();
         ScriptType? returnType = null;
@@ -358,9 +357,7 @@ public sealed class TsParser
             string name;
             if (Current.Is("{") || Current.Is("["))
             {
-                var open = Advance().Text;
-                SkipBalancedUntil(open == "{" ? "}" : "]");
-                Advance();
+                SkipGroup();
                 name = "";
             }
             else
@@ -411,9 +408,7 @@ public sealed class TsParser
                 var kind = Advance().Text;
                 if (Current.Is("[") || Current.Is("{"))
                 {
-                    var open = Advance().Text;
-                    SkipBalancedUntil(open == "{" ? "}" : "]");
-                    Advance();
+                    SkipGroup();
                 }
                 else
                 {
@@ -524,9 +519,7 @@ public sealed class TsParser
         if (token.Is("("))
         {
             int start = _index;
-            Advance();
-            SkipBalancedUntil(")");
-            Advance();
+            SkipGroup();
             if (Current.Is("=>"))
             {
                 Advance();
@@ -540,9 +533,7 @@ public sealed class TsParser
         }
         if (token.Is("["))
         {
-            Advance();
-            SkipBalancedUntil("]");
-            Advance();
+            SkipGroup();
             return new ScriptUnsupportedType("tuple type", token.Position);
         }
         if (token.Kind is TsTokenKind.String or TsTokenKind.Number or TsTokenKind.Template)
