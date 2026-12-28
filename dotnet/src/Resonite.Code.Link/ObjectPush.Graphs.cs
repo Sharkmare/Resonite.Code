@@ -69,18 +69,7 @@ public sealed partial class ObjectPush
     {
         var graphSlot = identity?.SlotId ?? (graph.Id is null ? $"{_prefix}__graph{++_graphs}" : LinkId(graph.Id));
         if (identity is null)
-        {
-            _operations.Add(new JsonObject
-            {
-                ["$type"] = "addSlot",
-                ["data"] = new JsonObject
-                {
-                    ["id"] = graphSlot,
-                    ["parent"] = LinkValues.Reference(parentSlotId),
-                    ["name"] = new JsonObject { ["$type"] = "string", ["value"] = graph.Name },
-                },
-            });
-        }
+            AddSlotOperation(graphSlot, parentSlotId, graph.Name);
 
         NodeIdentity IdentityOf(string nodeId)
         {
@@ -92,103 +81,117 @@ public sealed partial class ObjectPush
 
         var pushedNodes = new List<PushedNode>();
         _pushedGraphs.Add(new PushedGraph(graph.Name, graphSlot, pushedNodes));
-        string NodeComponent(string nodeId) => IdentityOf(nodeId).ComponentId;
-        string CompanionOf(string nodeId, string port) => IdentityOf(nodeId).CompanionIds.GetValueOrDefault(port) ?? $"{IdentityOf(nodeId).SlotId}_{port}";
+        var offset = identity?.PositionOffset ?? default;
 
         foreach (var node in layout.Graph.Nodes)
         {
             var nodeIdentity = IdentityOf(node.Id);
-            var slotId = nodeIdentity.SlotId;
-            var position = layout.Positions[node.Id];
-            var offset = identity?.PositionOffset ?? default;
             if (!nodeIdentity.Exists)
             {
-                _operations.Add(new JsonObject
-                {
-                    ["$type"] = "addSlot",
-                    ["data"] = new JsonObject
-                    {
-                        ["id"] = slotId,
-                        ["parent"] = LinkValues.Reference(graphSlot),
-                        ["name"] = new JsonObject { ["$type"] = "string", ["value"] = node.Name ?? FluxGraph.Family(node.Type) },
-                        ["position"] = new JsonObject
-                        {
-                            ["$type"] = "float3",
-                            ["value"] = new JsonObject { ["x"] = position.X + offset.X, ["y"] = position.Y + offset.Y, ["z"] = position.Z + offset.Z },
-                        },
-                    },
-                });
+                var position = layout.Positions[node.Id];
+                AddSlotOperation(nodeIdentity.SlotId, graphSlot, node.Name ?? FluxGraph.Family(node.Type),
+                    (position.X + offset.X, position.Y + offset.Y, position.Z + offset.Z));
             }
 
-            var componentId = NodeComponent(node.Id);
-            var members = new JsonObject();
-            var deferred = new List<DeferredMember>();
-            void Write(string name, Func<JsonObject> value)
-            {
-                _memberTargets.Clear();
-                var written = value();
-                WriteOrDefer(componentId, name, written, members, deferred);
-            }
+            AddNodeComponent(node, layout.Graph, IdentityOf);
 
-            var content = node.Content ?? NodeContent.Empty;
-            foreach (var (port, value) in content.Members)
-            {
-                switch (value)
-                {
-                    case LiteralNodeValue literal:
-                        Write(port, () => LinkValues.Field(literal.Value, literal.Type, _catalog));
-                        break;
-                    case ElementNodeValue element:
-                        Write(port, () => ReferenceMember(element.Reference));
-                        break;
-                    case GlobalNodeValue global:
-                        AddCompanion(CompanionOf(node.Id, port), slotId, global, nodeIdentity.Exists);
-                        members[port] = LinkValues.Reference(CompanionOf(node.Id, port));
-                        break;
-                }
-            }
-
-            foreach (var read in layout.Graph.Reads.Where(read => read.Target == node.Id))
-            {
-                if (read.Shape == InputShape.ListElement)
-                    throw new LinkException($"{node.Type}.{read.TargetPort} is an element of a list port, which a push does not write yet");
-                var source = NodeComponent(read.Source);
-                Write(read.TargetPort, () => PortReference(source, read.SourceOutput));
-            }
-
-            foreach (var impulse in layout.Graph.Impulses.Where(impulse => impulse.Source == node.Id))
-            {
-                if (impulse.ListElement)
-                    throw new LinkException($"{node.Type}.{impulse.SourcePort} is an element of a list port, which a push does not write yet");
-                var target = NodeComponent(impulse.Target);
-                Write(impulse.SourcePort, () => PortReference(target, impulse.TargetOperation));
-            }
-
-            if (nodeIdentity.Exists)
-                _existingWrites.Add(new ExistingWrite(componentId, members));
-            else
-                AddComponentOperation(slotId, componentId, EncodeNode(node.Type), members);
-
-            _deferred.AddRange(deferred);
-
-            var drives = content.DriveTarget is not null || content.DrivesCompanion is not null;
-            pushedNodes.Add(new PushedNode(slotId, EncodeNode(node.Type), drives ? EncodeProxy(node.Type) : null));
+            var drives = node.Content is { } content && (content.DriveTarget is not null || content.DrivesCompanion is not null);
+            pushedNodes.Add(new PushedNode(nodeIdentity.SlotId, EncodeNode(node.Type), drives ? EncodeProxy(node.Type) : null));
             if (drives)
+                AddDriveProxy(node, layout.Graph, IdentityOf);
+        }
+    }
+
+    private void AddSlotOperation(string slotId, string parentSlotId, string name, (double X, double Y, double Z)? position = null)
+    {
+        var data = new JsonObject
+        {
+            ["id"] = slotId,
+            ["parent"] = LinkValues.Reference(parentSlotId),
+            ["name"] = new JsonObject { ["$type"] = "string", ["value"] = name },
+        };
+        if (position is { } at)
+            data["position"] = new JsonObject { ["$type"] = "float3", ["value"] = new JsonObject { ["x"] = at.X, ["y"] = at.Y, ["z"] = at.Z } };
+        _operations.Add(new JsonObject { ["$type"] = "addSlot", ["data"] = data });
+    }
+
+    private static string CompanionId(NodeIdentity identity, string port) => identity.CompanionIds.GetValueOrDefault(port) ?? $"{identity.SlotId}_{port}";
+
+    private void AddNodeComponent(FluxNode node, FluxGraph graph, Func<string, NodeIdentity> identityOf)
+    {
+        var identity = identityOf(node.Id);
+        var componentId = identity.ComponentId;
+        var members = new JsonObject();
+        var deferred = new List<DeferredMember>();
+        void Write(string name, Func<JsonObject> value)
+        {
+            _memberTargets.Clear();
+            var written = value();
+            WriteOrDefer(componentId, name, written, members, deferred);
+        }
+
+        foreach (var (port, value) in (node.Content ?? NodeContent.Empty).Members)
+        {
+            switch (value)
             {
-                _memberTargets.Clear();
-                var drive = content.DriveTarget is not null
-                    ? ReferenceMember(content.DriveTarget)
-                    : LinkValues.Reference(CompanionMember(CompanionOf(content.DrivesCompanion!.NodeId, content.DrivesCompanion.Port),
-                        layout.Graph.Nodes.Single(other => other.Id == content.DrivesCompanion.NodeId), content.DrivesCompanion.Port));
-                var proxyId = nodeIdentity.ProxyId ?? slotId + "_drive";
-                var proxyMembers = new JsonObject { ["Node"] = LinkValues.Reference(componentId) };
-                WriteOrDefer(proxyId, "Drive", drive, proxyMembers, _deferred);
-                if (nodeIdentity.Exists)
-                    _existingWrites.Add(new ExistingWrite(proxyId, proxyMembers));
-                else
-                    AddComponentOperation(slotId, proxyId, EncodeProxy(node.Type), proxyMembers);
+                case LiteralNodeValue literal:
+                    Write(port, () => LinkValues.Field(literal.Value, literal.Type, _catalog));
+                    break;
+                case ElementNodeValue element:
+                    Write(port, () => ReferenceMember(element.Reference));
+                    break;
+                case GlobalNodeValue global:
+                    AddCompanion(CompanionId(identity, port), identity.SlotId, global, identity.Exists);
+                    members[port] = LinkValues.Reference(CompanionId(identity, port));
+                    break;
             }
         }
+
+        foreach (var read in graph.Reads.Where(read => read.Target == node.Id))
+        {
+            if (read.Shape == InputShape.ListElement)
+                throw new LinkException($"{node.Type}.{read.TargetPort} is an element of a list port, which a push does not write yet");
+            var source = identityOf(read.Source).ComponentId;
+            Write(read.TargetPort, () => PortReference(source, read.SourceOutput));
+        }
+
+        foreach (var impulse in graph.Impulses.Where(impulse => impulse.Source == node.Id))
+        {
+            if (impulse.ListElement)
+                throw new LinkException($"{node.Type}.{impulse.SourcePort} is an element of a list port, which a push does not write yet");
+            var target = identityOf(impulse.Target).ComponentId;
+            Write(impulse.SourcePort, () => PortReference(target, impulse.TargetOperation));
+        }
+
+        if (identity.Exists)
+            _existingWrites.Add(new ExistingWrite(componentId, members));
+        else
+            AddComponentOperation(identity.SlotId, componentId, EncodeNode(node.Type), members);
+
+        _deferred.AddRange(deferred);
+    }
+
+    private void AddDriveProxy(FluxNode node, FluxGraph graph, Func<string, NodeIdentity> identityOf)
+    {
+        var identity = identityOf(node.Id);
+        var content = node.Content!;
+        _memberTargets.Clear();
+        JsonObject drive;
+        if (content.DriveTarget is not null)
+            drive = ReferenceMember(content.DriveTarget);
+        else
+        {
+            var (drivenNodeId, port) = (content.DrivesCompanion!.NodeId, content.DrivesCompanion.Port);
+            drive = LinkValues.Reference(CompanionMember(CompanionId(identityOf(drivenNodeId), port), graph.Nodes.Single(other => other.Id == drivenNodeId), port));
+        }
+
+        var proxyId = identity.ProxyId ?? identity.SlotId + "_drive";
+        var proxyMembers = new JsonObject { ["Node"] = LinkValues.Reference(identity.ComponentId) };
+        WriteOrDefer(proxyId, "Drive", drive, proxyMembers, _deferred);
+        if (identity.Exists)
+            _existingWrites.Add(new ExistingWrite(proxyId, proxyMembers));
+        else
+            AddComponentOperation(identity.SlotId, proxyId, EncodeProxy(node.Type), proxyMembers);
     }
 
     /// <summary>An output or operation gets its ID with its component, so the reference waits for the second batch.</summary>
