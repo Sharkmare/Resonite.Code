@@ -397,7 +397,14 @@ public static partial class ScriptTranspiler
                         Refuse(RefusalCodes.UnsupportedSyntax, fire.Position, Words.FireUsage);
                         return;
                     }
-                    var via = fire.Arguments.Count == 2 ? " via " + ((ScriptString)fire.Arguments[1]).Value : "";
+                    var via = "";
+                    if (fire.Arguments.Count == 2)
+                    {
+                        var fireOperation = (ScriptString)fire.Arguments[1];
+                        if (!CheckOperation(fireOperation, Words.FireUsage))
+                            return;
+                        via = " via " + fireOperation.Value;
+                    }
                     Writer.Line("fire " + fired.Name + via, position);
                     return;
                 }
@@ -423,6 +430,16 @@ public static partial class ScriptTranspiler
             }
         }
 
+        private bool CheckOperation(ScriptString operation, string usage)
+        {
+            var name = operation.Value;
+            if (name == "*" || Lexer.IsWord(name) && !RcodeLexical.IsKeyword(name))
+                return true;
+            Refuse(RcodeLexical.IsKeyword(name) ? RefusalCodes.ReservedName : RefusalCodes.UnsupportedSyntax, operation.Position,
+                $"'{name}' cannot name an operation; {usage}");
+            return false;
+        }
+
         private void WriteNodeStep(ScriptExpression expression, string? name, Scope scope, ScriptPosition position)
         {
             string? via = null;
@@ -433,6 +450,8 @@ public static partial class ScriptTranspiler
                     Refuse(RefusalCodes.UnsupportedSyntax, viaCall.Position, Words.ViaUsage);
                     return;
                 }
+                if (!CheckOperation(operation, Words.ViaUsage))
+                    return;
                 via = operation.Value;
                 if (viaCall.Arguments.Count == 3)
                     inner = inner with { Arguments = [.. inner.Arguments.Count == 0 ? [new ScriptObject([], inner.Position)] : inner.Arguments.Take(1), viaCall.Arguments[2]] };

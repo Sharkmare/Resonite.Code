@@ -369,4 +369,15 @@ public sealed class TranspilerTests
         Assert.Empty(result.Findings);
         Assert.Contains("$(Game/Score: int)", result.Rcode);
     }
+
+    [Theory]
+    [InlineData("via(If({ Condition: true }), \"R}un\")", "via(If({ Condition: c }), \"Run\")", 30)]
+    [InlineData("fire(wait, \"let\")", "fire(wait, \"Run\")", 12)]
+    public void ABadOperationNameIsRefusedWhereItStands(string step, string usage, int column)
+    {
+        var source = $"graph(\"G\", () => {{ when(ButtonEvents().Pressed, () => {{\n{step};\n}}); }});\n";
+        var finding = Assert.Single(Transpiler.Transpile(source).Findings);
+        Assert.Equal((2, column), (finding.Position.Line, finding.Position.Column));
+        Assert.Contains(usage, finding.Message);
+    }
 }

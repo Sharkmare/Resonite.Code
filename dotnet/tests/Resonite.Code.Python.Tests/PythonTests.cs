@@ -201,9 +201,20 @@ public sealed class CommandTests : IDisposable
     [Fact]
     public void WrittenTextThatDoesNotParseIsAFindingAtItsSourceLine()
     {
-        const string Source = "with graph(\"Loose\"):\n    with when(ButtonEvents().Pressed):\n        via(If(Condition=True), \"R}un\")\n";
+        const string Source = "thing = object(\"Thing\")\nthing.add(slot)\n";
         var finding = Assert.Single(PythonCheck.Check(Source, Paths.Catalog).Findings);
-        Assert.Equal(("syntax", 3), (finding.Code, finding.Position.Line));
+        Assert.Equal(("syntax", 2), (finding.Code, finding.Position.Line));
+    }
+
+    [Theory]
+    [InlineData("via(If(Condition=True), \"R}un\")", "via(If(Condition=c), \"Run\")", 33)]
+    [InlineData("fire(wait, \"let\")", "fire(wait, \"Run\")", 20)]
+    public void ABadOperationNameIsRefusedWhereItStands(string step, string usage, int column)
+    {
+        var source = $"with graph(\"Loose\"):\n    with when(ButtonEvents().Pressed):\n        {step}\n";
+        var finding = Assert.Single(PythonCheck.Check(source, Paths.Catalog).Findings);
+        Assert.Equal((3, column), (finding.Position.Line, finding.Position.Column));
+        Assert.Contains(usage, finding.Message);
     }
 
     [Fact]
