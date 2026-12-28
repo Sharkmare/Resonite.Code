@@ -6,6 +6,7 @@ namespace Resonite.Code.Link;
 /// <summary>Compares a value an edit would write with the one a session holds.</summary>
 internal static partial class LinkJson
 {
+    // Floats travel as 32-bit, so a value printed and parsed again may move in its last digit.
     private const double Tolerance = 1e-5;
 
     /// <summary>Whether the session's value holds all the wanted one says, bar ids and a slot field's type.</summary>

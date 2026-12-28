@@ -8,8 +8,6 @@ namespace Resonite.Code.Link;
 /// <summary>Compares values as the JSON a push writes, so euler(0, 90, 0) equals the quaternion it became.</summary>
 public static class PushVerification
 {
-    /// <summary>Floats travel as 32-bit, so a value printed and parsed again may move in its last digit.</summary>
-
     public static IReadOnlyList<string> Differences(ObjectModel source, ObjectModel readBack, Catalog catalog)
     {
         var differences = new List<string>();
