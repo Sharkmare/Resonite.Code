@@ -199,6 +199,14 @@ public sealed class CommandTests : IDisposable
         Assert.Equal((0, true), Transpile(Paths.Read("examples", "python", "sliding_door.py")));
 
     [Fact]
+    public void WrittenTextThatDoesNotParseIsAFindingAtItsSourceLine()
+    {
+        const string Source = "with graph(\"Loose\"):\n    with when(ButtonEvents().Pressed):\n        via(If(Condition=True), \"R}un\")\n";
+        var finding = Assert.Single(PythonCheck.Check(Source, Paths.Catalog).Findings);
+        Assert.Equal(("syntax", 3), (finding.Code, finding.Position.Line));
+    }
+
+    [Fact]
     public void AChangedMeaningWritesNothing() =>
         Assert.Equal((1, false), Transpile(Paths.Read("fixtures", "python", "meaning", "whole_division.py")));
 }

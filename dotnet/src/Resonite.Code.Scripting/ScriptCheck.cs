@@ -31,7 +31,7 @@ public static class ScriptCheck
             .ToList();
 
         var types = new Dictionary<SourcePosition, string>();
-        foreach (var (expression, resolved) in check.Operators!)
+        foreach (var (expression, resolved) in check.Operators ?? new Dictionary<Expression, ResolvedOperator>())
         {
             if (resolved.ResultType is { } type)
                 types[expression is BinaryExpression binary ? binary.OperatorPosition : expression.Position] = type;
