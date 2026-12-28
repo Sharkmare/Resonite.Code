@@ -207,6 +207,10 @@ public sealed class CommandTests : IDisposable
     }
 
     [Fact]
+    public void AWhenBlockOutsideAGraphIsRefused() =>
+        Assert.False(Transpiler.Transpile("with when(a):\n    x = Foo()\n").Succeeded);
+
+    [Fact]
     public void AChangedMeaningWritesNothing() =>
         Assert.Equal((1, false), Transpile(Paths.Read("fixtures", "python", "meaning", "whole_division.py")));
 }

@@ -211,7 +211,7 @@ public sealed class PyParser
     private ScriptStatement Assignment(ScriptExpression target, string operation, ScriptExpression value, Context context, ScriptPosition position)
     {
         // A `=` in a when block writes, unless it gives a new name to a call.
-        if (operation == "=" && target is ScriptIdentifier name && (context != Context.Steps || value is ScriptCall && _bound!.Add(name.Name)))
+        if (operation == "=" && target is ScriptIdentifier name && (context != Context.Steps || value is ScriptCall && (_bound?.Add(name.Name) ?? true)))
         {
             _bound?.Add(name.Name);
             var kind = context == Context.Graph ? "let" : "const";
