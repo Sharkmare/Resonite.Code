@@ -206,10 +206,8 @@ public static partial class ScriptTranspiler
             var key = index.Key is ScriptParenthesized parenthesized ? parenthesized.Inner : index.Key;
             if (index.Target is ScriptIdentifier { Name: "$" })
             {
-                if (key is ScriptString path)
-                    return new Rendered("$" + RcodeLexical.Path(path.Value), Precedence.Atom);
-                if (key is ScriptTemplate { HasSubstitution: false } templatePath)
-                    return new Rendered("$" + RcodeLexical.Path(templatePath.Value), Precedence.Atom);
+                if (WrittenPath(key) is { } path)
+                    return new Rendered("$" + RcodeLexical.Path(path), Precedence.Atom);
                 Refuse(RefusalCodes.DynamicProperty, index.Key.Position,
                     Words.ComputedPath);
                 return null;
@@ -234,18 +232,25 @@ public static partial class ScriptTranspiler
             return null;
         }
 
+        private static string? WrittenPath(ScriptExpression key) => key switch
+        {
+            ScriptString text => text.Value,
+            ScriptTemplate { HasSubstitution: false } template => template.Value,
+            _ => null,
+        };
+
         private Rendered? Cast(ScriptAs cast, Scope scope)
         {
             var inner = cast.Value is ScriptParenthesized parenthesized ? parenthesized.Inner : cast.Value;
             if (inner is ScriptIndex { Target: ScriptIdentifier { Name: "$" } } variable)
             {
-                if (variable.Key is not ScriptString path)
+                if (WrittenPath(variable.Key is ScriptParenthesized key ? key.Inner : variable.Key) is not { } path)
                 {
                     Refuse(RefusalCodes.DynamicProperty, variable.Key.Position, "a dynamic variable path computed at run time: write it as a string");
                     return null;
                 }
                 var type = TypeText(cast.Type);
-                return type is null ? null : new Rendered($"$({RcodeLexical.Path(path.Value)}: {type})", Precedence.Atom);
+                return type is null ? null : new Rendered($"$({RcodeLexical.Path(path)}: {type})", Precedence.Atom);
             }
             Refuse(RefusalCodes.UnsupportedSyntax, cast.Position, "a type assertion: only a dynamic variable takes one, ($[\"Game/Score\"] as int)");
             return null;

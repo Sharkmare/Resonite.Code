@@ -361,4 +361,12 @@ public sealed class TranspilerTests
         var finding = Assert.Single(Transpiler.Transpile($"graph(\"G\", () => {{ when(ButtonEvents().Pressed, () => {{\n  x {shift} 1;\n}}); }});\n").Findings, finding => finding.Position.Line == 2);
         Assert.Equal(RefusalCodes.UnsupportedSyntax, finding.Code);
     }
+
+    [Fact]
+    public void ACastReadsAPlainTemplatePath()
+    {
+        var result = Transpiler.Transpile("graph(\"G\", () => { when(ButtonEvents().Pressed, () => {\n  $[\"Total\"] = ($[`Game/Score`] as int);\n}); });\n");
+        Assert.Empty(result.Findings);
+        Assert.Contains("$(Game/Score: int)", result.Rcode);
+    }
 }
