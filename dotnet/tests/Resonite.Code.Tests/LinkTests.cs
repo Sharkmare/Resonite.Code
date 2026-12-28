@@ -294,6 +294,32 @@ public sealed class LinkTests(ITestOutputHelper output)
         }
     }
 
+    [Fact]
+    public async Task AFieldNamedOnlyInsideADictionaryGetsAnId()
+    {
+        var json = JsonNode.Parse(File.ReadAllText(RepositoryPaths.TestCatalogPath))!;
+        json["components"]!["BipedRig"]!["members"]!["Watched"] = JsonNode.Parse("""{ "kind": "dictionary", "keyType": "BodyNode", "value": { "kind": "reference", "target": "IField<float>" } }""");
+        var path = Path.Combine(Path.GetTempPath(), $"rcode-catalog-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, json.ToJsonString());
+        try
+        {
+            var catalog = Catalog.Load(path);
+            var model = Checked("""
+                object Rig {
+                  PBS_Metallic as mat { Metallic = 0.5 }
+                  BipedRig { Watched = { Hips: @mat.Metallic } }
+                }
+                """, catalog);
+            using var host = new FakeLinkHost(catalog);
+            using var client = await LinkClient.Connect(host.Port, CancellationToken.None);
+            await client.Push(ObjectPush.Build(model, catalog, "Root", ObjectPush.NewPrefix()));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     /// <summary>Runs only against RESONITE_CODE_LINK_SESSION, so a test never builds into a world nobody chose.</summary>
     [EnvironmentFact(LinkSessionVariable)]
     public async Task LiveSessionPushThenReadBackIsEqual()

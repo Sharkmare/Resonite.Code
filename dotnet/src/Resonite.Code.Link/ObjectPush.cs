@@ -117,6 +117,7 @@ public sealed partial class ObjectPush
     {
         ReferenceExpression reference => [reference],
         ListExpression list => list.Items.SelectMany(References),
+        BlockExpression block => block.Entries.SelectMany(entry => References(entry.Value)),
         _ => [],
     };
 
