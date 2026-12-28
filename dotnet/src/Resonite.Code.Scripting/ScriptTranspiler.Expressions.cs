@@ -285,10 +285,9 @@ public static partial class ScriptTranspiler
                         Refuse(RefusalCodes.UnsupportedSyntax, value.Position, "unwired is a module input's default; leave the input out instead");
                         return null;
                     }
-                    var rendered = Expression(value, scope);
-                    if (rendered is null)
+                    if (NamedValue(property, value, scope) is not { } argument)
                         return null;
-                    written.Add($"{property.Key} = {rendered.Text}");
+                    written.Add(argument);
                 }
             }
             else
@@ -345,15 +344,15 @@ public static partial class ScriptTranspiler
             var members = new List<string>();
             foreach (var property in literal.Properties)
             {
-                if (ReadPropertyValue(property) is not { } value)
+                if (ReadPropertyValue(property) is not { } value || NamedValue(property, value, scope) is not { } member)
                     return null;
-                var rendered = Expression(value, scope);
-                if (rendered is null)
-                    return null;
-                members.Add($"{property.Key} = {rendered.Text}");
+                members.Add(member);
             }
             return new Rendered(members.Count == 0 ? "{}" : $"{{ {string.Join("; ", members)} }}", Precedence.Atom);
         }
+
+        private string? NamedValue(ScriptProperty property, ScriptExpression value, Scope scope) =>
+            Expression(value, scope) is { } rendered ? $"{property.Key} = {rendered.Text}" : null;
 
         private Rendered? Unary(ScriptUnary unary, Scope scope)
         {
