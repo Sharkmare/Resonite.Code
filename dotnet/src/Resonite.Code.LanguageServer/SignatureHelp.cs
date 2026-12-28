@@ -135,21 +135,11 @@ public static class SignatureHelp
             return (statement[^1].Text, 0, []);
         if (!statement[^1].IsSymbol(">"))
             return (null, 0, []);
-        var depth = 0;
-        for (var index = statement.Count - 1; index >= 0; index--)
-        {
-            if (statement[index].IsSymbol(">"))
-                depth++;
-            else if (statement[index].IsSymbol("<") && --depth == 0)
-            {
-                if (index == 0 || statement[index - 1].Kind != TokenKind.Identifier)
-                    return (null, 0, []);
-                var arguments = TopLevelArguments(statement, index, statement.Count - 1);
-                return (statement[index - 1].Text, arguments.Count, arguments);
-            }
-        }
-
-        return (null, 0, []);
+        var open = TokenAngles.MatchingOpen(statement, statement.Count - 1);
+        if (open < 1 || statement[open - 1].Kind != TokenKind.Identifier)
+            return (null, 0, []);
+        var arguments = TopLevelArguments(statement, open, statement.Count - 1);
+        return (statement[open - 1].Text, arguments.Count, arguments);
     }
 
     private static List<string> TopLevelArguments(List<Token> statement, int open, int close)

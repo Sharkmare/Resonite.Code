@@ -140,18 +140,10 @@ public static class CursorContexts
             return null;
         if (statement[end].IsSymbol(">"))
         {
-            var depth = 0;
-            for (var index = end; index >= 0; index--)
-            {
-                if (statement[index].IsSymbol(">"))
-                    depth++;
-                else if (statement[index].IsSymbol("<") && --depth == 0)
-                    return index > 0 && statement[index - 1].Kind == TokenKind.Identifier
-                        ? new Call(statement[index - 1].Text, ArgumentCount(statement, index))
-                        : null;
-            }
-
-            return null;
+            var open = TokenAngles.MatchingOpen(statement, end);
+            return open > 0 && statement[open - 1].Kind == TokenKind.Identifier
+                ? new Call(statement[open - 1].Text, ArgumentCount(statement, open))
+                : null;
         }
 
         return statement[end].Kind == TokenKind.Identifier ? new Call(statement[end].Text, 0) : null;

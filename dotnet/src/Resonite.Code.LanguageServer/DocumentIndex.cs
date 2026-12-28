@@ -742,7 +742,7 @@ public sealed class DocumentIndex
         var arguments = new List<string>();
         if (after < end && statement[after].IsSymbol("<"))
         {
-            var close = MatchingAngle(statement, after, end);
+            var close = TokenAngles.MatchingClose(statement, after, end);
             arguments = TypeArguments(statement, after, close < 0 ? end : close + 1);
             after = close < 0 ? end : close + 1;
         }
@@ -774,20 +774,6 @@ public sealed class DocumentIndex
         }
 
         return arguments;
-    }
-
-    private static int MatchingAngle(List<Token> statement, int open, int end)
-    {
-        var depth = 0;
-        for (var index = open; index < end; index++)
-        {
-            if (statement[index].IsSymbol("<"))
-                depth++;
-            else if (statement[index].IsSymbol(">") && --depth == 0)
-                return index;
-        }
-
-        return -1;
     }
 
     private void VariablePath(Token token, bool declaration)
