@@ -340,6 +340,13 @@ public sealed class TranspilerTests
     }
 
     [Fact]
+    public void AStringContinuationCountsAsALine()
+    {
+        var result = Transpiler.Transpile("const s = \"a\\\nb\";\nclass A {}\n");
+        Assert.Contains(result.Findings, finding => finding.Position.Line == 3);
+    }
+
+    [Fact]
     public void ARefusedFileGivesNoText()
     {
         var result = Transpiler.Transpile("""

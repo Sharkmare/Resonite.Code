@@ -154,7 +154,7 @@ public static class TsLexer
             else if (first is '"' or '\'')
             {
                 int start = index;
-                var value = ReadString(source, ref index, first, position);
+                var value = ReadString(source, ref index, ref line, ref lineStart, first, position);
                 token = new TsToken(TsTokenKind.String, source[start..index], value, position, newline, comments.ToList());
             }
             else if (first == '`')
@@ -179,7 +179,7 @@ public static class TsLexer
 
     private static char Peek(string source, int index) => index < source.Length ? source[index] : '\0';
 
-    private static string ReadString(string source, ref int index, char quote, ScriptPosition position)
+    private static string ReadString(string source, ref int index, ref int line, ref int lineStart, char quote, ScriptPosition position)
     {
         var text = new StringBuilder();
         index++;
@@ -195,7 +195,7 @@ public static class TsLexer
                 text.Append(current);
                 continue;
             }
-            ReadEscape(source, ref index, text, position);
+            ReadEscape(source, ref index, ref line, ref lineStart, text, position);
         }
     }
 
@@ -219,13 +219,13 @@ public static class TsLexer
             if (current == '$' && Peek(source, index) == '{')
                 substitution = true;
             if (current == '\\')
-                ReadEscape(source, ref index, text, position);
+                ReadEscape(source, ref index, ref line, ref lineStart, text, position);
             else
                 text.Append(current);
         }
     }
 
-    private static void ReadEscape(string source, ref int index, StringBuilder text, ScriptPosition position)
+    private static void ReadEscape(string source, ref int index, ref int line, ref int lineStart, StringBuilder text, ScriptPosition position)
     {
         if (index >= source.Length)
             throw new ScriptSyntaxException(position, "a string ends in a lone backslash");
@@ -254,11 +254,14 @@ public static class TsLexer
             case 'u':
                 text.Append((char)HexValue(source, ref index, 4, position));
                 break;
-            case '\r':
-                if (Peek(source, index) == '\n')
-                    index++;
+            case '\r' when Peek(source, index) != '\n':
                 break;
+            case '\r':
+                index++;
+                goto case '\n';
             case '\n':
+                line++;
+                lineStart = index;
                 break;
             default:
                 text.Append(escape);
