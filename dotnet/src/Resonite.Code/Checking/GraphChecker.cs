@@ -120,22 +120,10 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
 
     private void CollectSteps(IReadOnlyList<Step> steps)
     {
-        foreach (var step in steps)
+        foreach (var node in steps.NodeSteps())
         {
-            switch (step)
-            {
-                case NodeStep node:
-                    if (node.Name is not null)
-                        Define(node.Name, new NameEntry(NameKind.Step, node.Position, null, node));
-                    foreach (var block in node.Outputs)
-                        CollectSteps(block.Steps);
-                    break;
-                case IfStep branch:
-                    CollectSteps(branch.Then);
-                    if (branch.Else is not null)
-                        CollectSteps(branch.Else);
-                    break;
-            }
+            if (node.Name is not null)
+                Define(node.Name, new NameEntry(NameKind.Step, node.Position, null, node));
         }
     }
 

@@ -71,7 +71,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         }
 
         _takenNames.UnionWith(_lets.Keys);
-        _takenNames.UnionWith(items.OfType<WhenItem>().SelectMany(whenItem => StepNames(whenItem.Steps)));
+        _takenNames.UnionWith(items.OfType<WhenItem>().SelectMany(whenItem => whenItem.Steps.NodeSteps()).Select(node => node.Name).OfType<string>());
 
         foreach (var item in items)
             CollectNamedSteps(item);
@@ -103,41 +103,14 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         return _graph;
     }
 
-    private static IEnumerable<string> StepNames(IReadOnlyList<Step> steps) => steps.SelectMany(step => step switch
-    {
-        NodeStep node => node.Outputs.SelectMany(block => StepNames(block.Steps)).Concat(node.Name is { } name ? [name] : []),
-        IfStep branch => StepNames(branch.Then).Concat(branch.Else is null ? [] : StepNames(branch.Else)),
-        _ => [],
-    });
-
     private void CollectNamedSteps(GraphItem item)
     {
         if (item is not WhenItem whenItem)
             return;
-        CollectNamedSteps(whenItem.Steps);
-    }
-
-    private void CollectNamedSteps(IReadOnlyList<Step> steps)
-    {
-        foreach (var step in steps)
+        foreach (var node in whenItem.Steps.NodeSteps())
         {
-            switch (step)
-            {
-                case NodeStep { Name: { } name } node:
-                    _namedSteps[name] = NewNode(node.Call, name);
-                    foreach (var block in node.Outputs)
-                        CollectNamedSteps(block.Steps);
-                    break;
-                case NodeStep node:
-                    foreach (var block in node.Outputs)
-                        CollectNamedSteps(block.Steps);
-                    break;
-                case IfStep branch:
-                    CollectNamedSteps(branch.Then);
-                    if (branch.Else is not null)
-                        CollectNamedSteps(branch.Else);
-                    break;
-            }
+            if (node.Name is { } name)
+                _namedSteps[name] = NewNode(node.Call, name);
         }
     }
 
