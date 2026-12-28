@@ -83,7 +83,7 @@ dotnet run --project dotnet/src/Resonite.Code.Cli -- catalog --out resonite.cata
 
 ## Laying out graphs
 
-A graph built from text has no positions, and a graph nobody can follow in the world is unfinished. `Resonite.Code.Layout` places the nodes of a ProtoFlux graph to be read, with a column layout ported from our internal EX0Link mod:
+A graph built from text has no positions, and a graph nobody can follow in the world is unfinished. `Resonite.Code.Layout` places the nodes of a ProtoFlux graph to be read, with a column layout:
 
 - a statement is a band, the bands follow each other downwards, and the node an impulse fires stands one column right of the node that fires it
 - what a node reads stands one column left, stacked in port order; a source read from several places stands behind the plane beside its first reader
@@ -147,7 +147,7 @@ It also answers, from the text's own structure so it keeps working while a file 
 | semantic tokens | keywords, types, node calls, ports, ids and names, members, enum values, strings, numbers, operators and comments, in the standard token types every theme colours |
 | `resoniteCode/typeColors` | every type and literal with the colour Resonite draws its type in on a ProtoFlux node (`DatatypeColorHelper.GetTypeColor`: primitives by class and rank, vectors and matrices by their element, quaternions, `Slot`, `User`, a nullable at half alpha, any other type a hue from the CRC-32 of its engine name), lifted toward white or black only as far as a contrast of 4.5 on the given `background` needs. A literal takes the type of the value constructor it is an argument of (`float3(1, 2, 3)` holds floats), else its shape's |
 
-These were ported from our internal tools and their tests. The catalog is the client's `initializationOptions.catalog`, else `--catalog`, else `RESONITE_CODE_CATALOG`, else one the server generates from the Resonite install when it starts; with none at all it reports syntax errors only.
+The catalog is the client's `initializationOptions.catalog`, else `--catalog`, else `RESONITE_CODE_CATALOG`, else one the server generates from the Resonite install when it starts; with none at all it reports syntax errors only.
 
 The VS Code and Sublime Text packages start it (`install.py` publishes the server into the package). Any other editor with an LSP client runs `resonite-code lsp` for files ending in `.rcode`.
 
