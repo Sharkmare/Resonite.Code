@@ -177,19 +177,27 @@ public sealed partial class ObjectPush
             var written = Member(member.Member, member.Value);
             if (_referencedMembers.Contains((component, member.Member.Name)))
                 written["id"] = MemberId(componentId, member.Member.Name);
-            if (_memberTargets.Count > 0)
-                _deferred.Add(new DeferredMember(componentId, member.Member.Name, written, [.. _memberTargets]));
-            else
-                members[member.Member.Name] = written;
+            WriteOrDefer(componentId, member.Member.Name, written, members, _deferred);
         }
 
-        _operations.Add(new JsonObject
-        {
-            ["$type"] = "addComponent",
-            ["containerSlotId"] = slotId,
-            ["data"] = new JsonObject { ["id"] = componentId, ["componentType"] = Encode(binding), ["members"] = members },
-        });
+        AddComponentOperation(slotId, componentId, Encode(binding), members);
     }
+
+    // _memberTargets holds the placeholders the value was built with; a value holding any waits for the second batch.
+    private void WriteOrDefer(string componentId, string name, JsonObject written, JsonObject members, List<DeferredMember> deferred)
+    {
+        if (_memberTargets.Count > 0)
+            deferred.Add(new DeferredMember(componentId, name, written, [.. _memberTargets]));
+        else
+            members[name] = written;
+    }
+
+    private void AddComponentOperation(string slotId, string componentId, string componentType, JsonObject members) => _operations.Add(new JsonObject
+    {
+        ["$type"] = "addComponent",
+        ["containerSlotId"] = slotId,
+        ["data"] = new JsonObject { ["id"] = componentId, ["componentType"] = componentType, ["members"] = members },
+    });
 
     /// <summary>The checker has held the value to the member's kind, so each case reads the shape it was given.</summary>
     internal JsonObject Member(CatalogMember definition, Expression value)

@@ -127,10 +127,7 @@ public sealed partial class ObjectPush
             {
                 _memberTargets.Clear();
                 var written = value();
-                if (_memberTargets.Count > 0)
-                    deferred.Add(new DeferredMember(componentId, name, written, [.. _memberTargets]));
-                else
-                    members[name] = written;
+                WriteOrDefer(componentId, name, written, members, deferred);
             }
 
             var content = node.Content ?? NodeContent.Empty;
@@ -170,14 +167,7 @@ public sealed partial class ObjectPush
             if (nodeIdentity.Exists)
                 _existingWrites.Add(new ExistingWrite(componentId, members));
             else
-            {
-                _operations.Add(new JsonObject
-                {
-                    ["$type"] = "addComponent",
-                    ["containerSlotId"] = slotId,
-                    ["data"] = new JsonObject { ["id"] = componentId, ["componentType"] = EncodeNode(node.Type), ["members"] = members },
-                });
-            }
+                AddComponentOperation(slotId, componentId, EncodeNode(node.Type), members);
 
             _deferred.AddRange(deferred);
 
@@ -192,21 +182,11 @@ public sealed partial class ObjectPush
                         layout.Graph.Nodes.Single(other => other.Id == content.DrivesCompanion.NodeId), content.DrivesCompanion.Port));
                 var proxyId = nodeIdentity.ProxyId ?? slotId + "_drive";
                 var proxyMembers = new JsonObject { ["Node"] = LinkValues.Reference(componentId) };
-                if (_memberTargets.Count > 0)
-                    _deferred.Add(new DeferredMember(proxyId, "Drive", drive, [.. _memberTargets]));
-                else
-                    proxyMembers["Drive"] = drive;
+                WriteOrDefer(proxyId, "Drive", drive, proxyMembers, _deferred);
                 if (nodeIdentity.Exists)
                     _existingWrites.Add(new ExistingWrite(proxyId, proxyMembers));
                 else
-                {
-                    _operations.Add(new JsonObject
-                    {
-                        ["$type"] = "addComponent",
-                        ["containerSlotId"] = slotId,
-                        ["data"] = new JsonObject { ["id"] = proxyId, ["componentType"] = EncodeProxy(node.Type), ["members"] = proxyMembers },
-                    });
-                }
+                    AddComponentOperation(slotId, proxyId, EncodeProxy(node.Type), proxyMembers);
             }
         }
     }
@@ -232,22 +212,14 @@ public sealed partial class ObjectPush
             : global.Reference is null ? LinkValues.Reference(null) : ReferenceMember(global.Reference);
         value["id"] = MemberId(companionId, held);
         var members = new JsonObject();
-        if (_memberTargets.Count > 0)
-            _deferred.Add(new DeferredMember(companionId, held, value, [.. _memberTargets]));
-        else
-            members[held] = value;
+        WriteOrDefer(companionId, held, value, members, _deferred);
         if (exists)
         {
             _existingWrites.Add(new ExistingWrite(companionId, members));
             return;
         }
 
-        _operations.Add(new JsonObject
-        {
-            ["$type"] = "addComponent",
-            ["containerSlotId"] = slotId,
-            ["data"] = new JsonObject { ["id"] = companionId, ["componentType"] = Encode(new BoundComponent(definition, [type])), ["members"] = members },
-        });
+        AddComponentOperation(slotId, companionId, Encode(new BoundComponent(definition, [type])), members);
     }
 
     private static string CompanionMember(string companionId, FluxNode node, string port) =>
