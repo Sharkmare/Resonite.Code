@@ -101,7 +101,7 @@ internal sealed partial class GraphChecker
             case VariableExpression variable:
                 return variable.Type is not null ? TypeText.Format(variable.Type) : owner?.Model.Variables.GetValueOrDefault(variable.Path);
             case CallExpression call when call.Type.Arguments.Count == 0 && ConstructorName().IsMatch(call.Type.Name):
-                return call.Type.Name == "euler" ? "floatQ" : call.Type.Name;
+                return call.ConstructedType();
             case CallExpression call:
                 return SingleOutput(call);
             case MemberExpression member:
@@ -222,29 +222,26 @@ internal sealed partial class GraphChecker
     private void ResolveOperator(Expression expression)
     {
         string group;
-        List<(string? Port, Expression Operand)> operands;
         string written;
         switch (expression)
         {
             case BinaryExpression binary when BinaryOverloads.TryGetValue(binary.Operator, out var binaryGroup):
                 group = binaryGroup;
-                operands = [("A", binary.Left), ("B", binary.Right)];
                 written = binary.Operator;
                 break;
             case UnaryExpression unary when UnaryOverloads.TryGetValue(unary.Operator, out var unaryGroup):
                 group = unaryGroup;
-                operands = [(null, unary.Operand)];
                 written = unary.Operator;
                 break;
-            case ConditionalExpression conditional:
+            case ConditionalExpression:
                 group = ConditionalOverload;
-                operands = [("Condition", conditional.Condition), ("OnTrue", conditional.WhenTrue), ("OnFalse", conditional.WhenFalse)];
                 written = "?:";
                 break;
             default:
                 return;
         }
 
+        var operands = expression.Operands()!;
         var types = OperandTypes(operands.Select(operand => operand.Operand).ToList());
         if (types.Any(type => type is null))
             return;

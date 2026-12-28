@@ -315,7 +315,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
     {
         if (call.Arguments.Any(argument => !IsConstant(argument.Value)))
             throw new LoweringException(call.Position, $"{TypeText.Format(call.Type)}(...) built from values that are not constants is not lowered yet: use the Pack node");
-        return Constant(call, call.Type.Name == "euler" ? "floatQ" : call.Type.Name, name);
+        return Constant(call, call.ConstructedType(), name);
     }
 
     private Source Constant(Expression value, string type, string? name = null)
@@ -398,15 +398,10 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         var resolved = checkResult.Operators?.GetValueOrDefault(expression)
             ?? throw new LoweringException(expression.Position, "the operator has no resolved node; check the file first");
         var pending = Add(resolved.Node, resolved.TypeArguments);
-        var operands = expression switch
+        var operands = expression.Operands() ?? throw new LoweringException(expression.Position, "not an operator");
+        foreach (var (named, operand) in operands)
         {
-            BinaryExpression binary => [("A", binary.Left), ("B", binary.Right)],
-            UnaryExpression unary => [(resolved.Node.Inputs.Keys.First(), unary.Operand)],
-            ConditionalExpression conditional => new List<(string, Expression)> { ("Condition", conditional.Condition), ("OnTrue", conditional.WhenTrue), ("OnFalse", conditional.WhenFalse) },
-            _ => throw new LoweringException(expression.Position, "not an operator"),
-        };
-        foreach (var (port, operand) in operands)
-        {
+            var port = named ?? resolved.Node.Inputs.Keys.First();
             var type = Bind(pending, resolved.Node.Inputs[port]);
             Wire(Value(operand, type), pending.Id, port, type);
         }
