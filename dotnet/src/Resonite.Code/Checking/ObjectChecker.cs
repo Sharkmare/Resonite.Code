@@ -141,7 +141,7 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
             case ComponentElement { Component.Binding: null } or ExternalElement { Binding: null }:
                 return new ResolvedReference(element, true, null);
             case ComponentElement or ExternalElement:
-                var binding = element is ComponentElement component ? component.Component.Binding! : ((ExternalElement)element).Binding!;
+                var binding = element.BoundComponent()!;
                 if (binding.Member(first) is not { } member)
                 {
                     findings.Error(FindingCodes.UndefinedReference, reference.Position, $"{reference}: {binding.DisplayName} has no member '{first}'{Checker.Suggest(first, binding.MemberNames)}");
@@ -205,12 +205,7 @@ internal sealed partial class ObjectChecker(Catalog catalog, FindingList finding
             return null;
         if (resolved.IsMember)
             return Describe(resolved);
-        var binding = element switch
-        {
-            ComponentElement component => component.Component.Binding,
-            ExternalElement external => external.Binding,
-            _ => null,
-        };
+        var binding = element.BoundComponent();
         if (element is ComponentElement { Component.Binding: null } or ExternalElement { Binding: null, IsSlot: false })
             return null;
         return binding is not null && binding.Implements(target) ? null : Describe(resolved);

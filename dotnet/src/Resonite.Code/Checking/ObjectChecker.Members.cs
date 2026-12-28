@@ -251,12 +251,7 @@ internal sealed partial class ObjectChecker
 
         if (Resolve(reference with { Members = [] }) is not { } resolved)
             return false;
-        var binding = resolved.Element switch
-        {
-            ComponentElement component => component.Component.Binding,
-            ExternalElement external => external.Binding,
-            _ => null,
-        };
+        var binding = resolved.Element.BoundComponent();
         var method = reference.Members[0];
         if (binding is null)
         {

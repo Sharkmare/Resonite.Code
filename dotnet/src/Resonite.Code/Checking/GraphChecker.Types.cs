@@ -95,7 +95,7 @@ internal sealed partial class GraphChecker
                 return _references.GetValueOrDefault(reference) switch
                 {
                     { IsMember: true, FieldType: var fieldType } => fieldType,
-                    { IsMember: false, Element: var element } => ElementType(element),
+                    { IsMember: false, Element: var element } => element.TypeName() ?? ElementReference,
                     _ => null,
                 };
             case VariableExpression variable:
@@ -112,15 +112,6 @@ internal sealed partial class GraphChecker
                 return null;
         }
     }
-
-    private static string ElementType(ObjectElement element) => element switch
-    {
-        SlotElement => "Slot",
-        ExternalElement { IsSlot: true } => "Slot",
-        ComponentElement { Component.Binding: { } binding } => binding.DisplayName,
-        ExternalElement { Binding: { } binding } => binding.DisplayName,
-        _ => ElementReference,
-    };
 
     private Callable? KnownCallable(Expression target) => target switch
     {

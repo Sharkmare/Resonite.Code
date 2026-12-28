@@ -369,12 +369,7 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         var name = reference.Members[0];
         if (element is SlotElement)
             return (false, SlotProperties.ReadableType(name) ?? throw new LoweringException(reference.Position, $"a slot has no field {name}"));
-        var binding = element switch
-        {
-            ComponentElement component => component.Component.Binding,
-            ExternalElement external => external.Binding,
-            _ => null,
-        } ?? throw new LoweringException(reference.Position, $"{reference} is not a member of a component the catalog knows");
+        var binding = element.BoundComponent() ?? throw new LoweringException(reference.Position, $"{reference} is not a member of a component the catalog knows");
         var member = binding.Member(name) ?? throw new LoweringException(reference.Position, $"{reference} names no member");
         if (reference.ListIndex is not null && reference.Members.Count == 1)
         {
@@ -395,13 +390,8 @@ internal sealed class Lowerer(Catalog catalog, CheckResult checkResult, ObjectMo
         };
     }
 
-    private string ElementType(ReferenceExpression reference) => owner?.Elements.GetValueOrDefault(reference.Id) switch
-    {
-        SlotElement or ExternalElement { IsSlot: true } => SlotType,
-        ComponentElement { Component.Binding: { } binding } => binding.DisplayName,
-        ExternalElement { Binding: { } binding } => binding.DisplayName,
-        _ => throw new LoweringException(reference.Position, $"{reference} is not an element a graph can read"),
-    };
+    private string ElementType(ReferenceExpression reference) => owner?.Elements.GetValueOrDefault(reference.Id)?.TypeName()
+        ?? throw new LoweringException(reference.Position, $"{reference} is not an element a graph can read");
 
     private Source Operator(Expression expression)
     {

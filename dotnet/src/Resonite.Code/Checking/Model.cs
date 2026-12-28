@@ -125,6 +125,19 @@ public sealed record UiElementElement(string Id, UiElement Element, SourcePositi
 
 public sealed record GraphElement(string Id, GraphDeclaration Graph, SourcePosition Position) : ObjectElement(Id, Position);
 
+internal static class ObjectElements
+{
+    public static BoundComponent? BoundComponent(this ObjectElement element) => element switch
+    {
+        ComponentElement component => component.Component.Binding,
+        ExternalElement external => external.Binding,
+        _ => null,
+    };
+
+    public static string? TypeName(this ObjectElement element) =>
+        element is SlotElement or ExternalElement { IsSlot: true } ? "Slot" : element.BoundComponent()?.DisplayName;
+}
+
 public sealed class ObjectModel(ObjectDeclaration declaration, ObjectSlot root)
 {
     public ObjectDeclaration Declaration { get; } = declaration;
