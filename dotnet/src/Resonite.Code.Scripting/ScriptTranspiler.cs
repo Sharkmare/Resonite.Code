@@ -504,11 +504,8 @@ public static partial class ScriptTranspiler
             {
                 case ScriptIdentifier or ScriptMember:
                     return DottedName(expression);
-                case ScriptInstantiation instantiation when DottedName(instantiation.Target) is { } generic:
-                {
-                    var arguments = instantiation.TypeArguments.Select(TypeText).ToList();
-                    return arguments.Any(argument => argument is null) ? null : $"{generic}<{string.Join(", ", arguments)}>";
-                }
+                case ScriptInstantiation instantiation when DottedName(instantiation.Target) is { } name:
+                    return Generic(name, instantiation.TypeArguments);
                 default:
                     return null;
             }
@@ -521,6 +518,13 @@ public static partial class ScriptTranspiler
             _ => null,
         };
 
+        // Every argument is read even after one is refused, so all refusals are reported.
+        private string? Generic(string name, IReadOnlyList<ScriptType> types)
+        {
+            var arguments = types.Select(TypeText).ToList();
+            return arguments.Any(argument => argument is null) ? null : $"{name}<{string.Join(", ", arguments)}>";
+        }
+
         private string? TypeText(ScriptType type)
         {
             switch (type)
@@ -532,10 +536,7 @@ public static partial class ScriptTranspiler
                         Refuse(RefusalCodes.UnsupportedSyntax, named.Position, $"the qualified type {named.Name}: write the type's own name");
                         return null;
                     }
-                    if (named.Arguments.Count == 0)
-                        return named.Name;
-                    var arguments = named.Arguments.Select(TypeText).ToList();
-                    return arguments.Any(argument => argument is null) ? null : $"{named.Name}<{string.Join(", ", arguments)}>";
+                    return named.Arguments.Count == 0 ? named.Name : Generic(named.Name, named.Arguments);
                 }
                 case ScriptUnionType union:
                 {

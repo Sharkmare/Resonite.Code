@@ -268,10 +268,9 @@ public static partial class ScriptTranspiler
             var type = callee.Name;
             if (call.TypeArguments.Count > 0)
             {
-                var arguments = call.TypeArguments.Select(TypeText).ToList();
-                if (arguments.Any(argument => argument is null))
+                if (Generic(type, call.TypeArguments) is not { } generic)
                     return null;
-                type += $"<{string.Join(", ", arguments)}>";
+                type = generic;
             }
 
             var written = new List<string>();
