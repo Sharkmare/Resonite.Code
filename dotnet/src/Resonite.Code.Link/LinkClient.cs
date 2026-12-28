@@ -128,21 +128,12 @@ public sealed partial class LinkClient : IDisposable
     private async Task<JsonArray> DeferredOperations(PushPlan plan)
     {
         var memberIds = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var componentId in plan.Deferred.SelectMany(member => member.Targets).Select(target => target.ComponentId).Distinct())
-            foreach (var (path, id) in await ComponentMemberIds(componentId).ConfigureAwait(false))
-                memberIds[path] = id;
+        await AddTargetIds(memberIds, plan.Deferred.SelectMany(member => member.Targets)).ConfigureAwait(false);
 
         var operations = new JsonArray();
         foreach (var deferred in plan.Deferred)
         {
-            var member = (JsonObject)deferred.Member.DeepClone();
-            foreach (var target in deferred.Targets)
-            {
-                if (!memberIds.TryGetValue(target.Placeholder, out var resolved))
-                    throw new LinkException($"{target.ComponentId} has no member {target.Member}");
-                Replace(member, target.Placeholder, resolved);
-            }
-
+            var member = Resolved(deferred, memberIds);
             operations.Add(new JsonObject
             {
                 ["$type"] = "updateComponent",
@@ -151,6 +142,26 @@ public sealed partial class LinkClient : IDisposable
         }
 
         return operations;
+    }
+
+    private async Task AddTargetIds(Dictionary<string, string> memberIds, IEnumerable<MemberTarget> targets)
+    {
+        foreach (var componentId in targets.Select(target => target.ComponentId).Distinct(StringComparer.Ordinal).ToList())
+            foreach (var (path, id) in await ComponentMemberIds(componentId).ConfigureAwait(false))
+                memberIds[path] = id;
+    }
+
+    private static JsonObject Resolved(DeferredMember deferred, Dictionary<string, string> memberIds)
+    {
+        var member = (JsonObject)deferred.Member.DeepClone();
+        foreach (var target in deferred.Targets)
+        {
+            if (!memberIds.TryGetValue(target.Placeholder, out var resolved))
+                throw new LinkException($"{target.ComponentId} has no member {target.Member}");
+            Replace(member, target.Placeholder, resolved);
+        }
+
+        return member;
     }
 
     /// <summary>A list element's members are keyed List[N].Member, the form ObjectPush gives their placeholders.</summary>

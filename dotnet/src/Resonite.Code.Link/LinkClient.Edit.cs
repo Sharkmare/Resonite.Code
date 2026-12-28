@@ -25,12 +25,7 @@ public sealed partial class LinkClient
             ThrowOnFailures("the edit's additions failed", Failures(plan.Additions, await RunBatch(plan.Additions).ConfigureAwait(false)));
 
         var memberIds = new Dictionary<string, string>(plan.KnownMemberIds, StringComparer.Ordinal);
-        foreach (var componentId in plan.Deferred.SelectMany(member => member.Targets).Where(target => !memberIds.ContainsKey(target.Placeholder))
-                     .Select(target => target.ComponentId).Distinct(StringComparer.Ordinal).ToList())
-        {
-            foreach (var (path, id) in await ComponentMemberIds(componentId).ConfigureAwait(false))
-                memberIds[path] = id;
-        }
+        await AddTargetIds(memberIds, plan.Deferred.SelectMany(member => member.Targets).Where(target => !memberIds.ContainsKey(target.Placeholder))).ConfigureAwait(false);
 
         var updates = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
         var memberCount = 0;
@@ -49,14 +44,7 @@ public sealed partial class LinkClient
             foreach (var (name, member) in write.Members)
                 Offer(write.ComponentId, name, (JsonObject)member!.DeepClone());
         foreach (var deferred in plan.Deferred)
-        {
-            var member = (JsonObject)deferred.Member.DeepClone();
-            foreach (var target in deferred.Targets)
-                Replace(member, target.Placeholder, memberIds.TryGetValue(target.Placeholder, out var resolved)
-                    ? resolved
-                    : throw new LinkException($"{target.ComponentId} has no member {target.Member}"));
-            Offer(deferred.ComponentId, deferred.MemberName, member);
-        }
+            Offer(deferred.ComponentId, deferred.MemberName, Resolved(deferred, memberIds));
 
         var operations = new JsonArray();
         foreach (var (componentId, members) in updates)
