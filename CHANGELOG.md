@@ -4,6 +4,8 @@ Written from the commit history by `python checks/changelog.py --write`, never b
 
 ## Unreleased
 
+- docs: Credit where the graph layout comes from (3d4d92b)
+- docs: Describe the code without naming internal tools (e233e53)
 - fix: A bad operation name breaks the written text (88481b1)
 - fix: Python slot errors show TypeScript syntax (bf35018)
 - fix: Cast refuses a plain template path (444581b)
