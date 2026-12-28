@@ -491,7 +491,7 @@ internal sealed partial class GraphChecker(Catalog catalog, FindingList findings
 
     private void CheckModuleUse(CallExpression call, ModuleDeclaration module)
     {
-        var inputs = module.Items.OfType<InputItem>().Where(input => !input.IsImpulse).ToDictionary(input => input.Name);
+        var inputs = module.Items.OfType<InputItem>().Where(input => !input.IsImpulse).DistinctBy(input => input.Name).ToDictionary(input => input.Name);
         var given = new HashSet<string>(StringComparer.Ordinal);
         foreach (var argument in call.Arguments)
         {

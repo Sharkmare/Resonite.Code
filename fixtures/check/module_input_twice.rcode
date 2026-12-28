@@ -1,0 +1,9 @@
+module Snapped {
+  in value: float
+  in value: float
+  out snapped: float = value
+}
+
+graph Loose {
+  let half = Snapped(value = 3)
+}
