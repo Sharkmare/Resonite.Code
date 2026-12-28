@@ -333,6 +333,13 @@ public sealed class TranspilerTests
     }
 
     [Fact]
+    public void AClassWithNoBodyIsASyntaxError()
+    {
+        var finding = Assert.Single(Transpiler.Transpile("const a = class").Findings);
+        Assert.Equal((RefusalCodes.Syntax, 1), (finding.Code, finding.Position.Line));
+    }
+
+    [Fact]
     public void ARefusedFileGivesNoText()
     {
         var result = Transpiler.Transpile("""

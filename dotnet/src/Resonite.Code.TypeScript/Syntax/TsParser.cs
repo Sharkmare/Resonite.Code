@@ -964,7 +964,7 @@ public sealed class TsParser
                 return new ScriptFunctionExpression(parameters, ParseBlock(), null, false, false, token.Position);
             }
             case "class":
-                while (!Current.Is("{"))
+                while (!Current.Is("{") && Current.Kind != TsTokenKind.End)
                     Advance();
                 SkipBraces();
                 return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, "class", token.Position);
