@@ -211,6 +211,10 @@ public sealed class CommandTests : IDisposable
         Assert.False(Transpiler.Transpile("with when(a):\n    x = Foo()\n").Succeeded);
 
     [Fact]
+    public void AnOctalEscapeIsOneCharacter() =>
+        Assert.Contains("\"A B\"", Transpiler.Transpile("thing = object(\"\\101 \\102\")\n").Rcode);
+
+    [Fact]
     public void AChangedMeaningWritesNothing() =>
         Assert.Equal((1, false), Transpile(Paths.Read("fixtures", "python", "meaning", "whole_division.py")));
 }

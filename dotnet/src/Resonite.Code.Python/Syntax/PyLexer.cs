@@ -250,7 +250,11 @@ public static class PyLexer
                 case 'n': value.Append('\n'); break;
                 case 'r': value.Append('\r'); break;
                 case 't': value.Append('\t'); break;
-                case '0': value.Append('\0'); break;
+                case 'a': value.Append('\a'); break;
+                case 'b': value.Append('\b'); break;
+                case 'f': value.Append('\f'); break;
+                case 'v': value.Append('\v'); break;
+                case >= '0' and <= '7': value.Append(Octal(code)); break;
                 case '\\' or '"' or '\'': value.Append(code); break;
                 case '\n':
                     _line++;
@@ -263,10 +267,18 @@ public static class PyLexer
             }
         }
 
+        private char Octal(char first)
+        {
+            var code = first - '0';
+            for (var digits = 1; digits < 3 && _index < text.Length && text[_index] is >= '0' and <= '7'; digits++)
+                code = code * 8 + (text[_index++] - '0');
+            return (char)code;
+        }
+
         private string Hex(int digits, ScriptPosition position)
         {
             if (_index + digits > text.Length || !int.TryParse(text.AsSpan(_index, digits), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var code)
-                || code > 0x10FFFF)
+                || code is < 0 or > 0x10FFFF)
                 throw new ScriptSyntaxException(position, "a string escape is not a character");
             _index += digits;
             return code > 0xFFFF ? char.ConvertFromUtf32(code) : ((char)code).ToString();
