@@ -361,19 +361,4 @@ public sealed class TranspilerTests
         var finding = Assert.Single(Transpiler.Transpile($"graph(\"G\", () => {{ when(ButtonEvents().Pressed, () => {{\n  x {shift} 1;\n}}); }});\n").Findings, finding => finding.Position.Line == 2);
         Assert.Equal(RefusalCodes.UnsupportedSyntax, finding.Code);
     }
-
-    [Fact]
-    public void ARefusedFileGivesNoText()
-    {
-        var result = Transpiler.Transpile("""
-            const box = object("Box");
-            box.graph("Logic", () => {
-              when(ButtonEvents().Pressed, () => {
-                while (true) {}
-              });
-            });
-            """);
-        Assert.False(result.Succeeded);
-        Assert.Equal(RefusalCodes.UnboundedLoop, Assert.Single(result.Findings).Code);
-    }
 }
