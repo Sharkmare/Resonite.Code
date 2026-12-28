@@ -59,12 +59,11 @@ public static partial class ScriptTranspiler
         public Dictionary<string, ElementKind> Elements { get; } = new(StringComparer.Ordinal);
     }
 
-    private sealed class SlotBuild(ObjectBuild owner, string name, string? id, ScriptPosition position)
+    private sealed class SlotBuild(ObjectBuild owner, string name, string? id)
     {
         public ObjectBuild Owner { get; } = owner;
         public string Name { get; } = name;
         public string? Id { get; } = id;
-        public ScriptPosition Position { get; } = position;
         public List<SlotEntry> Entries { get; } = [];
     }
 
@@ -74,7 +73,7 @@ public static partial class ScriptTranspiler
 
     private sealed record ComponentEntry(string Type, string? Id, ScriptObject? Members, ScriptPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
 
-    private sealed record ChildEntry(SlotBuild Slot, ScriptObject? Properties, ScriptPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
+    private sealed record ChildEntry(SlotBuild Slot, ScriptPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
 
     private sealed record SpaceEntry(string Name, string? Id, ScriptPosition Position, IReadOnlyList<string> Comments) : SlotEntry(Position, Comments);
 
@@ -264,9 +263,9 @@ public static partial class ScriptTranspiler
             if (!CheckId(id, position))
                 return;
             var build = new ObjectBuild(name.Value, id, position, comments);
-            build.Root = new SlotBuild(build, name.Value, id, position);
+            build.Root = new SlotBuild(build, name.Value, id);
             if (call.Arguments.Count == 2)
-                AddProperties(build.Root, call.Arguments[1], position);
+                AddProperties(build.Root, call.Arguments[1]);
             if (id is not null)
             {
                 build.Elements[id] = ElementKind.Object;
@@ -275,7 +274,7 @@ public static partial class ScriptTranspiler
             _top.Add(new ObjectTop(build));
         }
 
-        private void AddProperties(SlotBuild slot, ScriptExpression properties, ScriptPosition position)
+        private void AddProperties(SlotBuild slot, ScriptExpression properties)
         {
             if (properties is not ScriptObject literal)
             {
@@ -287,7 +286,6 @@ public static partial class ScriptTranspiler
                 if (ReadPropertyValue(property) is { } value)
                     slot.Entries.Add(new PropertyEntry(property.Key!, value, property.Position, []));
             }
-            _ = position;
         }
 
         private ScriptExpression? ReadPropertyValue(ScriptProperty property)
@@ -455,10 +453,10 @@ public static partial class ScriptTranspiler
                 Refuse(RefusalCodes.UnsupportedSyntax, position, "slot takes a name string and an optional object of slot properties: x.slot(\"Panel\", { Position: ... })");
                 return null;
             }
-            var child = new SlotBuild(parent.Owner, name.Value, id, position);
+            var child = new SlotBuild(parent.Owner, name.Value, id);
             if (call.Arguments.Count == 2)
-                AddProperties(child, call.Arguments[1], position);
-            parent.Entries.Add(new ChildEntry(child, null, position, comments));
+                AddProperties(child, call.Arguments[1]);
+            parent.Entries.Add(new ChildEntry(child, position, comments));
             Bind(parent, id, ElementKind.Slot, child, position);
             return child;
         }

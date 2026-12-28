@@ -12,14 +12,10 @@ public static partial class ScriptTranspiler
 
     private enum NameKind
     {
-        Node,
+        Value,
 
         // The one kind a TypeScript assignment may write: Resonite Code writes only stores.
         Store,
-
-        GraphInput,
-
-        ModuleInput,
 
         LoopIndex,
     }
@@ -42,7 +38,7 @@ public static partial class ScriptTranspiler
             Writer.Open("graph " + RcodeLexical.Name(graph.Name) + (graph.Id is null ? "" : " as " + graph.Id), graph.Position);
             var scope = new Scope(owner, false);
             foreach (var statement in graph.Body.Body!.Statements)
-                WriteGraphItem(statement, scope, null);
+                WriteGraphItem(statement, scope);
             Writer.Close(graph.Position);
         }
 
@@ -101,7 +97,7 @@ public static partial class ScriptTranspiler
                     returned = returnStatement;
                     continue;
                 }
-                WriteGraphItem(statements[index], scope, null);
+                WriteGraphItem(statements[index], scope);
             }
             WriteModuleOutputs(function, dataOutputs, returned, scope);
             Writer.Close(function.Position);
@@ -131,7 +127,7 @@ public static partial class ScriptTranspiler
                 if (parameter.Default is not null)
                     Refuse(RefusalCodes.UnsupportedSyntax, parameter.Position, "an impulse input has no default");
                 Writer.Line($"in {parameter.Name}: impulse", parameter.Position);
-                scope.Names[parameter.Name] = (NameKind.ModuleInput, parameter.Name);
+                scope.Names[parameter.Name] = (NameKind.Value, parameter.Name);
                 return;
             }
             var type = TypeText(parameter.Type);
@@ -143,7 +139,7 @@ public static partial class ScriptTranspiler
             else if (parameter.Default is not null && Expression(parameter.Default, scope) is { } defaultValue)
                 line += " = " + defaultValue.Text;
             Writer.Line(line, parameter.Position);
-            scope.Names[parameter.Name] = (NameKind.ModuleInput, parameter.Name);
+            scope.Names[parameter.Name] = (NameKind.Value, parameter.Name);
         }
 
         private void WriteModuleOutputs(ScriptFunctionDeclaration function, List<ScriptTypeMember> outputs, ScriptReturn? returned, Scope scope)
@@ -190,9 +186,8 @@ public static partial class ScriptTranspiler
             return false;
         }
 
-        private void WriteGraphItem(ScriptStatement statement, Scope scope, string? unused)
+        private void WriteGraphItem(ScriptStatement statement, Scope scope)
         {
-            _ = unused;
             Writer.Comments(statement.Comments, statement.Position);
             switch (statement)
             {
@@ -279,12 +274,12 @@ public static partial class ScriptTranspiler
                     else
                         return;
                 }
-                scope.Names[name] = (scope.IsModule ? NameKind.ModuleInput : NameKind.GraphInput, scope.IsModule ? name : "@" + name);
+                scope.Names[name] = (NameKind.Value, scope.IsModule ? name : "@" + name);
                 Writer.Line(line, declarator.Position);
                 return;
             }
             var value = Expression(declarator.Value, scope);
-            scope.Names[name] = (kind == "let" ? NameKind.Store : NameKind.Node, name);
+            scope.Names[name] = (kind == "let" ? NameKind.Store : NameKind.Value, name);
             if (value is not null)
                 Writer.Line($"let {name} = {value.Text}", declarator.Position);
         }
@@ -366,7 +361,7 @@ public static partial class ScriptTranspiler
                         }
                         if (!CheckName(declarator.Name, declarator.Position))
                             continue;
-                        scope.Names[declarator.Name] = (NameKind.Node, declarator.Name);
+                        scope.Names[declarator.Name] = (NameKind.Value, declarator.Name);
                         WriteNodeStep(declarator.Value, declarator.Name, scope, declarator.Position);
                     }
                     return;
@@ -402,7 +397,7 @@ public static partial class ScriptTranspiler
                         Refuse(RefusalCodes.UnsupportedSyntax, fire.Position, Words.FireUsage);
                         return;
                     }
-                    var via = fire.Arguments.Count == 2 ? " via " + Operation(((ScriptString)fire.Arguments[1]).Value) : "";
+                    var via = fire.Arguments.Count == 2 ? " via " + ((ScriptString)fire.Arguments[1]).Value : "";
                     Writer.Line("fire " + fired.Name + via, position);
                     return;
                 }
@@ -428,8 +423,6 @@ public static partial class ScriptTranspiler
             }
         }
 
-        private static string Operation(string operation) => operation == "*" ? "*" : operation;
-
         private void WriteNodeStep(ScriptExpression expression, string? name, Scope scope, ScriptPosition position)
         {
             string? via = null;
@@ -440,7 +433,7 @@ public static partial class ScriptTranspiler
                     Refuse(RefusalCodes.UnsupportedSyntax, viaCall.Position, Words.ViaUsage);
                     return;
                 }
-                via = Operation(operation.Value);
+                via = operation.Value;
                 if (viaCall.Arguments.Count == 3)
                     inner = inner with { Arguments = [.. inner.Arguments.Count == 0 ? [new ScriptObject([], inner.Position)] : inner.Arguments.Take(1), viaCall.Arguments[2]] };
                 expression = inner;
@@ -608,7 +601,7 @@ public static partial class ScriptTranspiler
                     return null;
                 case ScriptIndex or ScriptAs or ScriptMember or ScriptIdentifier or ScriptParenthesized:
                 {
-                    var rendered = Expression(target is ScriptParenthesized parenthesized ? parenthesized.Inner : target, scope);
+                    var rendered = Expression(target, scope);
                     return rendered?.Text;
                 }
                 default:
