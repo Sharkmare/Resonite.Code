@@ -1,10 +1,3 @@
-"""Break a copy of checks/changelog.py one way and run test_changelog.py against it.
-
-Exits non-zero when the tests catch the break, which is what the runner's --sabotage expects.
-With no --mutation it tries every one and exits 1 if any break goes unnoticed.
-The copy lives in a temporary directory; the repository's own files are never touched.
-"""
-
 import argparse
 import os
 import shutil
@@ -59,7 +52,7 @@ def run_tests_on_mutant(mutation):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Break a copy of checks/changelog.py one way and run test_changelog.py against it.")
     parser.add_argument("--mutation", choices=sorted(MUTATIONS), help="the one break to try (default: all)")
     arguments = parser.parse_args(argv)
     mutations = [arguments.mutation] if arguments.mutation else sorted(MUTATIONS)

@@ -1,15 +1,3 @@
-"""Copies a Resonite Code editor package into an editor's own folder.
-
-    python editors/install.py vscode|visualstudio|sublime [--target FOLDER] [--dry-run] [--no-server]
-
-Without --target the editor's default user folder for this platform is used:
-    vscode        ~/.vscode/extensions/sharkmare.resonite-code-<version>
-    visualstudio  %USERPROFILE%/.vs/Extensions/ResoniteCode           (Windows only)
-    sublime       the Packages folder of Sublime Text 4 (%APPDATA%, ~/Library/Application Support or ~/.config)
-A package already at the target is replaced. Restart VS Code; reopen files in Visual Studio; Sublime reloads itself.
-For VS Code and Sublime Text the language server (resonite-code lsp) is published into the package's server/
-folder with `dotnet publish`, unless --no-server is given; it needs the .NET 11 runtime to run.
-"""
 from __future__ import annotations
 
 import argparse
@@ -75,7 +63,7 @@ def install(editor: str, target: Path, dry_run: bool, with_server: bool) -> None
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Copies a Resonite Code editor package into an editor's own folder.")
     parser.add_argument("editor", choices=sorted(PACKAGE_FOLDERS))
     parser.add_argument("--target", type=Path, help="the folder to copy the package into")
     parser.add_argument("--dry-run", action="store_true", help="print where the package would go")

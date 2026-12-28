@@ -27,7 +27,6 @@ def git(repository, *arguments):
 
 
 def entries(text):
-    """(line, short hash) of every entry, in file order."""
     return [match.groups() for match in map(ENTRY_LINE.match, text.splitlines()) if match]
 
 
@@ -176,7 +175,6 @@ class ReleaseTests(ScratchRepository):
 
 
 def expected_history(repository, revision="HEAD"):
-    """Skip trailers read by git interpret-trailers, so a generator mistake in reading them shows here."""
     hashes = git(repository, "rev-list", "--first-parent", revision).split()
     expected = []
     for commit_hash in hashes:

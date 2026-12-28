@@ -1,12 +1,3 @@
-"""Writes every editor package's grammar and settings from the one source in editors/grammar/.
-
-    python editors/build_editors.py           write the generated files
-    python editors/build_editors.py --check   exit 1 when a generated file is missing or out of date
-
-VS Code and Visual Studio read the TextMate grammar as JSON; Sublime Text reads it as a property list
-(.tmLanguage). The comment settings of Sublime come from the same language configuration VS Code reads.
-Visual Studio's loose extension folder reads only the grammar (Syntaxes/); its language configuration needs a VSIX.
-"""
 from __future__ import annotations
 
 import argparse
@@ -69,7 +60,7 @@ def write_files(files: dict[Path, bytes]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Writes every editor package's grammar and settings from the one source in editors/grammar/.")
     parser.add_argument("--check", action="store_true", help="only report generated files that are out of date")
     arguments = parser.parse_args()
     files = generated_files()

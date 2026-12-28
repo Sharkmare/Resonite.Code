@@ -1,16 +1,3 @@
-"""Write CHANGELOG.md from the commit history.
-
-Every first-parent commit is one line, its subject and short hash, under the
-newest version tag that contains it, or under Unreleased when no tag does.
-A commit message trailer changes that:
-
-    Changelog: skip            leaves the commit out
-    Changelog: <other text>    prints the text in place of the subject
-
-A file cannot list the commit that writes it, so --check accepts a
-CHANGELOG.md that matches either HEAD or HEAD's parent.
-"""
-
 import argparse
 import os
 import re
@@ -55,7 +42,6 @@ def version_key(tag):
 
 
 def version_tags_by_commit(repository, revision):
-    """Map each commit hash to the highest version tag on it, for tags reachable from revision."""
     listing = run_git(repository, "tag", "--merged", revision, "--format=%(refname:short)%09%(objectname)%09%(*objectname)")
     tags_by_commit = {}
     for line in listing.splitlines():
@@ -70,7 +56,6 @@ def version_tags_by_commit(repository, revision):
 
 
 def read_commits(repository, revision):
-    """First-parent commits back to the root, newest first, as (hash, subject, trailer values)."""
     log_format = FIELD_SEPARATOR.join(["%H", "%s", "%(trailers:key=" + TRAILER_KEY + ",valueonly,separator=%x1f)"]) + RECORD_SEPARATOR
     output = run_git(repository, "log", "--first-parent", "--format=" + log_format, revision, "--")
     commits = []
@@ -84,7 +69,6 @@ def read_commits(repository, revision):
 
 
 def changelog_line(subject, trailer_values):
-    """The line a commit prints, or None when its last Changelog trailer says skip."""
     if not trailer_values:
         return subject
     override = trailer_values[-1]
@@ -94,7 +78,6 @@ def changelog_line(subject, trailer_values):
 
 
 def build_sections(commits, tags_by_commit, release_name=None):
-    """Group commits under version headings, newest first: [(heading, [(short hash, line)])]."""
     sections = [(release_name or UNRELEASED, [])]
     for commit_hash, subject, trailer_values in commits:
         tag = tags_by_commit.get(commit_hash)
@@ -125,7 +108,6 @@ def render_revision(repository, revision, release_name=None):
 
 
 def release_notes(repository, tag):
-    """The lines of one tag's section, for a GitHub release body."""
     sections = build_sections(read_commits(repository, tag), version_tags_by_commit(repository, tag))
     for heading, entries in sections:
         if heading == tag:
@@ -138,7 +120,6 @@ def has_parent(repository, revision):
 
 
 def check(repository, changelog_path, revision):
-    """The ways the file differs from what revision or its parent would write, none when it matches."""
     if not os.path.exists(changelog_path):
         return ["%s does not exist; run python checks/changelog.py --write" % changelog_path]
     with open(changelog_path, encoding="utf-8") as changelog_file:
@@ -160,7 +141,7 @@ def check(repository, changelog_path, revision):
 
 
 def parse_arguments(argv):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Write CHANGELOG.md from the commit history.")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--write", action="store_true", help="write CHANGELOG.md for --revision")
     action.add_argument("--check", action="store_true", help="fail when CHANGELOG.md matches neither --revision nor its parent")
