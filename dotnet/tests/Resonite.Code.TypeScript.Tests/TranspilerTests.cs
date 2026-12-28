@@ -353,6 +353,15 @@ public sealed class TranspilerTests
         Assert.Equal((RefusalCodes.Syntax, 1), (finding.Code, finding.Position.Line));
     }
 
+    [Theory]
+    [InlineData(">>=")]
+    [InlineData(">>>=")]
+    public void AShiftAssignmentIsRefusedNotASyntaxError(string shift)
+    {
+        var finding = Assert.Single(Transpiler.Transpile($"graph(\"G\", () => {{ when(ButtonEvents().Pressed, () => {{\n  x {shift} 1;\n}}); }});\n").Findings, finding => finding.Position.Line == 2);
+        Assert.Equal(RefusalCodes.UnsupportedSyntax, finding.Code);
+    }
+
     [Fact]
     public void ARefusedFileGivesNoText()
     {

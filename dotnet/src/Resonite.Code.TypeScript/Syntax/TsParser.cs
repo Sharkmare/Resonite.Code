@@ -628,10 +628,9 @@ public sealed class TsParser
             var op = Advance().Text;
             return new ScriptAssignment(op, target, ParseAssignment(allowIn), start);
         }
-        if (Current.Is(">") && PeekToken().Is(">=") && Adjacent(Current, PeekToken()))
+        if (ShiftAssignmentLength() is var length and > 0)
         {
-            Advance();
-            Advance();
+            _index += length;
             ParseAssignment(allowIn);
             return new ScriptRefusedExpression(RefusalCodes.UnsupportedSyntax, "shift assignment", start);
         }
@@ -739,9 +738,25 @@ public sealed class TsParser
     private static bool Adjacent(TsToken first, TsToken second) =>
         first.Position.Line == second.Position.Line && first.Position.Column + first.Text.Length == second.Position.Column;
 
+    // ">>=" and ">>>=" arrive as '>' tokens followed by ">=".
+    private int ShiftAssignmentLength()
+    {
+        for (var length = 1; length <= 2; length++)
+        {
+            if (!PeekToken(length - 1).Is(">") || !Adjacent(PeekToken(length - 1), PeekToken(length)))
+                return 0;
+            if (PeekToken(length).Is(">="))
+                return length + 1;
+        }
+
+        return 0;
+    }
+
     private string? BinaryOperatorAt(int level, bool allowIn)
     {
         var token = Current;
+        if (level is 7 or 8 && ShiftAssignmentLength() > 0)
+            return null;
         // '>' tokens written together are a shift.
         if (level == 8 && token.Is(">") && PeekToken().Is(">") && Adjacent(token, PeekToken()))
             return PeekToken(2).Is(">") && Adjacent(PeekToken(), PeekToken(2)) ? ">>>" : ">>";
