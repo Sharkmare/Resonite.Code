@@ -45,8 +45,7 @@ public sealed partial class ObjectReader
         var placeholders = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var (memberId, owner) in _memberOwners)
         {
-            var parts = owner.Split('\u0000');
-            placeholders[parts[0] + "." + parts[1]] = memberId;
+            placeholders[owner.Component + "." + owner.Member] = memberId;
         }
 
         return new ReadResult(_text.ToString(), _graphs, linkIds, placeholders);
@@ -196,7 +195,7 @@ public sealed partial class ObjectReader
                 var proxy = Array(live.Slot, "components").First(component => Id(component) == proxyId);
                 if (Target((proxy["members"] as JsonObject)?["Drive"]) is { } driven)
                 {
-                    var owner = _memberOwners.TryGetValue(driven, out var ownerAndName) ? ownerAndName.Split('\u0000')[0] : driven;
+                    var owner = _memberOwners.TryGetValue(driven, out var drivenOwner) ? drivenOwner.Component : driven;
                     if (companionPorts.TryGetValue(owner, out var companionPort))
                         drivesCompanion = companionPort;
                     else
@@ -223,12 +222,8 @@ public sealed partial class ObjectReader
     {
         if (mainIds.ContainsKey(targetId))
             return (targetId, null);
-        if (_memberOwners.TryGetValue(targetId, out var owner))
-        {
-            var parts = owner.Split('\u0000');
-            if (mainIds.ContainsKey(parts[0]))
-                return (parts[0], parts[1]);
-        }
+        if (_memberOwners.TryGetValue(targetId, out var owner) && mainIds.ContainsKey(owner.Component))
+            return (owner.Component, owner.Member);
 
         return (null, null);
     }

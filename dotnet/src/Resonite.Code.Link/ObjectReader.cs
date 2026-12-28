@@ -14,7 +14,9 @@ public sealed partial class ObjectReader
     private readonly Catalog _catalog;
     private readonly string? _prefix;
     private readonly Dictionary<string, string> _textIds = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, string> _memberOwners = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, MemberOwner> _memberOwners = new(StringComparer.Ordinal);
+
+    private readonly record struct MemberOwner(string Component, string Member);
     private readonly HashSet<string> _referenced = new(StringComparer.Ordinal);
     private readonly HashSet<string> _treeIds = new(StringComparer.Ordinal);
     private readonly Dictionary<string, CatalogComponent> _byEncoded = new(StringComparer.Ordinal);
@@ -56,28 +58,28 @@ public sealed partial class ObjectReader
             _treeIds.Add(Id(component));
         foreach (var (key, member) in slot)
             if (member is JsonObject field && field["id"] is { } memberId && key is not ("components" or "children" or "parent"))
-                _memberOwners[memberId.GetValue<string>()] = Id(slot) + "\u0000" + SlotMemberName(key);
+                _memberOwners[memberId.GetValue<string>()] = new(Id(slot), SlotMemberName(key));
         foreach (var component in Array(slot, "components"))
         {
             if (component["members"] is JsonObject members)
                 foreach (var (name, member) in members)
                 {
                     if (member?["id"] is { } memberId)
-                        _memberOwners[memberId.GetValue<string>()] = Id(component) + "\u0000" + name;
+                        _memberOwners[memberId.GetValue<string>()] = new(Id(component), name);
                     if (member?["elements"] is JsonArray elements)
                         for (var index = 0; index < elements.Count; index++)
                         {
                             if (elements[index] is { } element && element["$type"]?.GetValue<string>() != "syncObject" && element["id"] is { } elementId)
-                                _memberOwners[elementId.GetValue<string>()] = Id(component) + "\u0000" + $"{name}[{index}]";
+                                _memberOwners[elementId.GetValue<string>()] = new(Id(component), $"{name}[{index}]");
                             if (elements[index]?["members"] is JsonObject elementMembers)
                                 foreach (var (inner, value) in elementMembers)
                                     if (value?["id"] is { } innerId)
-                                        _memberOwners[innerId.GetValue<string>()] = Id(component) + "\u0000" + $"{name}[{index}].{inner}";
+                                        _memberOwners[innerId.GetValue<string>()] = new(Id(component), $"{name}[{index}].{inner}");
                         }
                 }
             if (component["members"] is JsonObject referencing)
                 foreach (var target in Targets(referencing))
-                    _referenced.Add(_memberOwners.TryGetValue(target, out var owner) ? owner.Split('\u0000')[0] : target);
+                    _referenced.Add(_memberOwners.TryGetValue(target, out var owner) ? owner.Component : target);
         }
 
         foreach (var child in Array(slot, "children"))
@@ -347,8 +349,7 @@ public sealed partial class ObjectReader
             return "null";
         if (_memberOwners.TryGetValue(targetId, out var owner))
         {
-            var parts = owner.Split('\u0000');
-            return $"@{TextId(parts[0])}.{parts[1]}";
+            return $"@{TextId(owner.Component)}.{owner.Member}";
         }
 
         return _treeIds.Contains(targetId) ? "@" + TextId(targetId) : null;
