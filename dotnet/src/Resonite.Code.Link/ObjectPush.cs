@@ -183,7 +183,7 @@ public sealed partial class ObjectPush
         AddComponentOperation(slotId, componentId, Encode(binding), members);
     }
 
-    // _memberTargets holds the placeholders the value was built with; a value holding any waits for the second batch.
+    // A value built with placeholders waits for the second batch.
     private void WriteOrDefer(string componentId, string name, JsonObject written, JsonObject members, List<DeferredMember> deferred)
     {
         if (_memberTargets.Count > 0)
