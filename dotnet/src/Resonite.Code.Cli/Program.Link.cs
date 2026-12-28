@@ -58,7 +58,7 @@ public static partial class Program
         if (options.Positional.Count != 1)
             throw new UsageException("link push takes one file");
         var catalog = LinkCatalog(options);
-        var library = options.ModuleFiles.SelectMany(file => Parser.Parse(ReadSource(file)).Modules).ToList();
+        var library = LoadModules(options.ModuleFiles);
         var result = Checker.Check(ReadSource(options.Positional[0]), catalog, library);
         foreach (var finding in result.Findings)
             output.WriteLine($"{options.Positional[0]}:{finding}");
@@ -87,7 +87,7 @@ public static partial class Program
         if (options.Positional.Count != 1)
             throw new UsageException("link verify takes one file");
         var catalog = LinkCatalog(options);
-        var library = options.ModuleFiles.SelectMany(file => Parser.Parse(ReadSource(file)).Modules).ToList();
+        var library = LoadModules(options.ModuleFiles);
         var result = Checker.Check(ReadSource(options.Positional[0]), catalog, library);
         if (result.HasErrors)
         {
@@ -150,7 +150,7 @@ public static partial class Program
         if (options.Positional.Count != 2)
             throw new UsageException("link edit takes a slot id and a file");
         var catalog = LinkCatalog(options);
-        var library = options.ModuleFiles.SelectMany(file => Parser.Parse(ReadSource(file)).Modules).ToList();
+        var library = LoadModules(options.ModuleFiles);
         var result = Checker.Check(ReadSource(options.Positional[1]), catalog, library);
         foreach (var finding in result.Findings)
             output.WriteLine($"{options.Positional[1]}:{finding}");

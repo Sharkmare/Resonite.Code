@@ -273,6 +273,27 @@ public sealed class LinkTests(ITestOutputHelper output)
         Assert.Equal(Program.Misuse, Run(["link", "push", RoundTripPath, "--port", port, "--session", "x"], out _));
     }
 
+    [Theory]
+    [InlineData("push")]
+    [InlineData("verify")]
+    [InlineData("edit")]
+    public void AModuleFileThatDoesNotParseIsMisuse(string command)
+    {
+        var modules = Path.Combine(Path.GetTempPath(), $"rcode-modules-{Guid.NewGuid():N}.rcode");
+        File.WriteAllText(modules, "module Broken {\n  in in\n");
+        try
+        {
+            string[] slot = command == "edit" ? ["Root"] : [];
+            var arguments = new[] { "link", command }.Concat(slot).Append(DoorPath).Concat(["--port", "1", "--modules", modules, "--catalog", RepositoryPaths.TestCatalogPath]);
+            Assert.Equal(Program.Misuse, Run([.. arguments], out var printed));
+            Assert.Contains("does not parse", printed);
+        }
+        finally
+        {
+            File.Delete(modules);
+        }
+    }
+
     /// <summary>Runs only against RESONITE_CODE_LINK_SESSION, so a test never builds into a world nobody chose.</summary>
     [EnvironmentFact(LinkSessionVariable)]
     public async Task LiveSessionPushThenReadBackIsEqual()

@@ -49,18 +49,7 @@ public static partial class Program
         if (string.IsNullOrEmpty(catalogPath))
             throw new UsageException($"no catalog: pass --catalog or set {CatalogVariable}");
         var catalog = Catalog.Load(catalogPath);
-        var library = new List<ModuleDeclaration>();
-        foreach (var moduleFile in moduleFiles)
-        {
-            try
-            {
-                library.AddRange(Parser.Parse(ReadSource(moduleFile)).Modules);
-            }
-            catch (SyntaxException exception)
-            {
-                throw new UsageException($"the module file {moduleFile} does not parse: {exception.Position}: {exception.Message}");
-            }
-        }
+        var library = LoadModules(moduleFiles);
 
         var result = Path.GetExtension(file).Equals(".py", StringComparison.OrdinalIgnoreCase)
             ? PythonCheck.Check(ReadSource(file), catalog, library)
