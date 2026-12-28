@@ -1059,16 +1059,10 @@ public sealed class TsParser
                     _ => throw Error(token, "expected a property name"),
                 };
                 Advance();
-                if ((key is "get" or "set" or "async") && token.Kind == TsTokenKind.Identifier && Current.Kind is TsTokenKind.Identifier or TsTokenKind.String)
-                {
+                var accessor = (key is "get" or "set" or "async") && token.Kind == TsTokenKind.Identifier && Current.Kind is TsTokenKind.Identifier or TsTokenKind.String;
+                if (accessor)
                     Advance();
-                    ParseParameters();
-                    if (Accept(":"))
-                        ParseType();
-                    ParseBlock();
-                    properties.Add(new ScriptProperty(ScriptPropertyKind.Method, key, null, null, token.Position));
-                }
-                else if (Current.Is("("))
+                if (accessor || Current.Is("("))
                 {
                     ParseParameters();
                     if (Accept(":"))
