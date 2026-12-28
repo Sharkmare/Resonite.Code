@@ -116,6 +116,21 @@ public static partial class Program
         return library;
     }
 
+    private static JsonObject FindingJson(string code, Severity severity, int line, int column, string message) => new()
+    {
+        ["code"] = code,
+        ["severity"] = severity == Severity.Error ? "error" : "warning",
+        ["line"] = line,
+        ["column"] = column,
+        ["message"] = message,
+    };
+
+    private static Catalog GeneratedCatalog(string directory)
+    {
+        using var install = EngineInstall.Open(directory);
+        return Catalog.Parse(Resonite.Code.CatalogGenerator.CatalogGenerator.Serialize(Resonite.Code.CatalogGenerator.CatalogGenerator.Generate(install).Catalog));
+    }
+
     private static int RunCatalog(string[] arguments, TextWriter output, TextWriter errors)
     {
         string? requested = null;
@@ -180,8 +195,7 @@ public static partial class Program
                     return Catalog.Load(path);
                 if (EngineInstall.FindDirectory(requested) is not { } directory)
                     return null;
-                using var install = EngineInstall.Open(directory);
-                return Catalog.Parse(Resonite.Code.CatalogGenerator.CatalogGenerator.Serialize(Resonite.Code.CatalogGenerator.CatalogGenerator.Generate(install).Catalog));
+                return GeneratedCatalog(directory);
             }
             catch (Exception exception) when (exception is CatalogException or EngineInstallException or IOException or UnauthorizedAccessException)
             {
@@ -258,14 +272,7 @@ public static partial class Program
                 report.Add(new JsonObject
                 {
                     ["file"] = path,
-                    ["findings"] = new JsonArray(result.Findings.Select(finding => (JsonNode)new JsonObject
-                    {
-                        ["code"] = finding.Code,
-                        ["severity"] = finding.Severity == Severity.Error ? "error" : "warning",
-                        ["line"] = finding.Position.Line,
-                        ["column"] = finding.Position.Column,
-                        ["message"] = finding.Message,
-                    }).ToArray()),
+                    ["findings"] = new JsonArray(result.Findings.Select(finding => (JsonNode)FindingJson(finding.Code, finding.Severity, finding.Position.Line, finding.Position.Column, finding.Message)).ToArray()),
                 });
                 continue;
             }

@@ -64,14 +64,11 @@ public static partial class Program
             {
                 ["file"] = file,
                 ["rcode"] = result.Transpiled.Succeeded ? outPath : null,
-                ["findings"] = new JsonArray(result.Findings.Select(finding => (JsonNode)new JsonObject
+                ["findings"] = new JsonArray(result.Findings.Select(finding =>
                 {
-                    ["code"] = finding.Code,
-                    ["severity"] = finding.Severity == Severity.Error ? "error" : "warning",
-                    ["line"] = finding.Position.Line,
-                    ["column"] = finding.Position.Column,
-                    ["message"] = finding.Message,
-                    ["from"] = finding.FromChecker ? "check" : "transpile",
+                    var written = FindingJson(finding.Code, finding.Severity, finding.Position.Line, finding.Position.Column, finding.Message);
+                    written["from"] = finding.FromChecker ? "check" : "transpile";
+                    return (JsonNode)written;
                 }).ToArray()),
             };
             output.WriteLine(report.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));

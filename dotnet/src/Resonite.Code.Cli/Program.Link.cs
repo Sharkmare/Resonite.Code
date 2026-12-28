@@ -201,8 +201,7 @@ public static partial class Program
             return Catalog.Load(path);
         var directory = EngineInstall.FindDirectory(null)
             ?? throw new UsageException($"no catalog: pass --catalog, set {CatalogVariable}, or install Resonite where catalog finds it");
-        using var install = EngineInstall.Open(directory);
-        return Catalog.Parse(Resonite.Code.CatalogGenerator.CatalogGenerator.Serialize(Resonite.Code.CatalogGenerator.CatalogGenerator.Generate(install).Catalog));
+        return GeneratedCatalog(directory);
     }
 
     private sealed class LinkOptions
