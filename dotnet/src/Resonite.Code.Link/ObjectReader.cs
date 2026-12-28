@@ -205,17 +205,21 @@ public sealed partial class ObjectReader
 
     private (CatalogComponent? Definition, string Text) Decode(string encoded)
     {
-        var open = encoded.IndexOf('<');
-        var close = open < 0 ? -1 : MatchingClose(encoded, open);
-        // a nested type carries its arguments on the declaring type: FieldDriveBase<float3>+Proxy
-        var baseName = open < 0 ? encoded : encoded[..open] + encoded[(close + 1)..];
+        var (baseName, encodedArguments) = SplitEncoded(encoded);
         if (!_byEncoded.TryGetValue(baseName, out var definition))
             return (null, encoded);
         var name = Catalog.KeyBaseName(definition.Name);
+        return (definition, encodedArguments.Count == 0 ? name : $"{name}<{string.Join(", ", encodedArguments.Select(DecodeType))}>");
+    }
+
+    // A nested type carries its arguments on the declaring type: FieldDriveBase<float3>+Proxy
+    private static (string BaseName, IReadOnlyList<string> Arguments) SplitEncoded(string encoded)
+    {
+        var open = encoded.IndexOf('<');
         if (open < 0)
-            return (definition, name);
-        var arguments = SplitArguments(encoded[(open + 1)..close]).Select(DecodeType);
-        return (definition, $"{name}<{string.Join(", ", arguments)}>");
+            return (encoded, []);
+        var close = MatchingClose(encoded, open);
+        return (encoded[..open] + encoded[(close + 1)..], TypeText.Split("<" + encoded[(open + 1)..close] + ">").Arguments);
     }
 
     private string DecodeType(string encoded)
@@ -240,28 +244,6 @@ public sealed partial class ObjectReader
         }
 
         return text.Length - 1;
-    }
-
-    private static List<string> SplitArguments(string text)
-    {
-        var parts = new List<string>();
-        var depth = 0;
-        var start = 0;
-        for (var index = 0; index < text.Length; index++)
-        {
-            if (text[index] == '<')
-                depth++;
-            else if (text[index] == '>')
-                depth--;
-            else if (text[index] == ',' && depth == 0)
-            {
-                parts.Add(text[start..index]);
-                start = index + 1;
-            }
-        }
-
-        parts.Add(text[start..]);
-        return parts;
     }
 
     /// <summary>Null when version 1 cannot write the value.</summary>

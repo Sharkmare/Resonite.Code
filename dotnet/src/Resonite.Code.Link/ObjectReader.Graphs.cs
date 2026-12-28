@@ -33,7 +33,6 @@ public sealed record ReadResult(string Text, IReadOnlyList<LiveGraph> Graphs, IR
 
 public sealed partial class ObjectReader
 {
-    private const string GlobalReferenceName = "GlobalReference";
     private const string GlobalValueName = "GlobalValue";
     private static readonly string[] ProxyNames = ["FieldDriveBase.Proxy", "ReferenceDrive.Proxy"];
 
@@ -53,16 +52,12 @@ public sealed partial class ObjectReader
 
     private (CatalogNode? Node, IReadOnlyList<string> Arguments, string Type) DecodeNode(string encoded)
     {
-        var open = encoded.IndexOf('<');
-        var close = open < 0 ? -1 : MatchingClose(encoded, open);
-        var baseName = open < 0 ? encoded : encoded[..open] + encoded[(close + 1)..];
+        var (baseName, encodedArguments) = SplitEncoded(encoded);
         if (!_nodesByEncoded.TryGetValue(baseName, out var node))
             return (null, [], encoded);
         var name = Catalog.KeyBaseName(node.Name);
-        if (open < 0)
-            return (node, [], name);
-        var arguments = SplitArguments(encoded[(open + 1)..close]).Select(DecodeType).ToList();
-        return (node, arguments, $"{name}<{string.Join(",", arguments)}>");
+        var arguments = encodedArguments.Select(DecodeType).ToList();
+        return (node, arguments, arguments.Count == 0 ? name : $"{name}<{string.Join(",", arguments)}>");
     }
 
     private string ComponentFamily(JsonObject component) =>
