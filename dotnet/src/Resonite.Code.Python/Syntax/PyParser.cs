@@ -26,7 +26,7 @@ public sealed class PyParser
         var parser = new PyParser(PyLexer.Tokenize(source));
         var statements = new List<ScriptStatement>();
         while (parser.Current.Kind != PyTokenKind.End)
-            statements.AddRange(parser.Statement(Context.File));
+            statements.Add(parser.Statement(Context.File));
         return new ScriptProgram(statements);
     }
 
@@ -83,28 +83,38 @@ public sealed class PyParser
         var statements = new List<ScriptStatement>();
         if (Current.Kind != PyTokenKind.NewLine)
         {
-            statements.AddRange(Statement(context));
+            statements.Add(Statement(context));
             return statements;
         }
 
+        EnterBlock();
+        while (Current.Kind is not (PyTokenKind.Dedent or PyTokenKind.End))
+            statements.Add(Statement(context));
+        LeaveBlock();
+        return statements;
+    }
+
+    private void EnterBlock()
+    {
         Advance();
         if (Current.Kind != PyTokenKind.Indent)
             throw Error("expected an indented block");
         Advance();
-        while (Current.Kind is not (PyTokenKind.Dedent or PyTokenKind.End))
-            statements.AddRange(Statement(context));
-        if (Current.Kind == PyTokenKind.Dedent)
-            Advance();
-        return statements;
     }
 
-    private IEnumerable<ScriptStatement> Statement(Context context)
+    private void LeaveBlock()
+    {
+        if (Current.Kind == PyTokenKind.Dedent)
+            Advance();
+    }
+
+    private ScriptStatement Statement(Context context)
     {
         var first = Current;
         if (first.Kind == PyTokenKind.Indent)
             throw Error("an indented block belongs to nothing");
         var statement = StatementAt(first, context);
-        return [statement with { Comments = first.Comments }];
+        return statement with { Comments = first.Comments };
     }
 
     private ScriptStatement StatementAt(PyToken first, Context context)
@@ -401,10 +411,7 @@ public sealed class PyParser
         Expect(":");
         if (Current.Kind != PyTokenKind.NewLine)
             throw Error("a node's output blocks are written on their own lines");
-        Advance();
-        if (Current.Kind != PyTokenKind.Indent)
-            throw Error("expected an indented block");
-        Advance();
+        EnterBlock();
         var outputs = new List<ScriptProperty>();
         while (Current.Kind is not (PyTokenKind.Dedent or PyTokenKind.End))
         {
@@ -425,8 +432,7 @@ public sealed class PyParser
             outputs.Add(new ScriptProperty(ScriptPropertyKind.Value, output, null, body, at));
         }
 
-        if (Current.Kind == PyTokenKind.Dedent)
-            Advance();
+        LeaveBlock();
         var blocks = new ScriptObject(outputs, position);
         var inputs = node.Arguments.Count == 0 ? new ScriptObject([], node.Position) : null;
         var call = node.Callee is ScriptIdentifier { Name: "via" }
