@@ -29,13 +29,11 @@ public sealed class PressActionTests
         public object Slot(string targetId) => targetId == "#target" ? new Ref("@target") : throw new PressActionException($"no slot '{targetId}'");
     }
 
-    private static Catalog TestCatalog => Catalog.Load(RepositoryPaths.TestCatalogPath);
-
     private static string Text(PressComponent component) =>
         $"{component.Type} {{ {string.Join("; ", component.Members.Select(member => $"{member.Key} = {(member.Value is Ref reference ? reference.Text : member.Value)}"))} }}";
 
     private static string Write(string actionJson) =>
-        string.Join("\n", PressActions.Write(JsonNode.Parse(actionJson)!, new Targets(), TestCatalog, "button").Select(Text));
+        string.Join("\n", PressActions.Write(JsonNode.Parse(actionJson)!, new Targets(), TestCatalog.Instance, "button").Select(Text));
 
     [Theory]
     [InlineData("""{"kind":"toggleField","targetId":"#flag"}""", "ButtonToggle { TargetValue = @flag.Value }")]
@@ -107,7 +105,7 @@ public sealed class PressActionTests
               }
             }
             """;
-        var result = Checker.Check(text, TestCatalog);
+        var result = Checker.Check(text, TestCatalog.Instance);
         Assert.False(result.HasErrors, string.Join("\n", result.Findings) + "\n" + text);
     }
 
@@ -115,6 +113,6 @@ public sealed class PressActionTests
     public void ACheckerCatchesAMemberTheCatalogLacks()
     {
         const string Text = "object Panel { slot Press { ButtonToggle { Target = null } } }";
-        Assert.True(Checker.Check(Text, TestCatalog).HasErrors);
+        Assert.True(Checker.Check(Text, TestCatalog.Instance).HasErrors);
     }
 }

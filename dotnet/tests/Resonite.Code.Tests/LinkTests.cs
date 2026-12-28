@@ -23,8 +23,6 @@ public sealed class LinkTests(ITestOutputHelper output)
 
     private static readonly string DoorPath = Path.Combine(RepositoryPaths.Root, "examples", "sliding_door.rcode");
 
-    private static Catalog TestCatalog => Catalog.Load(RepositoryPaths.TestCatalogPath);
-
     private static ObjectModel Checked(string text, Catalog catalog)
     {
         var result = Checker.Check(text, catalog);
@@ -82,7 +80,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     [Fact]
     public void PlanAddsParentsFirstAndWritesValuesInTheLinkShapes()
     {
-        var catalog = TestCatalog;
+        var catalog = TestCatalog.Instance;
         var plan = ObjectPush.Build(Checked(File.ReadAllText(RoundTripPath), catalog), catalog, "Root", "RCode_test");
         var operations = plan.Operations.Select(operation => operation!.AsObject()).ToList();
 
@@ -134,7 +132,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     [Fact]
     public async Task PushThenReadBackIsEqual()
     {
-        var catalog = TestCatalog;
+        var catalog = TestCatalog.Instance;
         using var host = new FakeLinkHost(catalog);
         var source = Checked(File.ReadAllText(RoundTripPath), catalog);
         var prefix = ObjectPush.NewPrefix();
@@ -153,7 +151,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     [Fact]
     public void VerificationSeesAChangedValue()
     {
-        var catalog = TestCatalog;
+        var catalog = TestCatalog.Instance;
         var text = File.ReadAllText(RoundTripPath);
         var source = Checked(text, catalog);
         Assert.Empty(PushVerification.Differences(source, Checked(text, catalog), catalog));
@@ -169,7 +167,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     [Fact]
     public void AnArrayLongerThanTheNewComponentsIsRefusedBeforeAnythingIsSent()
     {
-        var catalog = TestCatalog;
+        var catalog = TestCatalog.Instance;
         var text = File.ReadAllText(RoundTripPath);
         var withPoints = text.Replace("Points = []", "Points = [float3(0, 0, 0), float3(1, 2, 3)]", StringComparison.Ordinal);
         Assert.NotEqual(text, withPoints);
@@ -185,7 +183,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     [Fact]
     public void PointArraysAreRefusedBeforeAnythingIsSentBecauseResoniteLinkHasNoArrayOfThem()
     {
-        var catalog = TestCatalog;
+        var catalog = TestCatalog.Instance;
         var text = File.ReadAllText(RoundTripPath).Replace("BoxArrayMesh { Points = [] }",
             "BoxArrayMesh { Points = [] }\n    StripeMesh { Points = [StripePoint(float3(0, 0, 0), euler(0, 0, 0), 0.1)] }", StringComparison.Ordinal);
         var refusal = Assert.Throws<LinkException>(() => ObjectPush.Build(Checked(text, catalog), catalog, "Root", "RCode_points"));
@@ -195,7 +193,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     [Fact]
     public async Task AFailedPushIsRemovedAgain()
     {
-        var catalog = TestCatalog;
+        var catalog = TestCatalog.Instance;
         using var host = new FakeLinkHost(catalog) { RefusedComponentType = "[FrooxEngine]FrooxEngine.BoxCollider" };
         using var client = await LinkClient.Connect(host.Port, CancellationToken.None);
         var plan = ObjectPush.Build(Checked(File.ReadAllText(RoundTripPath), catalog), catalog, "Root", "RCode_refused");
@@ -208,7 +206,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     [Fact]
     public void CommandLineVerifiesObjectsAndGraphsAndRemovesThem()
     {
-        using var host = new FakeLinkHost(TestCatalog);
+        using var host = new FakeLinkHost(TestCatalog.Instance);
         var port = host.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
         foreach (var file in new[] { RoundTripPath, DoorPath })
         {
@@ -225,7 +223,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     [InlineData("verify")]
     public void ARefusedArrayInALaterObjectStopsTheWholeFileBeforeAnythingIsSent(string command)
     {
-        using var host = new FakeLinkHost(TestCatalog);
+        using var host = new FakeLinkHost(TestCatalog.Instance);
         var port = host.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var file = Path.Combine(Path.GetTempPath(), $"rcode-array-{Guid.NewGuid():N}.rcode");
         File.WriteAllText(file, File.ReadAllText(DoorPath) + "\n" + File.ReadAllText(RoundTripPath)
@@ -250,7 +248,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     [InlineData("[ProtoFluxBindings]FrooxEngine.ProtoFlux.Runtimes.Execution.Nodes.FrooxEngine.Interaction.ButtonEvents", "ButtonEvents")]
     public void VerifyReportsAComponentTheSessionLost(string unread, string named)
     {
-        using var host = new FakeLinkHost(TestCatalog) { UnreadComponentType = unread };
+        using var host = new FakeLinkHost(TestCatalog.Instance) { UnreadComponentType = unread };
         var port = host.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal(Program.FoundErrors, Run(["link", "verify", DoorPath, "--port", port, "--catalog", RepositoryPaths.TestCatalogPath, "--keep"], out var verified));
         Assert.Contains(verified.Split('\n'), line => line.StartsWith("  ", StringComparison.Ordinal) && line.Contains(named, StringComparison.Ordinal));
@@ -261,7 +259,7 @@ public sealed class LinkTests(ITestOutputHelper output)
     [Fact]
     public void CommandLinePushesAndReads()
     {
-        using var host = new FakeLinkHost(TestCatalog);
+        using var host = new FakeLinkHost(TestCatalog.Instance);
         var port = host.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal(Program.Clean, Run(["link", "push", RoundTripPath, "--port", port, "--catalog", RepositoryPaths.TestCatalogPath], out var pushed));
         var line = Assert.Single(pushed.Split('\n'), text => text.StartsWith("pushed object", StringComparison.Ordinal));

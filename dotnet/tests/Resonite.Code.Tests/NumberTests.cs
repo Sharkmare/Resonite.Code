@@ -20,8 +20,6 @@ public sealed class NumberTests
         public object Slot(string targetId) => new Ref(targetId);
     }
 
-    private static Catalog TestCatalog => Catalog.Load(RepositoryPaths.TestCatalogPath);
-
     private const string Source = """
         object Numbers {
           OrderOffset = 9223372036854775807
@@ -41,7 +39,7 @@ public sealed class NumberTests
 
     private static async Task<(JsonObject Root, Catalog Catalog)> Pushed()
     {
-        var catalog = TestCatalog;
+        var catalog = TestCatalog.Instance;
         var result = Checker.Check(Source, catalog);
         Assert.False(result.HasErrors, string.Join("\n", result.Findings));
         using var host = new FakeLinkHost(catalog);
@@ -103,10 +101,10 @@ public sealed class NumberTests
     [InlineData("double", "-0.0", "-0", true)]
     public void AnEditComparesWholeNumbersExactlyAndKeepsTheSignOfZero(string type, string written, string held, bool same)
     {
-        var literal = Checker.Check($"object O {{ var O/V: {type} = {written} }}", TestCatalog);
+        var literal = Checker.Check($"object O {{ var O/V: {type} = {written} }}", TestCatalog.Instance);
         Assert.False(literal.HasErrors);
         var value = Assert.Single(literal.Objects).Declaration.Items.OfType<VariableItem>().Single().Value!;
-        var wanted = LinkValues.Field(value, type, TestCatalog);
+        var wanted = LinkValues.Field(value, type, TestCatalog.Instance);
         var live = new JsonObject { ["$type"] = type, ["value"] = JsonNode.Parse(held) };
 
         Assert.Equal(same, LinkJson.Contains(wanted, live));
@@ -121,7 +119,7 @@ public sealed class NumberTests
     public void ALiteralTakesTheFirstTypeThatHoldsIt(string type, string literal, bool fits)
     {
         var source = $"object O {{ graph G {{ runs HostUser()\n let held = {literal}\n when ButtonEvents().Pressed {{ $(O/V: {type}) := held }} }} }}";
-        var codes = Checker.Check(source, TestCatalog).Findings.Select(finding => finding.Code);
+        var codes = Checker.Check(source, TestCatalog.Instance).Findings.Select(finding => finding.Code);
         Assert.Equal(fits, !codes.Contains(FindingCodes.TypeMismatch));
     }
 
@@ -135,7 +133,7 @@ public sealed class NumberTests
         CultureInfo.CurrentCulture = commas;
         try
         {
-            var result = Checker.Check("object O { Position = float3(1.5, 2e-3, 1e39) }", TestCatalog);
+            var result = Checker.Check("object O { Position = float3(1.5, 2e-3, 1e39) }", TestCatalog.Instance);
             Assert.Equal("Position: in float3(...): 1E+39 is past the range of a float", Assert.Single(result.Findings).Message);
             Assert.Equal("1.5", RcodeText.Float(1.5f));
         }
@@ -155,14 +153,14 @@ public sealed class NumberTests
     public void TheTextOfAFloatIsAFloatLiteral(float value)
     {
         var text = RcodeText.Float(value)!;
-        var result = Checker.Check($"object O {{ var O/V: float = {text} }}", TestCatalog);
+        var result = Checker.Check($"object O {{ var O/V: float = {text} }}", TestCatalog.Instance);
         Assert.False(result.HasErrors, string.Join("\n", result.Findings));
-        var written = LinkValues.Field(Assert.Single(result.Objects).Declaration.Items.OfType<VariableItem>().Single().Value!, "float", TestCatalog);
+        var written = LinkValues.Field(Assert.Single(result.Objects).Declaration.Items.OfType<VariableItem>().Single().Value!, "float", TestCatalog.Instance);
         Assert.Equal(BitConverter.SingleToInt32Bits(value), BitConverter.SingleToInt32Bits((float)written["value"]!.GetValue<double>()));
     }
 
     private static string Set(string type, string value) =>
-        Assert.Single(PressActions.Write(JsonNode.Parse($$"""{"kind":"setValue","targetId":"#{{type}}","value":{{value}}}""")!, new Targets(), TestCatalog, "button"))
+        Assert.Single(PressActions.Write(JsonNode.Parse($$"""{"kind":"setValue","targetId":"#{{type}}","value":{{value}}}""")!, new Targets(), TestCatalog.Instance, "button"))
             .Members.Single(member => member.Key == "SetValue").Value.ToString()!;
 
     [Theory]
@@ -183,7 +181,7 @@ public sealed class NumberTests
     [Fact]
     public void ARepeatCountBelowAnIntIsReportedRatherThanThrown()
     {
-        var result = Checker.Check("ui Rows { canvas { repeat { count = -5000000000\n text } } }", TestCatalog);
+        var result = Checker.Check("ui Rows { canvas { repeat { count = -5000000000\n text } } }", TestCatalog.Instance);
         Assert.NotNull(result);
         var problems = new List<UiProblem>();
         UiLowering.Lower(Assert.Single(Parser.Parse("ui Rows { canvas { repeat { count = -5000000000\n text } } }").Uis), problems);

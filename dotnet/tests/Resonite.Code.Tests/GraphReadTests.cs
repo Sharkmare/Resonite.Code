@@ -13,12 +13,10 @@ public sealed class GraphReadTests(ITestOutputHelper output)
 {
     private static readonly string DoorPath = Path.Combine(RepositoryPaths.Root, "examples", "sliding_door.rcode");
 
-    private static Catalog TestCatalog => Catalog.Load(RepositoryPaths.TestCatalogPath);
-
     /// <summary>Pushes the text and returns what the session holds, the way a client reads it back.</summary>
     private static async Task<(ReadResult Read, Catalog Catalog, string Prefix)> PushAndRead(string source, FakeLinkHost? host = null)
     {
-        var catalog = TestCatalog;
+        var catalog = TestCatalog.Instance;
         var result = Checker.Check(source, catalog);
         Assert.False(result.HasErrors, string.Join("\n", result.Findings));
         var owned = host ?? new FakeLinkHost(catalog);
@@ -49,7 +47,7 @@ public sealed class GraphReadTests(ITestOutputHelper output)
     [InlineData("impulse")]
     public async Task ANodeSlotNamedAsAKeywordIsNotWrittenAsAName(string keyword)
     {
-        var catalog = TestCatalog;
+        var catalog = TestCatalog.Instance;
         const string Source = """
             object Lamp {
               TouchButton as press

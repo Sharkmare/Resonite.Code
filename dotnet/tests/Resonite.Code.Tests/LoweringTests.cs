@@ -9,16 +9,14 @@ namespace Resonite.Code.Tests;
 /// <summary>Each construct lowers to catalog node families plus the companions and proxy Slot.SaveObject writes.</summary>
 public sealed class LoweringTests
 {
-    private static readonly Catalog TestCatalog = Catalog.Load(RepositoryPaths.TestCatalogPath);
-
     private static FluxGraph LowerFirstGraph(string source)
     {
-        var result = Checker.Check(source, TestCatalog);
+        var result = Checker.Check(source, TestCatalog.Instance);
         Assert.False(result.HasErrors, string.Join("\n", result.Findings));
         var owner = result.Objects.Single();
         var graph = owner.Elements.Values.OfType<GraphElement>().Select(element => element.Graph).FirstOrDefault()
             ?? AllSlots(owner.Root).SelectMany(slot => slot.Graphs).First();
-        return GraphLowering.Lower(graph, result, TestCatalog, owner);
+        return GraphLowering.Lower(graph, result, TestCatalog.Instance, owner);
     }
 
     private static IEnumerable<ObjectSlot> AllSlots(ObjectSlot slot) => new[] { slot }.Concat(slot.Children.SelectMany(AllSlots));
@@ -96,7 +94,7 @@ public sealed class LoweringTests
                 let level = {{call}}
               }
             }
-            """, TestCatalog);
+            """, TestCatalog.Instance);
 
         Assert.Equal([code], result.Findings.Select(finding => finding.Code));
     }

@@ -11,8 +11,6 @@ public sealed class GraphEditTests
     private const string Prefix = "RCode_edit";
     private static readonly string RoundTripPath = Path.Combine(RepositoryPaths.Root, "fixtures", "link", "graph_round_trip.rcode");
 
-    private static Catalog TestCatalog => Catalog.Load(RepositoryPaths.TestCatalogPath);
-
     private sealed record Session(FakeLinkHost Host, LinkClient Client, string RootId, Catalog Catalog) : IDisposable
     {
         public void Dispose()
@@ -37,7 +35,7 @@ public sealed class GraphEditTests
 
     private static async Task<Session> Push(string text)
     {
-        var catalog = TestCatalog;
+        var catalog = TestCatalog.Instance;
         var host = new FakeLinkHost(catalog);
         var client = await LinkClient.Connect(host.Port, CancellationToken.None);
         var result = Checked(text, catalog);
