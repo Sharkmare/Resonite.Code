@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Resonite.Code.Catalogs;
+using Resonite.Code.Syntax;
 
 namespace Resonite.Code.Link;
 
@@ -17,11 +18,8 @@ public sealed partial class GraphText
     private static readonly string[] DynamicWrites = ["WriteDynamicValueVariable", "WriteDynamicObjectVariable"];
     private static readonly string[] FieldSources = ["ValueSource", "ObjectValueSource", "ReferenceSource"];
     private static readonly string[] Constants = ["ValueInput", "ValueObjectInput"];
-    private static readonly HashSet<string> Reserved = new(StringComparer.Ordinal)
-    {
-        "when", "let", "drive", "graph", "runs", "in", "out", "if", "else", "fire", "emit", "via", "as", "true", "false", "null", "typeof", "euler",
-        "module", "slot", "object", "var", "space", "unwired",
-    };
+    private static readonly string[] ContextualWords = ["typeof", "euler", "unwired"];
+    private static readonly HashSet<string> Reserved = new([.. Lexer.Keywords, .. ContextualWords], StringComparer.Ordinal);
 
     private sealed record Wire(string Source, string? Output);
 

@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Resonite.Code.Catalogs;
 using Resonite.Code.Checking;
 using Resonite.Code.Layout;
@@ -40,6 +41,36 @@ public sealed class GraphReadTests(ITestOutputHelper output)
         DoorPath,
         Path.Combine(RepositoryPaths.Root, "fixtures", "link", "graph_round_trip.rcode"),
     };
+
+    [Theory]
+    [InlineData("index")]
+    [InlineData("where")]
+    [InlineData("external")]
+    [InlineData("impulse")]
+    public async Task ANodeSlotNamedAsAKeywordIsNotWrittenAsAName(string keyword)
+    {
+        var catalog = TestCatalog;
+        const string Source = """
+            object Lamp {
+              TouchButton as press
+              graph Glow {
+                let level = $(Lamp/Total: float) + 1
+                when ButtonEvents(Button = @press).Pressed {
+                  $(Lamp/Total: float) := level * level
+                }
+              }
+            }
+            """;
+        using var host = new FakeLinkHost(catalog);
+        using var client = await LinkClient.Connect(host.Port, CancellationToken.None);
+        var result = Checker.Check(Source, catalog);
+        var pushed = await client.Push(ObjectPush.Build(Assert.Single(result.Objects), catalog, "Root", "RCode_read", result));
+        var slot = (await client.ReadSlotJson(pushed.RootId)).ToJsonString().Replace("\"ValueAdd\"", $"\"{keyword}\"", StringComparison.Ordinal);
+        Assert.Contains($"\"{keyword}\"", slot);
+        var text = ObjectReader.Read(JsonNode.Parse(slot)!.AsObject(), catalog, "RCode_read");
+        Assert.DoesNotContain($"let {keyword} ", text);
+        Assert.False(Checker.Check(text, catalog).HasErrors, text);
+    }
 
     [Fact]
     public async Task AGraphWithLetsOfNodesSavesItsOwnReadBack()
