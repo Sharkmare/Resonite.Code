@@ -403,6 +403,7 @@ public sealed class TsParser
         if (!Current.Is(";"))
         {
             var start = Current.Position;
+            var mark = _index;
             if ((Current.IsWord("const") || Current.IsWord("let") || Current.IsWord("var")) && (PeekToken().Kind == TsTokenKind.Identifier || PeekToken().Is("[") || PeekToken().Is("{")))
             {
                 var kind = Advance().Text;
@@ -416,7 +417,7 @@ public sealed class TsParser
                 }
                 if (Current.IsWord("of") || Current.IsWord("in"))
                     return SkipForEach(position);
-                _index = _tokens.FindIndex(token => token.Position == start);
+                _index = mark;
                 initializer = ParseForDeclaration(start, kind);
             }
             else
@@ -424,7 +425,7 @@ public sealed class TsParser
                 ParseUnaryOrHigher();
                 if (Current.IsWord("of") || Current.IsWord("in"))
                     return SkipForEach(position);
-                _index = _tokens.FindIndex(token => token.Position == start);
+                _index = mark;
                 initializer = new ScriptExpressionStatement(ParseExpression(), start);
             }
         }
